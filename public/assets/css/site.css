@@ -444,3 +444,35 @@ details.extras .campos { margin-top: 10px; }
 .vitrine .barra { border-top: 3px solid var(--laranja); }
 /* No celular a arte é quadrada */
 @media (max-width: 719px) { .vitrine .palco { aspect-ratio: 1 / 1 !important; } }
+
+/* ── Gerador de fluxo (corretores) ── */
+.fluxo { max-width: 860px; margin-inline: auto; padding: 28px 16px 56px; display: grid; gap: 14px; }
+.fluxo h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.fluxo .guia { color: var(--tinta-suave); max-width: 60ch; }
+.fluxo .sim h2 { font-size: 1.05rem; color: var(--azul); margin-top: 4px; }
+.trilha { list-style: none; padding: 0; margin: 4px 0 6px; display: grid; gap: 8px; }
+@media (min-width: 640px) { .trilha { grid-template-columns: repeat(3, 1fr); } }
+.trilha li { background: var(--branco); border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; font-weight: 600; font-size: 0.92rem; display: flex; align-items: center; gap: 10px; }
+.trilha b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--laranja); color: #fff; display: grid; place-items: center; }
+.zona { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 22px 16px; border: 2px dashed #9db6dd; border-radius: 16px; background: #f3f7fd; cursor: pointer; }
+.zona strong { color: var(--azul); font-size: 1.05rem; }
+.zona span { font-size: 0.86rem; color: var(--tinta-suave); max-width: 46ch; }
+.zona input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.zona.sobre, .zona:focus-within { border-color: var(--laranja); background: #fff5ec; }
+.fluxo textarea, .fluxo select { width: 100%; font: inherit; border: 1.5px solid var(--linha); border-radius: 10px; padding: 10px 12px; background: var(--branco); color: inherit; }
+.fluxo textarea { resize: vertical; }
+.fluxo .campo input.lido { border-color: #2e9e5b; background: #f1faf4; }
+.estado { border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.92rem; background: #eef3fb; border: 1px solid #c9d8f2; }
+.estado[data-tipo="ok"] { background: #f1faf4; border-color: #b6dfc5; }
+.estado[data-tipo="erro"] { background: #fff5ec; border-color: #f5cdaa; }
+.planos { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+@media (min-width: 640px) { .planos { grid-template-columns: 1fr 1fr; } }
+.planos legend { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; padding: 0; }
+.planos label, .marcar { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--linha); border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+.planos label:has(input:checked) { border-color: var(--azul); background: #f3f7fd; }
+.marcar { font-weight: 500; }
+.planos input, .marcar input { margin-top: 3px; accent-color: var(--azul); }
+.convite .botao.contorno { margin-top: 8px; }
+.proposta.enxuta .p-numeros { display: none; }
+.proposta.enxuta .p-texto { font-size: 8.6pt; line-height: 1.3; padding: 3mm 6mm; }
+.proposta.enxuta .p-titulo h2 { font-size: 20pt; }

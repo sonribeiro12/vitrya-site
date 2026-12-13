@@ -130,6 +130,7 @@ function rodape() {
           <li><a href="${zap('Olá, Anderson! Vim pelo site da Vitrya.')}" rel="noopener">WhatsApp ${SITE.whatsappExibido}</a></li>
           <li><a href="${SITE.instagram}" rel="noopener">Instagram @ribeiroimoveislrv</a></li>
           <li>${SITE.cidade}, ${SITE.uf}</li>
+          <li><a href="/fluxo-aguas-do-cerrado/">Corretores: gerador de fluxo</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
       </div>
@@ -285,6 +286,7 @@ function parceiro() {
       </div>
       <div class="acao">
         <a class="botao whats" href="${zap('Olá, Anderson! Vi o simulador da Vitrya e quero conversar sobre parceria.')}" target="_blank" rel="noopener">Conversar sobre parceria</a>
+        <a class="botao contorno" href="/fluxo-aguas-do-cerrado/">Gerador de fluxo · Águas do Cerrado</a>
         <p class="telefone">WhatsApp ${SITE.whatsappExibido}</p>
       </div>
     </div>
@@ -489,6 +491,90 @@ const naoEncontrada = `${cabeca({ titulo: 'Página não encontrada | Vitrya Imó
 </div>
 ${rodape()}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
 
+// ── Gerador de fluxo (cliente aprovado) — Águas do Cerrado ────────────────
+const FLUXO = '/fluxo-aguas-do-cerrado/';
+function paginaFluxo() {
+  const e = EMP.find((x) => x.id === 'aguas');
+  const folha = proposta(e)
+    .replace('class="proposta"', 'class="proposta enxuta"')
+    .replaceAll('Simulação Minha Casa Minha Vida', 'Cliente aprovado')
+    .replaceAll('Proposta personalizada', 'Condição de pagamento')
+    .replaceAll('Condição estimada', 'Financiamento aprovado')
+    .replaceAll('Data da proposta', 'Data')
+    .replaceAll('Proposta estimada', 'Condição aprovada')
+    .replace(/<p class="p-nota">[^<]*<\/p>/, '<p class="p-nota">Valores conforme a aprovação informada pelo correspondente bancário. A escolha da unidade depende da disponibilidade do condomínio. Confira os dados antes de assinar.</p>');
+  const campo = (id, rotulo, extra = '') => `<div class="campo"><label for="${id}">${rotulo}</label><input type="text" id="${id}" inputmode="decimal" autocomplete="off"${extra}></div>`;
+  return `${cabeca({ titulo: 'Gerador de fluxo de pagamento · Águas do Cerrado | Vitrya', descricao: 'Ferramenta para corretores: gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
+<div class="miolo fluxo">
+  <span class="sobre">Para corretores · Águas do Cerrado</span>
+  <h1>Gerador de fluxo de pagamento</h1>
+  <p class="guia">Para cliente <strong>já aprovado</strong>. Envie o print do pré-cadastro, confira os valores e receba o texto pronto para o WhatsApp e o PDF.</p>
+  <ol class="trilha">
+    <li><b>1</b> Envie o print ou cole os dados</li>
+    <li><b>2</b> Confira os valores lidos</li>
+    <li><b>3</b> Gere o fluxo e envie</li>
+  </ol>
+  <form class="sim" data-fluxo novalidate>
+    <h2>1. Dados da aprovação</h2>
+    <label class="zona" data-zona for="fx-print">
+      <input type="file" id="fx-print" accept="image/*" multiple>
+      <strong>Enviar print do pré-cadastro</strong>
+      <span>Toque para escolher, arraste a imagem ou cole com Ctrl+V. Pode enviar os dois prints (Pré-cadastro e Dados do Cliente).</span>
+    </label>
+    <details class="extras" style="border-top:0;padding-top:0">
+      <summary>Prefere colar o texto copiado do sistema?</summary>
+      <div class="campo largo" style="margin-top:10px">
+        <label for="fx-texto">Texto do pré-cadastro</label>
+        <textarea id="fx-texto" rows="5" placeholder="Cole aqui os dados copiados da tela"></textarea>
+        <button class="botao contorno" type="button" data-ler-texto>Ler dados do texto</button>
+      </div>
+    </details>
+    <p class="estado" data-estado role="status" hidden></p>
+    <h2>2. Confira os valores</h2>
+    <div class="campos">
+      <div class="campo largo"><label for="fx-nome">Nome do cliente</label><input type="text" id="fx-nome" autocomplete="off" maxlength="80"></div>
+      ${campo('fx-aprovado', 'Valor aprovado pelo banco (R$)')}
+      ${campo('fx-prestacao', 'Parcela do financiamento (R$)')}
+      <div class="campo"><label for="fx-prazo">Prazo (meses)</label><input type="number" id="fx-prazo" inputmode="numeric" min="1" max="420"></div>
+      <div class="campo"><label for="fx-tabela">Tabela</label><select id="fx-tabela"><option>PRICE</option><option>SAC</option></select></div>
+      ${campo('fx-federal', 'Subsídio federal (R$)')}
+      ${campo('fx-estadual', 'Subsídio estadual MT PAR (R$)')}
+      ${campo('fx-municipal', 'Subsídio municipal, terreno (R$)')}
+      ${campo('fx-fgts', 'FGTS (R$), só informativo')}
+      ${campo('fx-imovel', 'Valor do imóvel (R$)', ' value="210.000,00"')}
+      ${campo('fx-doc', 'Documentação e taxas (R$)', ' value="6.000,00"')}
+    </div>
+    <fieldset class="planos">
+      <legend>Forma de pagamento da entrada</legend>
+      <label><input type="radio" name="plano" value="sinal60" checked><span>Sinal de R$ 1.000 + até 60 parcelas</span></label>
+      <label><input type="radio" name="plano" value="zero18"><span>Sem sinal, em até 18 parcelas</span></label>
+      <label><input type="radio" name="plano" value="zero60"><span>Sem sinal, em até 60 parcelas</span></label>
+      <label><input type="radio" name="plano" value="tres"><span>Mostrar as três opções</span></label>
+    </fieldset>
+    <label class="marcar"><input type="checkbox" id="fx-fiador"><span>Incluir as regras de fiador e correção pelo INCC + 1% (somente se valerem para este cliente)</span></label>
+    <div class="acoes">
+      <button class="botao primario" type="submit">Gerar fluxo de pagamento</button>
+      <button class="botao contorno" type="button" data-limpar>Limpar</button>
+    </div>
+    <p class="alerta" data-alerta role="alert" hidden></p>
+    <div class="resultado" data-resultado aria-live="polite" hidden>
+      <h2>3. Fluxo pronto</h2>
+      <div class="cabeca"><strong data-titulo></strong><span class="selo" data-selo>Aprovado</span></div>
+      <dl class="numeros" data-numeros></dl>
+      <pre class="mensagem" data-mensagem tabindex="0" aria-label="Texto pronto para o WhatsApp"></pre>
+      <div class="acoes">
+        <a class="botao whats" data-whats href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+        <button class="botao contorno" type="button" data-copiar>Copiar texto</button>
+        <button class="botao azul largo" type="button" data-pdf>Gerar PDF da condição</button>
+      </div>
+    </div>
+    <p class="nota">Use somente com aprovação comprovada e confira cada valor com o print. O FGTS é informativo e não gera abatimento extra. A leitura da imagem e o cálculo acontecem no seu aparelho: nenhum dado do cliente é enviado ao site.</p>
+  </form>
+</div>
+${folha}
+${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/fluxo-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
+}
+
 // ── Escrita ───────────────────────────────────────────────────────────────
 function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
@@ -501,6 +587,7 @@ function gravar(caminho, conteudo) {
 gravar('index.html', inicio);
 for (const e of EMP) gravar(`${e.slug}/index.html`, paginaEmp(e));
 gravar('privacidade/index.html', privacidade);
+gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
 gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
