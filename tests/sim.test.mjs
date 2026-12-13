@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { aguas, primavera, saoMiguel, santoAngelo, lerValor } from '../public/assets/js/sim.js';
+
+const perto = (a, b, tol = 0.011) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
+// sinal + parcelas uniformes = entrada final (tolerância: meio centavo por parcela)
+const fecha = (r) => perto(r.sinal + r.qtd * r.parcela, r.entradaFinal, 0.005 * r.qtd + 0.011);
+
+test('lerValor', () => {
+  assert.equal(lerValor('3.400,50'), 3400.5);
+  assert.equal(lerValor('R$ 3.400'), 3400);
+  assert.equal(lerValor('6000'), 6000);
+});
+
+test('Águas do Cerrado — âncoras', () => {
+  let r = aguas({ nome: 'João', idade: 31, renda: 2300 });
+  perto(r.entradaFinal, 72656.62 - 7506 - 25000); assert.equal(r.qtd, 59); perto(r.parcFin, 676.57); fecha(r);
+  r = aguas({ nome: 'João', idade: 31, renda: 2850 });
+  perto(r.entradaFinal, 42000 - 2529 - 25000); perto(r.parcFin, 824.26); fecha(r);
+  assert.ok(r.parcela >= 350);
+  r = aguas({ nome: 'João', idade: 31, renda: 3400 });
+  assert.match(r.programa, /Faixa 2/); perto(r.parcFin, 824.26 + (550 * (902.07 - 824.26)) / 650, 0.01); fecha(r);
+  r = aguas({ nome: 'João', idade: 31, renda: 6000 });
+  perto(r.entradaFinal, 32000); perto(r.parcFin, 1206.17); assert.equal(r.qtd, 59); fecha(r);
+  assert.equal(aguas({ nome: 'J', idade: 30, renda: 9700 }).ok, false);
+  assert.match(r.texto, /Águas do Cerrado/); assert.match(r.texto, /Estimativa/);
+});
+
+test('Águas — parcela nunca abaixo de R$ 350', () => {
+  for (let renda = 1500; renda <= 9600; renda += 37) {
+    const r = aguas({ nome: 'T', idade: 30, renda });
+    if (r.qtd > 1) assert.ok(r.parcela >= 350, `renda ${renda}: ${r.parcela}`);
+    assert.ok(r.entradaFinal >= 0); fecha(r);
+  }
+});
+
+test('Parque Primavera', () => {
+  let r = primavera({ nome: 'Ana', renda: 6000, primeiro: true });
+  perto(r.entradaFinal, 60000 - 20286.23 - 10000); perto(r.sinal, 500); perto(r.parcela, 29213.77 / 48); perto(r.parcFin, 1717.91); fecha(r);
+  r = primavera({ nome: 'Ana', renda: 5000, primeiro: true });
+  perto(r.entradaFinal, 63613.43); perto(r.sinal, 6361.34); assert.match(r.texto, /Regra do sinal/); fecha(r);
+  r = primavera({ nome: 'Ana', renda: 11000, primeiro: true });
+  assert.match(r.programa, /Faixa 4/); perto(r.entradaFinal, 39713.77); perto(r.parcFin, 2135.43);
+  r = primavera({ nome: 'Ana', renda: 8000, primeiro: false });
+  assert.equal(r.programa, 'SBPE'); perto(r.parcFin, 2328.63);
+  r = primavera({ nome: 'Ana', renda: 6000, primeiro: true, fgts: 10000 });
+  perto(r.entradaFinal, 19713.77); assert.match(r.texto, /FGTS considerado/); fecha(r);
+  r = primavera({ nome: 'Ana', renda: 6000, primeiro: true, fgts: 99999 });
+  assert.equal(r.entradaFinal, 0); assert.equal(r.qtd, 0); assert.equal(r.sinal, 0);
+  assert.equal(primavera({ nome: 'Ana', renda: 4000, primeiro: true }).ok, false);
+});
+
+test('São Miguel', () => {
+  const hoje = new Date(2026, 11, 13);
+  let r = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 7500, primeiro: true, hoje });
+  perto(r.entradaFinal, 70000); assert.equal(r.prazo, 420); perto(r.parcFin, 1992.78); perto(r.sinal, 10000); perto(r.parcela, 1250); fecha(r);
+  r = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 7000, primeiro: true, hoje });
+  perto(r.entradaFinal, 74695.6, 0.02); perto(r.financiado, 350000 - r.entradaFinal);
+  r = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 10000, primeiro: true, hoje });
+  assert.match(r.programa, /Classe Média/); perto(r.parcFin, 2479.89);
+  r = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 15000, primeiro: true, hoje });
+  assert.equal(r.programa, 'SBPE'); assert.equal(r.prazo, 360);
+  r = saoMiguel({ nome: 'Rui', nascimento: '1976-06-01', renda: 8000, primeiro: true, hoje }); // 50 anos, faixa B
+  assert.equal(r.prazo, 310); perto(r.parcFin, 2306.58);
+  // trava de idade: 45 anos + 420 meses chega a 80
+  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1981-06-01', renda: 7500, primeiro: true, hoje }).ok, false);
+  // sem âncora abaixo de 6.500: não extrapola
+  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 5000, primeiro: true, hoje }).ok, false);
+  // SBPE faixa B não tem âncora
+  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1976-06-01', renda: 15000, primeiro: true, hoje }).ok, false);
+});
+
+test('Santo Ângelo — casos de teste do perfil', () => {
+  let r = santoAngelo({ nome: 'Lia', idade: 25, renda: 2500 });
+  perto(r.federal, 5738); perto(r.financiado, 115827.42); perto(r.entradaCaixa, 103434.58);
+  perto(r.entradaFinal, 78434.58); perto(r.sinal, 48434.58); perto(r.saldo, 30000); perto(r.parcFin, 573.63);
+  r = santoAngelo({ nome: 'Lia', idade: 25, renda: 4000 });
+  perto(r.financiado, 162444.58); perto(r.entradaFinal, 42555.42); perto(r.sinal, 12555.42); perto(r.parcFin, 926.65);
+  r = santoAngelo({ nome: 'Lia', idade: 25, renda: 5000 });
+  perto(r.entradaFinal, 25000); perto(r.sinal, 1500); perto(r.saldo, 23500); perto(r.p24, 979.17);
+  assert.equal(r.total, 60); assert.equal(r.pre, 24); assert.equal(r.pos, 36); perto(r.base, 391.67); perto(r.parcFin, 1143.21);
+  r = santoAngelo({ nome: 'Lia', idade: 25, renda: 5000.01 });
+  perto(r.financiado, 163337.58); perto(r.entradaFinal, 51662.42); perto(r.sinal, 21662.42); perto(r.parcFin, 1174.38);
+  r = santoAngelo({ nome: 'Lia', idade: 25, renda: 6200 });
+  perto(r.entradaFinal, 35000); perto(r.sinal, 5000); perto(r.saldo, 30000); perto(r.p24, 1250); perto(r.base, 500); perto(r.parcFin, 1289.99);
+  r = santoAngelo({ nome: 'Lia', idade: 25, renda: 9600.01 });
+  perto(r.entradaFinal, 37000); perto(r.sinal, 7000); perto(r.parcFin, 1603.14);
+  assert.equal(santoAngelo({ nome: 'Lia', idade: 25, renda: 13000 }).ok, true);
+  assert.equal(santoAngelo({ nome: 'Lia', idade: 25, renda: 1900 }).ok, false);
+  assert.equal(santoAngelo({ nome: 'Lia', idade: 25, renda: 13001 }).ok, false);
+});
+
+test('Santo Ângelo — financiamento + federal + entrada = 225.000 em toda a faixa', () => {
+  for (let renda = 2000; renda <= 13000; renda += 53) {
+    const r = santoAngelo({ nome: 'T', idade: 30, renda });
+    perto(r.financiado + r.federal + r.entradaCaixa, 225000);
+    perto(r.sinal + r.saldo, r.entradaFinal);
+    assert.ok(r.sinal >= 0 && r.saldo >= 0 && r.saldo <= 30000);
+  }
+});
