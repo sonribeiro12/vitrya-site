@@ -334,15 +334,15 @@ function noticias() {
 
 const QUADROS = [
   { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-448', arteM: 'arte-aguas-448-m', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
-  { id: 'primavera', aba: 'Parque Primavera', trilho: 'Lucas do Rio Verde', grito: 'Condomínio-clube', apoio: 'Apartamentos de 2 quartos com piscinas e espaço gourmet.', img: 'b-primavera' },
-  { id: 'saomiguel', aba: 'São Miguel', trilho: 'Lucas do Rio Verde', grito: 'Suíte e sacada', apoio: 'Arquitetura contemporânea, paisagismo e lazer.', img: 'b-saomiguel' },
+  { id: 'primavera', aba: 'Parque Primavera', arte: 'arte-primavera', arteM: 'arte-primavera-m', alt: 'Parque Primavera, Lucas do Rio Verde: condomínio-clube com 2 quartos. Piscinas, espaço gourmet e lazer para a família.' },
+  { id: 'saomiguel', aba: 'São Miguel', arte: 'arte-saomiguel', arteM: 'arte-saomiguel-m', alt: 'São Miguel Residence, Lucas do Rio Verde: suíte e sacada para viver bem. Arquitetura contemporânea, paisagismo e lazer.' },
 ].map((q) => ({ ...q, emp: EMP.find((e) => e.id === q.id) }));
 
 function vitrine() {
   const link = (q) => `/${q.emp.slug}/#simulador`;
   const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.arte ? ' arte' : ''}" data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
       ${q.arte
-        ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arteM || q.arte}.webp" alt="${q.alt}" width="2000" height="857" fetchpriority="high"></picture></a>`
+        ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arteM || q.arte}.webp" alt="${q.alt}" width="2000" height="857" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}></picture></a>`
         : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.emp.nome}" width="900" height="506" loading="lazy"></picture>
       <div class="veu"></div>
       <div class="letreiro">
