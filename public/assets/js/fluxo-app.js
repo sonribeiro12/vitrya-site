@@ -139,7 +139,7 @@ if (form) {
     p('data').textContent = new Date().toLocaleDateString('pt-BR');
     p('destaques').innerHTML = r.resumo.slice(0, 3).map(([rot, v]) => `<div><small>${rot}</small><b>R$ ${brl(v)}</b></div>`).join('<i>+</i>');
     p('numeros').innerHTML = r.resumo.map(([rot, v]) => `<div><dt>${rot}</dt><dd>R$ ${brl(v)}</dd></div>`).join('');
-    const corpo = r.texto.split('\n').slice(4).join('\n').replace(/\p{Extended_Pictographic}️?\s?/gu, '');
+    const corpo = r.texto.split('\n').slice(4).join('\n').replace(/\p{Extended_Pictographic}️?\s?/gu, '').trim();
     p('texto').innerHTML = limpo(corpo).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
     p('avisos').hidden = true;
     const titulo = document.title;
