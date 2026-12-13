@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Gera as páginas estáticas em public/. Sem dependências: `node scripts/build.mjs`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -108,6 +109,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     <nav aria-label="Principal">
       <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
       <a class="so-largo" href="/#como-funciona">Como funciona</a>
+      <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="botao primario pequeno" href="/#simulador">Simular</a>
     </nav>
@@ -260,6 +262,32 @@ const faq = {
   mainEntity: PERGUNTAS.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 };
 
+// Manchetes coletadas por scripts/noticias.mjs. Sem o arquivo, a seção não aparece.
+function noticias() {
+  let dados;
+  try { dados = JSON.parse(readFileSync(new URL('../data/noticias.json', import.meta.url), 'utf8')); } catch { return ''; }
+  if (!dados.itens?.length) return '';
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const dia = (d) => { const [a, m, dd] = d.split('-'); return `${dd}/${m}/${a}`; };
+  return `<section class="secao branca" id="noticias">
+  <div class="faixa">
+    <div class="cabecalho">
+      <span class="sobre">Mercado em Mato Grosso</span>
+      <h2>O que saiu sobre habitação e imóveis</h2>
+      <p>Manchetes de veículos de imprensa e órgãos públicos. Cada link abre a matéria no site de origem.</p>
+    </div>
+    <ul class="manchetes">
+      ${dados.itens.map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow">
+        <span class="fonte">${esc(n.fonte)} · <time datetime="${n.data}">${dia(n.data)}</time></span>
+        <strong>${esc(n.titulo)}</strong>
+        <span class="ler">Ler na fonte <span aria-hidden="true">↗</span></span>
+      </a></li>`).join('\n      ')}
+    </ul>
+    <p class="nota-fonte">Seleção automática atualizada em ${dia(dados.atualizado)}. O conteúdo é de responsabilidade de cada veículo.</p>
+  </div>
+</section>`;
+}
+
 const QUADROS = [
   { aba: 'Simulador', trilho: 'Simulador Minha Casa Minha Vida', nome: 'Simule em 1 minuto', grito: 'Envie no WhatsApp', apoio: `Ferramenta aberta para corretores e imobiliárias de ${SITE.cidade} e Sorriso.`, link: '/#simulador', acao: 'Simular agora', retrato: true },
   { aba: 'Águas do Cerrado', trilho: 'Lucas do Rio Verde', nome: 'Águas do Cerrado', grito: 'R$ 210 mil', apoio: 'Apartamentos pelo Minha Casa Minha Vida, com subsídios na entrada.', link: '/?e=aguas#simulador', acao: 'Simular Águas do Cerrado', img: 'b-aguas' },
@@ -351,6 +379,7 @@ ${vitrine()}
     </ol>
   </div>
 </section>
+${noticias()}
 <section class="secao" id="duvidas">
   <div class="faixa">
     <div class="cabecalho"><span class="sobre">Dúvidas</span><h2>Sobre o simulador</h2></div>
