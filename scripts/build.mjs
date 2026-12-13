@@ -333,53 +333,47 @@ function noticias() {
 }
 
 const QUADROS = [
-  { aba: 'Águas do Cerrado', ilha: true, link: '/aguas-do-cerrado/#simulador' },
-  { aba: 'Parque Primavera', trilho: 'Lucas do Rio Verde', nome: 'Parque Primavera', grito: 'Condomínio-clube', apoio: 'Apartamentos de 2 quartos com piscinas e espaço gourmet.', link: '/parque-primavera/#simulador', acao: 'Simular Parque Primavera', img: 'b-primavera' },
-  { aba: 'São Miguel', trilho: 'Lucas do Rio Verde', nome: 'São Miguel Residence', grito: 'Suíte e sacada', apoio: 'Arquitetura contemporânea, paisagismo e lazer.', link: '/sao-miguel/#simulador', acao: 'Simular São Miguel', img: 'b-saomiguel' },
-];
-
-function quadroIlha() {
-  return `<picture><source media="(min-width: 720px)" srcset="/assets/img/b-aguas.webp"><img class="fundo" src="/assets/img/b-aguas-m.webp" alt="Imagem artística do Residencial Águas do Cerrado" width="900" height="506" fetchpriority="high"></picture>
-      <img class="pessoa" src="/assets/img/anderson.webp" alt="${SITE.responsavel}, ${SITE.nome}" width="760" height="826">
-      <div class="veu"></div>
-      <div class="faixa letreiro">
-        <span class="trilho">Lucas do Rio Verde</span>
-        <p class="nome">Águas do Cerrado</p>
-        <p class="grito">448 unidades <span>liberadas</span> para 2027</p>
-        <p class="apoio">Seu novo endereço começa com <strong>planejamento.</strong></p>
-        <a class="botao primario" href="/aguas-do-cerrado/#simulador" target="_blank" rel="noopener">Conhecer e simular <span aria-hidden="true">→</span></a>
-        <div class="selos">
-          <img src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis" height="30" loading="lazy">
-          <img src="/assets/img/aguas-logo.png" alt="Residencial Águas do Cerrado" height="44" loading="lazy">
-          <img src="/assets/img/ilha-oficial.png" alt="Construtora Ilha" height="30" loading="lazy">
-        </div>
-        <p class="ressalva">Consulte disponibilidade e condições. Imagem ilustrativa.</p>
-      </div>`;
-}
+  { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-448', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
+  { id: 'primavera', aba: 'Parque Primavera', trilho: 'Lucas do Rio Verde', grito: 'Condomínio-clube', apoio: 'Apartamentos de 2 quartos com piscinas e espaço gourmet.', img: 'b-primavera' },
+  { id: 'saomiguel', aba: 'São Miguel', trilho: 'Lucas do Rio Verde', grito: 'Suíte e sacada', apoio: 'Arquitetura contemporânea, paisagismo e lazer.', img: 'b-saomiguel' },
+].map((q) => ({ ...q, emp: EMP.find((e) => e.id === q.id) }));
 
 function vitrine() {
-  const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.ilha ? ' ilha' : ''}" data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
-      ${q.ilha ? quadroIlha() : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.nome}" width="900" height="506" loading="lazy"></picture>
+  const link = (q) => `/${q.emp.slug}/#simulador`;
+  const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.arte ? ' arte' : ''}" data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
+      ${q.arte
+        ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arte}-m.webp" alt="${q.alt}" width="1254" height="1254" fetchpriority="high"></picture></a>`
+        : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.emp.nome}" width="900" height="506" loading="lazy"></picture>
       <div class="veu"></div>
-      <div class="faixa letreiro">
+      <div class="letreiro">
         <span class="trilho">${q.trilho}</span>
-        <p class="nome">${q.nome}</p>
+        <p class="nome">${q.emp.nome}</p>
         <p class="grito">${q.grito}</p>
         <p class="apoio">${q.apoio}</p>
-        <a class="botao primario" href="${q.link}" target="_blank" rel="noopener">${q.acao} <span aria-hidden="true">→</span></a>
       </div>`}
     </article>`).join('\n    ');
+  const logos = QUADROS.map((q, i) => `<div class="logos" data-painel="${i}"${i ? ' hidden' : ''}>
+        <img src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis">
+        <img src="/assets/img/${LOGO[q.id]}.png" alt="${q.emp.nome}">
+        ${q.ilha ? '<img src="/assets/img/ilha-oficial.png" alt="Construtora Ilha">' : ''}
+      </div>`).join('\n      ');
+  const barras = QUADROS.map((q, i) => `<div class="barra" data-painel="${i}"${i ? ' hidden' : ''}>
+      <div><strong>${q.emp.nome}</strong><span>Simulação sem cadastro. Consulte a disponibilidade com a ${SITE.nome}.</span></div>
+      <a class="botao primario" href="${link(q)}" target="_blank" rel="noopener">Conhecer e simular <span aria-hidden="true">↗</span></a>
+    </div>`).join('\n    ');
   return `<section class="vitrine" data-vitrine aria-roledescription="carrossel" aria-label="Destaques">
-  <div class="palco">
+  <div class="moldura">
+    <div class="palco">
     ${quadros}
-  </div>
-  <div class="controles">
-    <div class="faixa">
+    </div>
+    <div class="tira">
       <button class="seta" type="button" data-anterior aria-label="Destaque anterior">‹</button>
-      <div class="abas" role="tablist" aria-label="Escolher destaque">
-        ${QUADROS.map((q, i) => `<button type="button" role="tab" data-aba aria-controls="quadro-${i}" aria-selected="${i === 0}">${q.aba}</button>`).join('\n        ')}
-      </div>
+      ${logos}
       <button class="seta" type="button" data-proximo aria-label="Próximo destaque">›</button>
+    </div>
+    ${barras}
+    <div class="abas" role="tablist" aria-label="Escolher destaque">
+      ${QUADROS.map((q, i) => `<button type="button" role="tab" data-aba aria-controls="quadro-${i}" aria-selected="${i === 0}">${q.aba}</button>`).join('\n      ')}
     </div>
   </div>
 </section>`;

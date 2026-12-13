@@ -399,3 +399,36 @@ details.extras .campos { margin-top: 10px; }
 .portal p { max-width: 36em; }
 .portal .botao { background: var(--branco); color: var(--azul-noite); font-weight: 800; justify-self: start; }
 @media (min-width: 860px) { .portal .faixa { grid-template-columns: 1fr auto; gap: 40px; } }
+
+/* ───────── Vitrine no formato cartão: arte, logos, barra e abas ───────── */
+.vitrine { background: var(--papel); padding: 14px 12px 0; }
+.vitrine .moldura { max-width: 1400px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: var(--azul-noite); box-shadow: 0 24px 50px -34px rgba(6, 38, 79, 0.7); }
+.vitrine .palco { min-height: 0; aspect-ratio: 1 / 1; }
+@media (min-width: 720px) { .vitrine .palco { aspect-ratio: 8 / 3; } }
+.quadro.arte a { position: absolute; inset: 0; display: block; }
+.vitrine .letreiro { position: relative; padding: 22px clamp(18px, 5vw, 72px); align-self: center; }
+@media (max-width: 719px) { .vitrine .letreiro { align-self: end; } }
+.tira { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fdf8f0; padding: 10px 14px; border-top: 3px solid var(--laranja); }
+.tira .seta { width: 40px; height: 40px; border-radius: 50%; background: var(--branco); border: 1px solid #e2dccf; color: var(--azul-noite); font-size: 1.4rem; display: grid; place-items: center; padding-bottom: 3px; }
+.tira .seta:hover { color: var(--laranja-forte); border-color: var(--laranja); }
+.tira .logos { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 48px); flex: 1; min-width: 0; }
+.tira .logos[hidden] { display: none; }
+.tira .logos img { height: clamp(24px, 4.2vw, 52px); width: auto; max-width: 30%; object-fit: contain; }
+.vitrine .barra { display: grid; gap: 12px; padding: 16px clamp(16px, 3vw, 32px); color: var(--branco); background: var(--azul-noite); }
+.vitrine .barra[hidden] { display: none; }
+.vitrine .barra strong { display: block; font-size: 1.15rem; }
+.vitrine .barra span { font-size: 0.86rem; color: #c8d4ea; }
+.vitrine .barra .botao { background: var(--laranja); color: #2a1206; font-weight: 800; border-radius: 6px; justify-content: center; }
+.vitrine .barra .botao span { color: inherit; font-size: inherit; }
+@media (min-width: 720px) { .vitrine .barra { grid-template-columns: 1fr auto; align-items: center; } }
+.vitrine .abas { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.vitrine .abas button { flex: 1 1 0; text-align: left; padding: 16px clamp(12px, 2vw, 24px); border-right: 1px solid rgba(255, 255, 255, 0.14); }
+.vitrine .abas button:last-child { border-right: 0; }
+.vitrine .abas button[aria-selected="true"] { border-top-color: var(--laranja); background: rgba(255, 255, 255, 0.1); }
+/* A arte já traz os logos no rodapé; o corte mostra só a parte de cima, e a faixa de logos fica logo abaixo. */
+.vitrine .palco { aspect-ratio: 5 / 4; }
+@media (min-width: 720px) { .vitrine .palco { aspect-ratio: 2048 / 560; } }
+.quadro.arte .fundo { object-position: center top; }
+.vitrine .letreiro .apoio { display: none; }
+@media (min-width: 1100px) { .vitrine .letreiro .apoio { display: block; } }
+@media (max-width: 719px) { .vitrine .palco { aspect-ratio: 100 / 86; } }

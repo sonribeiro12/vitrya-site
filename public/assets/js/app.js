@@ -155,6 +155,7 @@ for (const v of document.querySelectorAll('[data-vitrine]')) {
       if (img && Math.abs(i - atual) <= 1) img.loading = 'eager';
     });
     abas.forEach((a, i) => a.setAttribute('aria-selected', String(i === atual)));
+    for (const el of v.querySelectorAll('[data-painel]')) el.hidden = Number(el.dataset.painel) !== atual;
     if (rolarAba) {
       const faixa = abas[atual].parentElement;
       faixa.scrollTo({ left: abas[atual].offsetLeft - faixa.offsetLeft - 16, behavior: calmo ? 'auto' : 'smooth' });
