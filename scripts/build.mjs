@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+// Prefixo quando o site fica numa subpasta (ex.: BASE=/vitrya-site no endereço github.io). Vazio no domínio próprio.
+const BASE = (process.env.BASE || '').replace(/\/$/, '');
 
 // ── Dados do site: edite aqui ──────────────────────────────────────────────
 const SITE = {
@@ -374,6 +376,7 @@ ${rodape()}`.replace('<link rel="canonical"', '<meta name="robots" content="noin
 function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
   mkdirSync(dirname(destino), { recursive: true });
+  if (BASE && caminho.endsWith('.html')) conteudo = conteudo.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`);
   writeFileSync(destino, conteudo);
   console.log('ok', caminho, `${(Buffer.byteLength(conteudo) / 1024).toFixed(1)} kB`);
 }
