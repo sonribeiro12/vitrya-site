@@ -111,16 +111,50 @@ function montar(form) {
 
 for (const f of document.querySelectorAll('form[data-simulador]')) montar(f);
 
-// Convite de parceria: monta a mensagem e abre o WhatsApp. Nada é enviado ao site.
-const convite = document.querySelector('form[data-convite]');
-if (convite) {
-  convite.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = (id) => convite.querySelector(id).value.trim();
-    const partes = ['Olá, Anderson! Quero ser corretor parceiro da Vitrya.'];
-    if (v('#par-nome')) partes.push(`Meu nome: ${v('#par-nome')}`);
-    if (v('#par-cidade')) partes.push(`Cidade: ${v('#par-cidade')}`);
-    if (v('#par-creci')) partes.push(`CRECI: ${v('#par-creci')}`);
-    window.open(`https://wa.me/${convite.dataset.fone}?text=${encodeURIComponent(partes.join('\n'))}`, '_blank', 'noopener');
-  });
+// Vitrine: destaques que giram no topo. Sem JS, o primeiro quadro fica visível.
+for (const v of document.querySelectorAll('[data-vitrine]')) {
+  const quadros = [...v.querySelectorAll('[data-quadro]')];
+  const abas = [...v.querySelectorAll('[data-aba]')];
+  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let atual = 0, relogio = null, pausado = false;
+
+  const mostrar = (n, rolarAba = true) => {
+    atual = (n + quadros.length) % quadros.length;
+    quadros.forEach((q, i) => {
+      q.classList.toggle('ativo', i === atual);
+      q.toggleAttribute('inert', i !== atual);
+      const img = q.querySelector('img[loading="lazy"]');
+      if (img && Math.abs(i - atual) <= 1) img.loading = 'eager';
+    });
+    abas.forEach((a, i) => a.setAttribute('aria-selected', String(i === atual)));
+    if (rolarAba) {
+      const faixa = abas[atual].parentElement;
+      faixa.scrollTo({ left: abas[atual].offsetLeft - faixa.offsetLeft - 16, behavior: calmo ? 'auto' : 'smooth' });
+    }
+  };
+  const agendar = () => {
+    clearInterval(relogio);
+    if (!calmo && !pausado) relogio = setInterval(() => mostrar(atual + 1), 6500);
+  };
+
+  abas.forEach((a, i) => a.addEventListener('click', () => { mostrar(i); agendar(); }));
+  v.querySelector('[data-anterior]').addEventListener('click', () => { mostrar(atual - 1); agendar(); });
+  v.querySelector('[data-proximo]').addEventListener('click', () => { mostrar(atual + 1); agendar(); });
+  for (const [entra, sai] of [['mouseenter', 'mouseleave'], ['focusin', 'focusout']]) {
+    v.addEventListener(entra, () => { pausado = true; agendar(); });
+    v.addEventListener(sai, () => { pausado = false; agendar(); });
+  }
+  document.addEventListener('visibilitychange', () => { pausado = document.hidden; agendar(); });
+
+  let x0 = null;
+  v.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  v.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 45) { mostrar(atual + (dx < 0 ? 1 : -1)); agendar(); }
+    x0 = null;
+  }, { passive: true });
+
+  mostrar(0, false);
+  agendar();
 }

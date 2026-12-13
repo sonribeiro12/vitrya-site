@@ -65,7 +65,7 @@ const PERGUNTAS = [
   ['Quais dados eu preciso para simular?', 'Nome do cliente, idade ou data de nascimento e renda bruta familiar. No Parque Primavera e no São Miguel, também se é o primeiro imóvel. Não pedimos CPF nem documentos para simular.'],
   ['O site guarda os dados do meu cliente?', 'Não. O cálculo acontece no seu celular ou computador. Nada do que você digita no simulador é enviado ou armazenado pela Vitrya.'],
   ['Como envio a simulação para o cliente?', 'Toque em "Enviar no WhatsApp", escolha o contato e envie. Se preferir, copie o texto e cole onde quiser.'],
-  ['Atendo em outra cidade. Posso ser parceiro?', `Sim. A Vitrya atende ${SITE.cidade} e Sorriso. Chame o ${SITE.responsavel} no WhatsApp para combinar a parceria.`],
+  ['Sou de outra imobiliária. Posso usar o simulador?', 'Pode. O simulador é aberto para corretores e imobiliárias. O site não pede nem guarda nome, telefone ou qualquer dado do seu cliente: o atendimento continua sendo seu.'],
 ];
 
 // ── Blocos ────────────────────────────────────────────────────────────────
@@ -93,7 +93,9 @@ function cabeca({ titulo, descricao, caminho, imagem = '/assets/img/og.jpg', jso
 <meta name="twitter:card" content="summary_large_image">
 <meta name="geo.region" content="BR-MT">
 <meta name="geo.placename" content="${SITE.cidade}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/img/icone-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
@@ -104,9 +106,10 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   <div class="faixa">
     <a href="/" aria-label="${SITE.nome}, página inicial"><img src="/assets/img/vitrya-oficial.png" alt="${SITE.nome}" width="640" height="213"></a>
     <nav aria-label="Principal">
-      <a class="so-largo" href="/#simulador">Simulador</a>
       <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
-      <a class="botao azul pequeno" href="/#parceiro">Seja parceiro</a>
+      <a class="so-largo" href="/#como-funciona">Como funciona</a>
+      <a class="so-largo" href="/#parcerias">Parcerias</a>
+      <a class="botao primario pequeno" href="/#simulador">Simular</a>
     </nav>
   </div>
 </header>
@@ -203,12 +206,15 @@ function simulador(inicial, nivel = 'h2') {
 
 function cartoes() {
   return EMP.map((e, i) => `<article class="cartao">
-      <img src="/assets/img/${e.img}.webp" alt="Imagem artística do ${e.nome}, em ${e.local}" width="960" height="540"${i > 0 ? ' loading="lazy"' : ''}>
-      <div class="corpo">
+      <a class="foto" href="/${e.slug}/" aria-label="${e.nome}: ver detalhes">
+        <img src="/assets/img/${e.img}.webp" alt="Imagem artística do ${e.nome}, em ${e.local}" width="960" height="540" loading="lazy">
         <span class="local">${e.local}</span>
+        <span class="etiqueta">${e.cartao[0]}</span>
+      </a>
+      <div class="corpo">
         <h3>${e.nome}</h3>
         <p>${e.chamada}</p>
-        <ul class="fatos">${e.cartao.map((f) => `<li>${f}</li>`).join('')}</ul>
+        <p class="renda">${e.cartao[1]}</p>
         <div class="links">
           <a class="botao primario pequeno" href="/?e=${e.id}#simulador">Simular</a>
           <a class="botao contorno pequeno" href="/${e.slug}/">Ver detalhes</a>
@@ -218,29 +224,24 @@ function cartoes() {
 }
 
 function parceiro() {
-  return `<section class="parceiro" id="parceiro">
+  return `<section class="secao parcerias" id="parcerias">
   <div class="faixa">
-    <div class="texto">
-      <img class="marca" src="/assets/img/vitrya-branco.png" alt="${SITE.nome}" width="640" height="229" loading="lazy">
-      <span class="sobre">Para corretores</span>
-      <h2>Seja corretor parceiro Vitrya</h2>
-      <p>Você traz o cliente. A Vitrya entra com os empreendimentos, a simulação e o apoio até o contrato.</p>
-      <ul class="vantagens">
-        <li><strong>Quatro empreendimentos para oferecer</strong><span>Do primeiro apartamento pelo Minha Casa Minha Vida à suíte com sacada, em ${SITE.cidade} e Sorriso.</span></li>
-        <li><strong>Simulação pronta em um minuto</strong><span>Sem planilha e sem cadastro. O texto sai formatado para o WhatsApp do seu cliente.</span></li>
-        <li><strong>Apoio na análise de crédito</strong><span>A equipe orienta a documentação e acompanha a análise na Caixa com você.</span></li>
-        <li><strong>Atendimento direto com o gestor</strong><span>Você fala com o ${SITE.responsavel} pelo WhatsApp, sem fila.</span></li>
-      </ul>
+    <div class="convite">
+      <div class="texto">
+        <span class="sobre">Parcerias</span>
+        <h2>Corretores e imobiliárias são bem-vindos</h2>
+        <p>O simulador é aberto. Use com os seus clientes, no seu atendimento. Se quiser vender algum destes empreendimentos em parceria, a gente conversa.</p>
+        <ul class="provas">
+          <li>Seu cliente continua seu: o site não pede nome, telefone nem cadastro</li>
+          <li>Texto da simulação sai neutro, pronto para você enviar</li>
+          <li>Parceria combinada por empreendimento, direto com o ${SITE.responsavel}</li>
+        </ul>
+      </div>
+      <div class="acao">
+        <a class="botao whats" href="${zap('Olá, Anderson! Vi o simulador da Vitrya e quero conversar sobre parceria.')}" target="_blank" rel="noopener">Conversar sobre parceria</a>
+        <p class="telefone">WhatsApp ${SITE.whatsappExibido}</p>
+      </div>
     </div>
-    <form class="convite" data-convite data-fone="${SITE.whatsapp}">
-      <h3>Fale com o ${SITE.responsavel}</h3>
-      <p>Preencha se quiser e toque no botão. A conversa abre no seu WhatsApp.</p>
-      <div class="campo"><label for="par-nome">Seu nome</label><input type="text" id="par-nome" autocomplete="name" maxlength="60"></div>
-      <div class="campo"><label for="par-cidade">Cidade onde atende</label><input type="text" id="par-cidade" autocomplete="address-level2" maxlength="60"></div>
-      <div class="campo"><label for="par-creci">CRECI (opcional)</label><input type="text" id="par-creci" autocomplete="off" maxlength="20"></div>
-      <button class="botao whats" type="submit">Quero ser parceiro</button>
-      <p class="telefone">WhatsApp <a href="${zap('Olá, Anderson! Quero ser corretor parceiro da Vitrya.')}" rel="noopener">${SITE.whatsappExibido}</a></p>
-    </form>
   </div>
 </section>`;
 }
@@ -252,32 +253,78 @@ const negocio = {
   telephone: '+' + SITE.whatsapp, sameAs: [SITE.instagram],
   address: { '@type': 'PostalAddress', addressLocality: SITE.cidade, addressRegion: SITE.uf, addressCountry: 'BR' },
   areaServed: [{ '@type': 'City', name: 'Lucas do Rio Verde' }, { '@type': 'City', name: 'Sorriso' }],
-  description: 'Imobiliária em Lucas do Rio Verde com simulador Minha Casa Minha Vida e programa de corretores parceiros.',
+  description: 'Imobiliária em Lucas do Rio Verde com simulador Minha Casa Minha Vida aberto para corretores e imobiliárias.',
 };
 const faq = {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: PERGUNTAS.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
 };
 
+const QUADROS = [
+  { aba: 'Simulador', trilho: 'Simulador Minha Casa Minha Vida', nome: 'Simule em 1 minuto', grito: 'Envie no WhatsApp', apoio: `Ferramenta aberta para corretores e imobiliárias de ${SITE.cidade} e Sorriso.`, link: '/#simulador', acao: 'Simular agora', retrato: true },
+  { aba: 'Águas do Cerrado', trilho: 'Lucas do Rio Verde', nome: 'Águas do Cerrado', grito: 'R$ 210 mil', apoio: 'Apartamentos pelo Minha Casa Minha Vida, com subsídios na entrada.', link: '/?e=aguas#simulador', acao: 'Simular Águas do Cerrado', img: 'b-aguas' },
+  { aba: 'Parque Primavera', trilho: 'Lucas do Rio Verde', nome: 'Parque Primavera', grito: 'Condomínio-clube', apoio: 'Apartamentos de 2 quartos com piscinas e espaço gourmet.', link: '/?e=primavera#simulador', acao: 'Simular Parque Primavera', img: 'b-primavera' },
+  { aba: 'São Miguel', trilho: 'Lucas do Rio Verde', nome: 'São Miguel Residence', grito: 'Suíte e sacada', apoio: 'Arquitetura contemporânea, paisagismo e lazer.', link: '/?e=saomiguel#simulador', acao: 'Simular São Miguel', img: 'b-saomiguel' },
+  { aba: 'Santo Ângelo', trilho: 'Sorriso', nome: 'Residencial Santo Ângelo', grito: 'Casa com quintal', apoio: 'Casas de 2 dormitórios pelo Minha Casa Minha Vida.', link: '/?e=santoangelo#simulador', acao: 'Simular Santo Ângelo', img: 'b-santoangelo' },
+];
+
+function vitrine() {
+  const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.retrato ? ' retrato' : ''}" data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
+      ${q.retrato
+        ? `<img class="fundo" src="/assets/img/anderson.webp" alt="${SITE.responsavel}, ${SITE.nome}" width="760" height="826" fetchpriority="high">`
+        : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.nome}" width="900" height="506" loading="lazy"></picture>`}
+      <div class="veu"></div>
+      <div class="faixa letreiro">
+        <span class="trilho">${q.trilho}</span>
+        <p class="nome">${q.nome}</p>
+        <p class="grito">${q.grito}</p>
+        <p class="apoio">${q.apoio}</p>
+        <a class="botao primario" href="${q.link}">${q.acao} <span aria-hidden="true">→</span></a>
+      </div>
+    </article>`).join('\n    ');
+  return `<section class="vitrine" data-vitrine aria-roledescription="carrossel" aria-label="Destaques">
+  <div class="palco">
+    ${quadros}
+  </div>
+  <div class="controles">
+    <div class="faixa">
+      <button class="seta" type="button" data-anterior aria-label="Destaque anterior">‹</button>
+      <div class="abas" role="tablist" aria-label="Escolher destaque">
+        ${QUADROS.map((q, i) => `<button type="button" role="tab" data-aba aria-controls="quadro-${i}" aria-selected="${i === 0}">${q.aba}</button>`).join('\n        ')}
+      </div>
+      <button class="seta" type="button" data-proximo aria-label="Próximo destaque">›</button>
+    </div>
+  </div>
+</section>`;
+}
+
 const inicio = `${cabeca({
   titulo: 'Vitrya Imóveis | Simulador Minha Casa Minha Vida em Lucas do Rio Verde',
-  descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde e Sorriso: Águas do Cerrado, Parque Primavera, São Miguel e Santo Ângelo. Resultado pronto para o WhatsApp. Seja corretor parceiro Vitrya.',
+  descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde e Sorriso: Águas do Cerrado, Parque Primavera, São Miguel e Santo Ângelo. Resultado pronto para o WhatsApp. Aberto para corretores e imobiliárias.',
   caminho: '/', jsonld: [negocio, faq],
 })}
+${vitrine()}
+<div class="numeros-faixa">
+  <div class="faixa">
+    <p><strong>4</strong><span>empreendimentos para simular</span></p>
+    <p><strong>2</strong><span>cidades: ${SITE.cidade} e Sorriso</span></p>
+    <p><strong>1 min</strong><span>para ter a estimativa pronta</span></p>
+    <p><strong>0</strong><span>cadastro, CPF ou dado guardado</span></p>
+  </div>
+</div>
 <section class="abertura">
   <div class="faixa">
     <div class="texto">
-      <span class="sobre">Corretores parceiros · ${SITE.cidade} e Sorriso</span>
-      <h1>Simule o Minha Casa Minha Vida do seu cliente e envie no WhatsApp.</h1>
+      <span class="sobre">Para corretores e imobiliárias</span>
+      <h1>Simule o <em>Minha Casa Minha Vida</em> do seu cliente e envie no WhatsApp.</h1>
       <p class="linha-fina">Escolha o empreendimento, informe a renda e receba a estimativa de entrada, sinal e parcelas em texto pronto para compartilhar.</p>
     </div>
     <div class="texto apoio">
       <ul class="provas">
-        <li>Quatro empreendimentos em ${SITE.cidade} e Sorriso</li>
-        <li>Sem cadastro e sem CPF do cliente</li>
         <li>Subsídios e parcelas da entrada já calculados</li>
+        <li>Regras próprias de cada empreendimento</li>
+        <li>Seu cliente continua seu: nada é coletado</li>
       </ul>
-      <p><a class="botao contorno" href="#parceiro">Quero ser corretor parceiro</a></p>
     </div>
     ${simulador('aguas')}
   </div>
@@ -285,23 +332,34 @@ const inicio = `${cabeca({
 <section class="secao branca" id="empreendimentos">
   <div class="faixa">
     <div class="cabecalho">
-      <h2>Empreendimentos para oferecer ao seu cliente</h2>
-      <p>Cada um tem regras próprias de entrada e financiamento. O simulador já aplica as de cada empreendimento.</p>
+      <span class="sobre">Empreendimentos</span>
+      <h2>Quatro opções para o perfil do seu cliente</h2>
+      <p>Do primeiro apartamento à suíte com sacada. Cada um tem regras próprias de entrada e financiamento, e o simulador já aplica as de cada empreendimento.</p>
     </div>
     <div class="grade">
     ${cartoes()}
     </div>
   </div>
 </section>
-${parceiro()}
+<section class="passos" id="como-funciona">
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Como funciona</span><h2>Da renda do cliente à mensagem pronta</h2></div>
+    <ol>
+      <li><strong>Escolha o empreendimento</strong><span>Ou comece pela renda: abaixo de R$ 5.000, Águas do Cerrado ou Santo Ângelo. Acima, Parque Primavera ou São Miguel.</span></li>
+      <li><strong>Informe nome, idade e renda</strong><span>Sem CPF e sem documentos. FGTS e valor à vista entram como opcionais.</span></li>
+      <li><strong>Envie no WhatsApp</strong><span>O texto sai formatado, com entrada, sinal, parcelas e a primeira prestação estimada.</span></li>
+    </ol>
+  </div>
+</section>
 <section class="secao" id="duvidas">
   <div class="faixa">
-    <div class="cabecalho"><h2>Dúvidas sobre o simulador</h2></div>
+    <div class="cabecalho"><span class="sobre">Dúvidas</span><h2>Sobre o simulador</h2></div>
     <div class="perguntas">
       ${PERGUNTAS.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ')}
     </div>
   </div>
 </section>
+${parceiro()}
 ${rodape()}`;
 
 function paginaEmp(e) {
@@ -391,8 +449,6 @@ gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${['/', ...EMP.map((e) => `/${e.slug}/`), '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-// Ícone da aba: iniciais em azul e laranja. Não é o logo (o logo oficial nunca é redesenhado).
-gravar('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b428a"/><path d="M18 20l14 26 14-26" fill="none" stroke="#f45d1c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`);
 // Cabeçalhos de cache para hospedagens que leem _headers (Cloudflare Pages, Netlify).
 gravar('_headers', `/assets/*\n  Cache-Control: public, max-age=2592000\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
 // Hostinger (Apache/LiteSpeed): cache, compressão e HTTPS.
