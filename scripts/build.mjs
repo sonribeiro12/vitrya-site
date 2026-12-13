@@ -342,7 +342,7 @@ function vitrine() {
   const link = (q) => `/${q.emp.slug}/#simulador`;
   const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.arte ? ' arte' : ''}" data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
       ${q.arte
-        ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arte}-m.webp" alt="${q.alt}" width="1254" height="1254" fetchpriority="high"></picture></a>`
+        ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arteM || q.arte}.webp" alt="${q.alt}" width="2000" height="857" fetchpriority="high"></picture></a>`
         : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.emp.nome}" width="900" height="506" loading="lazy"></picture>
       <div class="veu"></div>
       <div class="letreiro">
@@ -352,11 +352,6 @@ function vitrine() {
         <p class="apoio">${q.apoio}</p>
       </div>`}
     </article>`).join('\n    ');
-  const logos = QUADROS.map((q, i) => `<div class="logos" data-painel="${i}"${i ? ' hidden' : ''}>
-        <img src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis">
-        <img src="/assets/img/${LOGO[q.id]}.png" alt="${q.emp.nome}">
-        ${q.ilha ? '<img src="/assets/img/ilha-oficial.png" alt="Construtora Ilha">' : ''}
-      </div>`).join('\n      ');
   const barras = QUADROS.map((q, i) => `<div class="barra" data-painel="${i}"${i ? ' hidden' : ''}>
       <div><strong>${q.emp.nome}</strong><span>Simulação sem cadastro. Consulte a disponibilidade com a ${SITE.nome}.</span></div>
       <a class="botao primario" href="${link(q)}" target="_blank" rel="noopener">Conhecer e simular <span aria-hidden="true">↗</span></a>
@@ -365,11 +360,8 @@ function vitrine() {
   <div class="moldura">
     <div class="palco">
     ${quadros}
-    </div>
-    <div class="tira">
-      <button class="seta" type="button" data-anterior aria-label="Destaque anterior">‹</button>
-      ${logos}
-      <button class="seta" type="button" data-proximo aria-label="Próximo destaque">›</button>
+      <button class="seta antes" type="button" data-anterior aria-label="Destaque anterior">‹</button>
+      <button class="seta depois" type="button" data-proximo aria-label="Próximo destaque">›</button>
     </div>
     ${barras}
     <div class="abas" role="tablist" aria-label="Escolher destaque">
