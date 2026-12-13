@@ -22,6 +22,7 @@ const SITE = {
   atualizado: '2026-12-13',
 };
 
+const PORTAL = 'https://vitryaimoveis.com.br/';
 const EMP = [
   {
     id: 'aguas', slug: 'aguas-do-cerrado', nome: 'Águas do Cerrado', local: 'Lucas do Rio Verde',
@@ -100,6 +101,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     <nav aria-label="Principal">
       <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
       <a class="so-largo" href="/#como-funciona">Como funciona</a>
+      <a class="so-largo" href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a>
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
@@ -120,7 +122,7 @@ function rodape() {
       </div>
       <div>
         <h3>Empreendimentos</h3>
-        <ul>${EMP.map((e) => `<li><a href="/${e.slug}/">${e.nome}</a></li>`).join('')}</ul>
+        <ul>${EMP.map((e) => `<li><a href="/${e.slug}/">${e.nome}</a></li>`).join('')}<li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis para venda e aluguel</a></li></ul>
       </div>
       <div>
         <h3>Contato</h3>
@@ -252,6 +254,19 @@ function cartoes() {
         </div>
       </div>
     </article>`).join('\n    ');
+}
+
+function imoveis() {
+  return `<section class="portal" id="imoveis">
+  <div class="faixa">
+    <div>
+      <span class="sobre">Venda e aluguel</span>
+      <h2>Conheça nossos imóveis</h2>
+      <p>Imóveis para comprar ou alugar em ${SITE.cidade}, no site oficial da ${SITE.nome}.</p>
+    </div>
+    <a class="botao claro" href="${PORTAL}" target="_blank" rel="noopener">Ver imóveis em vitryaimoveis.com.br <span aria-hidden="true">↗</span></a>
+  </div>
+</section>`;
 }
 
 function parceiro() {
@@ -406,6 +421,7 @@ ${vitrine()}
     </ol>
   </div>
 </section>
+${imoveis()}
 ${noticias()}
 <section class="secao" id="duvidas">
   <div class="faixa">

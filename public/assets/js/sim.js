@@ -41,6 +41,18 @@ const recusa = (mensagem) => ({ ok: false, mensagem });
 const AVISO = '⚠ *Estimativa.* Valores sujeitos à análise de crédito da Caixa e às condições vigentes.';
 
 /* ───────────── Águas do Cerrado ───────────── */
+// Subsídio municipal do terreno (Lucas do Rio Verde), por renda bruta familiar.
+// Tabela informada pelo Anderson em 13/12/2026. A 4ª faixa (R$ 4.400,01 a R$ 6.000,00)
+// veio sem valor: enquanto não for confirmado, a mensagem cita a faixa sem número.
+// Retorna { valor } (valor pode ser null) ou null quando a renda passa de R$ 6.000.
+export function subsidioMunicipal(renda) {
+  if (!(renda > 0) || renda > 6000) return null;
+  if (renda <= 2000) return { valor: 10000 };
+  if (renda <= 3500) return { valor: 7500 };
+  if (renda <= 4400) return { valor: 5000 };
+  return { valor: null };
+}
+
 export function aguas({ nome, idade, renda }) {
   if (!(renda > 0)) return recusa('Informe a renda bruta familiar.');
   if (renda > 9600)
@@ -64,6 +76,7 @@ export function aguas({ nome, idade, renda }) {
   }
   parc = r2(parc);
   const parcFin = r2(curva(renda, [[2300, 676.57], [2850, 824.26], [3500, 902.07], [4200, 1069.17], [5000, 1206.17]]));
+  const mun = subsidioMunicipal(renda);
   const avisos = [];
   if (renda < 1500) avisos.push('Renda abaixo de R$ 1.500: vale compor renda com outra pessoa para melhorar a condição.');
 
@@ -92,15 +105,19 @@ export function aguas({ nome, idade, renda }) {
     '🏦 *Financiamento Caixa:*',
     `💸 *1ª parcela estimada:* R$ ${brl(parcFin)} *(ref. Caixa; pode variar)*`,
     '',
-    '🏛️ *Subsídio municipal (não considerado aqui):*',
-    'Quem comprova *5 anos de moradia em Lucas do Rio Verde* pode ter um subsídio da Prefeitura, sujeito à validação.',
-    '',
+    ...(mun ? [
+      '🏛️ *Subsídio municipal do terreno (não considerado aqui):*',
+      mun.valor
+        ? `Pela sua renda, você pode ganhar até *R$ ${brl(mun.valor)}* da Prefeitura. O valor depende da renda e de comprovar *5 anos de moradia em Lucas do Rio Verde*, sujeito à validação.`
+        : 'Pela sua renda, você pode ter direito ao subsídio da Prefeitura (valor a confirmar). Depende de comprovar *5 anos de moradia em Lucas do Rio Verde*, sujeito à validação.',
+      '',
+    ] : []),
     AVISO,
     '📲 Quer que eu adiante sua *análise de crédito* para travar essas condições e ver a melhor unidade pra você?',
   ];
   return {
     ok: true, empreendimento: 'Águas do Cerrado', programa: `Minha Casa Minha Vida – Faixa ${faixa}`,
-    entradaFinal: real, sinal, qtd, parcela: parc, parcFin, avisos,
+    entradaFinal: real, sinal, qtd, parcela: parc, parcFin, avisos, subMunicipal: mun ? mun.valor : 0,
     resumo: [
       ['Entrada após subsídios', real],
       ['Sinal', sinal],

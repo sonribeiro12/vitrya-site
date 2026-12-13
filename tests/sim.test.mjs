@@ -98,3 +98,17 @@ test('Santo Ângelo — financiamento + federal + entrada = 225.000 em toda a fa
     assert.ok(r.sinal >= 0 && r.saldo >= 0 && r.saldo <= 30000);
   }
 });
+
+test('Águas do Cerrado: subsídio municipal do terreno por faixa de renda', async () => {
+  const { subsidioMunicipal, aguas } = await import('../public/assets/js/sim.js');
+  const casos = [[1500, 10000], [2000, 10000], [2000.01, 7500], [3500, 7500], [3500.01, 5000], [4400, 5000], [4400.01, null], [6000, null]];
+  for (const [renda, valor] of casos) assert.equal(subsidioMunicipal(renda).valor, valor, `renda ${renda}`);
+  assert.equal(subsidioMunicipal(6000.01), null);
+  const t = (renda) => aguas({ nome: 'Ana', idade: 30, renda }).texto;
+  assert.match(t(3400), /até \*R\$ 7\.500,00\*/);
+  assert.match(t(1900), /até \*R\$ 10\.000,00\*/);
+  assert.match(t(5000), /valor a confirmar/);
+  assert.doesNotMatch(t(7000), /municipal/);
+  // o subsídio municipal não é abatido da entrada
+  assert.equal(aguas({ nome: 'Ana', idade: 30, renda: 2850 }).entradaFinal, 42000 - 2529 - 25000);
+});
