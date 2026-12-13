@@ -442,3 +442,5 @@ details.extras .campos { margin-top: 10px; }
 @media (max-width: 719px) { .vitrine .palco .seta { width: 28px; height: 28px; font-size: 1.1rem; } .vitrine .palco .seta.antes { left: 4px; } .vitrine .palco .seta.depois { right: 4px; }
   .vitrine .letreiro .trilho, .vitrine .letreiro .nome { font-size: 0.6rem; } .vitrine .letreiro .nome { font-size: 1rem; } .vitrine .letreiro .grito { font-size: 1.5rem; } .vitrine .letreiro { padding: 10px 40px; align-self: center; } }
 .vitrine .barra { border-top: 3px solid var(--laranja); }
+/* No celular a arte é quadrada */
+@media (max-width: 719px) { .vitrine .palco { aspect-ratio: 1 / 1 !important; } }

@@ -333,7 +333,7 @@ function noticias() {
 }
 
 const QUADROS = [
-  { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-448', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
+  { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-448', arteM: 'arte-aguas-448-m', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
   { id: 'primavera', aba: 'Parque Primavera', trilho: 'Lucas do Rio Verde', grito: 'Condomínio-clube', apoio: 'Apartamentos de 2 quartos com piscinas e espaço gourmet.', img: 'b-primavera' },
   { id: 'saomiguel', aba: 'São Miguel', trilho: 'Lucas do Rio Verde', grito: 'Suíte e sacada', apoio: 'Arquitetura contemporânea, paisagismo e lazer.', img: 'b-saomiguel' },
 ].map((q) => ({ ...q, emp: EMP.find((e) => e.id === q.id) }));
