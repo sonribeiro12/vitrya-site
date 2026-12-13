@@ -11,6 +11,7 @@ function montar(form) {
   const $ = (s) => form.querySelector(s);
   const saida = $('[data-resultado]');
   const alerta = $('[data-alerta]');
+  let ultimo = null;
   let ultimoTexto = '';
 
   const atual = () => form.querySelector('input[name="emp"]:checked').value;
@@ -68,6 +69,7 @@ function montar(form) {
     alerta.hidden = true;
     saida.hidden = false;
     ultimoTexto = r.texto;
+    ultimo = { r, exemplo, nome: $('#sim-nome').value.trim() };
     $('[data-titulo]').textContent = `${r.empreendimento} · ${r.programa}`;
     $('[data-selo]').textContent = exemplo ? 'Exemplo' : 'Estimativa';
     $('[data-selo]').className = exemplo ? 'selo exemplo' : 'selo';
@@ -85,6 +87,32 @@ function montar(form) {
   for (const r of form.querySelectorAll('input[name="emp"]')) {
     r.addEventListener('change', () => { ajustarCampos(); preencherExemplo(); calcular(true); });
   }
+  // Proposta em PDF: preenche a folha de impressão e abre o "Salvar como PDF" do navegador.
+  const folha = document.querySelector('[data-proposta]');
+  const botaoPdf = form.querySelector('[data-pdf]');
+  if (botaoPdf && !folha) botaoPdf.hidden = true;
+  if (botaoPdf && folha) botaoPdf.addEventListener('click', () => {
+    if (!ultimo) return;
+    const { r, exemplo, nome } = ultimo;
+    const p = (k) => folha.querySelector(`[data-p="${k}"]`);
+    const limpo = (t) => t.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+    p('primeiro').textContent = nome ? nome.split(/\s+/)[0] : 'você';
+    p('nome').textContent = (nome || 'Não informado') + (exemplo ? ' (exemplo)' : '');
+    p('programa').textContent = r.programa;
+    p('data').textContent = new Date().toLocaleDateString('pt-BR');
+    p('destaques').innerHTML = r.resumo.slice(0, 3)
+      .map(([rot, v]) => `<div><small>${limpo(rot)}</small><b>R$ ${brl(v)}</b></div>`).join('<i>+</i>');
+    p('numeros').innerHTML = r.resumo
+      .map(([rot, v]) => `<div><dt>${limpo(rot)}</dt><dd>R$ ${brl(v)}</dd></div>`).join('');
+    p('texto').innerHTML = limpo(r.texto).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+    p('avisos').textContent = r.avisos.join(' ');
+    p('avisos').hidden = r.avisos.length === 0;
+    const titulo = document.title;
+    document.title = `Proposta ${r.empreendimento} - ${nome || 'cliente'}`;
+    window.addEventListener('afterprint', () => { document.title = titulo; }, { once: true });
+    window.print();
+  });
+
   $('[data-copiar]').addEventListener('click', async (e) => {
     const b = e.currentTarget;
     try {
@@ -134,16 +162,15 @@ for (const v of document.querySelectorAll('[data-vitrine]')) {
   };
   const agendar = () => {
     clearInterval(relogio);
-    if (!calmo && !pausado) relogio = setInterval(() => mostrar(atual + 1), 6500);
+    if (!pausado) relogio = setInterval(() => mostrar(atual + 1), 6000);
   };
 
   abas.forEach((a, i) => a.addEventListener('click', () => { mostrar(i); agendar(); }));
   v.querySelector('[data-anterior]').addEventListener('click', () => { mostrar(atual - 1); agendar(); });
   v.querySelector('[data-proximo]').addEventListener('click', () => { mostrar(atual + 1); agendar(); });
-  for (const [entra, sai] of [['mouseenter', 'mouseleave'], ['focusin', 'focusout']]) {
-    v.addEventListener(entra, () => { pausado = true; agendar(); });
-    v.addEventListener(sai, () => { pausado = false; agendar(); });
-  }
+  // Só o foco do teclado pausa; o mouse parado em cima não segura o giro.
+  v.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { pausado = true; agendar(); } });
+  v.addEventListener('focusout', () => { pausado = false; agendar(); });
   document.addEventListener('visibilitychange', () => { pausado = document.hidden; agendar(); });
 
   let x0 = null;

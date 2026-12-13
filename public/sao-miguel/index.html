@@ -35,7 +35,7 @@
       <a class="so-largo" href="/#como-funciona">Como funciona</a>
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
-      <a class="botao primario pequeno" href="/#simulador">Simular</a>
+      <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
   </div>
 </header>
@@ -63,13 +63,10 @@
       <p><a class="botao whats" href="https://wa.me/5565992655583?text=Ol%C3%A1%2C%20Anderson!%20Quero%20saber%20mais%20sobre%20o%20S%C3%A3o%20Miguel%20Residence." rel="noopener">Falar com a Vitrya sobre o São Miguel Residence</a></p>
     </div>
     <form class="sim" id="simulador" data-simulador data-inicial="saomiguel" novalidate>
-  <h2>Simulador Minha Casa Minha Vida</h2>
-  <fieldset class="escolha">
+  <h2>Simulador · São Miguel Residence</h2>
+  <fieldset class="escolha" hidden>
     <legend>Empreendimento</legend>
-    <label><input type="radio" name="emp" value="aguas"><span>Águas do Cerrado<small>Lucas do Rio Verde</small></span></label>
-    <label><input type="radio" name="emp" value="primavera"><span>Parque Primavera<small>Lucas do Rio Verde</small></span></label>
-    <label><input type="radio" name="emp" value="saomiguel" checked><span>São Miguel<small>Lucas do Rio Verde</small></span></label>
-    <label><input type="radio" name="emp" value="santoangelo"><span>Santo Ângelo<small>Sorriso</small></span></label>
+    <label><input type="radio" name="emp" value="saomiguel" checked><span>São Miguel Residence</span></label>
   </fieldset>
   <div class="campos">
     <div class="campo largo">
@@ -114,6 +111,7 @@
     <div class="acoes">
       <a class="botao whats" data-whats href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
       <button class="botao contorno" type="button" data-copiar>Copiar texto</button>
+      <button class="botao azul largo" type="button" data-pdf>Gerar proposta em PDF</button>
     </div>
     <p class="nota">Estimativa comercial, sujeita à análise de crédito da Caixa. O cálculo é feito no seu aparelho: nenhum dado do cliente é enviado ao site.</p>
   </div>
@@ -140,17 +138,46 @@
     </div>
   </div>
 </section>
+<div class="proposta" data-proposta aria-hidden="true">
+  <article class="pagina capa-p">
+    <header class="p-topo"><img class="p-vitrya" src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis"><span>Proposta personalizada<small>Simulação Minha Casa Minha Vida</small></span><img class="p-projeto" src="/assets/img/saomiguel-logo.png" alt="São Miguel Residence"></header>
+    <div class="p-visual">
+      <img src="/assets/img/b-saomiguel.webp" alt="">
+      <div class="p-sombra"></div>
+      <div class="p-chamada"><span>Uma nova história começa aqui</span><h2>Uma proposta criada para <em data-p="primeiro">você</em>.</h2><p>São Miguel Residence · Lucas do Rio Verde, MT</p></div>
+      <small>Imagem artística ilustrativa</small>
+    </div>
+    <div class="p-resumo">
+      <div><small>Cliente</small><b data-p="nome"></b></div>
+      <div><small>Condição estimada</small><b data-p="programa"></b></div>
+      <div><small>Data da proposta</small><b data-p="data"></b></div>
+    </div>
+    <div class="p-decisao" data-p="destaques"></div>
+    <footer class="p-rodape"><span>Vitrya Imóveis</span><p>São Miguel Residence · Proposta estimada</p><b>01 / 02</b></footer>
+  </article>
+  <article class="pagina">
+    <header class="p-topo fino"><img class="p-vitrya" src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis"><span>Proposta personalizada · São Miguel Residence</span><img class="p-projeto" src="/assets/img/saomiguel-logo.png" alt="São Miguel Residence"></header>
+    <div class="p-titulo"><span>Sua condição</span><h2>Números claros. <em>Decisão segura.</em></h2></div>
+    <dl class="p-numeros" data-p="numeros"></dl>
+    <h3>Detalhamento</h3>
+    <div class="p-texto" data-p="texto"></div>
+    <p class="p-aviso" data-p="avisos"></p>
+    <p class="p-nota">Estimativa comercial, sujeita à análise de crédito da Caixa e à disponibilidade de unidades. Não representa aprovação de financiamento. Valores podem mudar conforme a renda comprovada, a idade e as regras vigentes do programa.</p>
+    <div class="p-contato"><b>Vitrya Imóveis</b><span>Lucas do Rio Verde, MT · WhatsApp (65) 99265-5583 · vitryaimoveis.com</span></div>
+    <footer class="p-rodape"><span>Vitrya Imóveis</span><p>São Miguel Residence · Proposta estimada</p><b>02 / 02</b></footer>
+  </article>
+</div>
 </main>
 <footer class="rodape">
   <div class="faixa">
     <div class="colunas">
       <div>
         <img src="/assets/img/vitrya-branco.png" alt="Vitrya Imóveis" width="640" height="229" loading="lazy">
-        <p style="margin-top:10px">Imóveis e Minha Casa Minha Vida em Lucas do Rio Verde e Sorriso, MT.</p>
+        <p style="margin-top:10px">Imóveis e Minha Casa Minha Vida em Lucas do Rio Verde, MT.</p>
       </div>
       <div>
         <h3>Empreendimentos</h3>
-        <ul><li><a href="/aguas-do-cerrado/">Águas do Cerrado</a></li><li><a href="/parque-primavera/">Parque Primavera</a></li><li><a href="/sao-miguel/">São Miguel Residence</a></li><li><a href="/santo-angelo/">Residencial Santo Ângelo</a></li></ul>
+        <ul><li><a href="/aguas-do-cerrado/">Águas do Cerrado</a></li><li><a href="/parque-primavera/">Parque Primavera</a></li><li><a href="/sao-miguel/">São Miguel Residence</a></li></ul>
       </div>
       <div>
         <h3>Contato</h3>

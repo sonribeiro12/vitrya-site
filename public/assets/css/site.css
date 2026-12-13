@@ -300,3 +300,93 @@ details.extras .campos { margin-top: 10px; }
 .nota-fonte { margin-top: 14px; font-size: 0.82rem; color: var(--tinta-suave); }
 @media (min-width: 720px) { .manchetes { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1040px) { .manchetes { grid-template-columns: repeat(3, 1fr); } }
+
+/* Banner Águas do Cerrado · Construtora Ilha */
+.quadro.ilha .pessoa { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: 48%; object-fit: cover; object-position: center top; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
+.quadro.ilha .veu { background: linear-gradient(90deg, rgba(2, 26, 68, 0.97) 0%, rgba(2, 26, 68, 0.9) 36%, rgba(2, 26, 68, 0.18) 58%, rgba(2, 26, 68, 0) 70%); }
+.quadro.ilha .letreiro .grito { max-width: 11em; }
+.quadro.ilha .letreiro .grito span { color: var(--branco); }
+.quadro.ilha .letreiro .apoio strong { color: var(--laranja); }
+.selos { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 10px 18px; background: #fdf8f0; border-radius: 14px; box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6); }
+.selos img { width: auto; }
+.selos img + img { padding-left: 16px; border-left: 1px solid #d9d2c4; box-sizing: content-box; }
+.ressalva { font-size: 0.72rem; color: #c3d0e8; margin-top: 6px; }
+@media (max-width: 719px) {
+  .quadro.ilha .pessoa { inset: 0 0 auto auto; height: 46%; max-width: 62%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%), linear-gradient(180deg, #000 60%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 40%), linear-gradient(180deg, #000 60%, transparent 100%); mask-composite: intersect; }
+  .quadro.ilha .veu { background: linear-gradient(180deg, rgba(2, 26, 68, 0.1) 0%, rgba(2, 26, 68, 0.55) 30%, rgba(1, 19, 55, 0.96) 46%, #011337 100%); }
+  .quadro.ilha .palco, .palco:has(.ilha) { min-height: 600px; }
+  .selos { gap: 10px; padding: 8px 12px; }
+  .selos img { max-height: 26px; }
+  .selos img + img { padding-left: 10px; }
+}
+
+/* Três opções logo abaixo do banner */
+.como-h2 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.12; letter-spacing: -0.02em; }
+@media (min-width: 900px) { .grade.tres { grid-template-columns: repeat(3, 1fr); } }
+.cartao .links .botao { flex: 1; justify-content: center; text-align: center; }
+
+/* Página do empreendimento: no celular o simulador vem antes da ficha */
+@media (max-width: 899px) { .duas .sim { order: -1; } }
+
+/* Logos do banner: tamanho fixo */
+.selos img { height: 30px; width: auto; max-width: none; flex: none; }
+.selos img:nth-child(2) { height: 44px; }
+@media (max-width: 719px) { .selos img { height: 20px; max-height: none; } .selos img:nth-child(2) { height: 30px; } }
+.acoes .largo { grid-column: 1 / -1; }
+
+/* ───────── Proposta em PDF (impressão A4) ───────── */
+.proposta { display: none; }
+.proposta.previa { display: block; }
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff; }
+  body > :not(main), main > :not(.proposta) { display: none !important; }
+  .proposta { display: block; }
+}
+.pagina { width: 210mm; height: 297mm; padding: 14mm 15mm 20mm; position: relative; overflow: hidden; background: #fff; color: #10203a; display: flex; flex-direction: column; gap: 6mm; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10.5pt; }
+.pagina:last-child { break-after: auto; }
+.p-topo { display: flex; align-items: center; justify-content: space-between; gap: 8mm; padding-bottom: 5mm; border-bottom: 0.6mm solid #f45d1c; }
+.p-topo span { flex: 1; text-align: center; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; font-size: 9pt; color: #0b428a; }
+.p-topo span small { display: block; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: #5b6b85; font-size: 8pt; margin-top: 1mm; }
+.p-vitrya { height: 12mm; width: auto; max-width: none; }
+.p-projeto { height: 15mm; width: auto; max-width: none; }
+.p-topo.fino .p-vitrya { height: 9mm; } .p-topo.fino .p-projeto { height: 11mm; }
+.p-visual { position: relative; flex: 1; border-radius: 5mm; overflow: hidden; background: #06264f; min-height: 0; }
+.p-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.p-sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 26, 68, 0.1) 30%, rgba(2, 26, 68, 0.92) 82%); }
+.p-chamada { position: absolute; left: 10mm; right: 10mm; bottom: 12mm; color: #fff; }
+.p-chamada span { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #ffb38d; }
+.p-chamada h2 { font-size: 30pt; line-height: 1.05; letter-spacing: -0.02em; margin: 3mm 0 2mm; color: #fff; }
+.p-chamada h2 em { font-style: normal; color: #f45d1c; }
+.p-chamada p { font-size: 12pt; font-weight: 600; }
+.p-visual > small { position: absolute; right: 5mm; bottom: 3mm; color: rgba(255, 255, 255, 0.75); font-size: 7pt; }
+.p-resumo { display: grid; grid-template-columns: 1.3fr 1.3fr 0.8fr; gap: 4mm; }
+.p-resumo div, .p-decisao div { background: #f4f6fa; border-radius: 3mm; padding: 4mm 5mm; }
+.p-resumo small, .p-decisao small, .p-numeros dt { display: block; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5b6b85; }
+.p-resumo b { font-size: 11.5pt; }
+.p-decisao { display: flex; align-items: stretch; gap: 3mm; }
+.p-decisao div { flex: 1; background: #06264f; color: #fff; }
+.p-decisao small { color: #b9c8e4; }
+.p-decisao b { font-size: 15pt; color: #fff; }
+.p-decisao div:first-child b { color: #ff8a52; }
+.p-decisao i { align-self: center; font-style: normal; font-weight: 800; color: #f45d1c; font-size: 14pt; }
+.p-rodape { position: absolute; left: 15mm; right: 15mm; bottom: 9mm; display: flex; justify-content: space-between; align-items: center; font-size: 7.5pt; color: #5b6b85; border-top: 0.3mm solid #dfe5ef; padding-top: 3mm; }
+.p-rodape span { font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #0b428a; }
+.p-titulo span { font-size: 8.5pt; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #c9440b; }
+.p-titulo h2 { font-size: 24pt; line-height: 1.08; letter-spacing: -0.02em; margin-top: 2mm; }
+.p-titulo h2 em { font-style: normal; color: #0b428a; }
+.p-numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 0; }
+.p-numeros div { border: 0.4mm solid #dfe5ef; border-left: 1.4mm solid #f45d1c; border-radius: 3mm; padding: 4mm 5mm; }
+.p-numeros dd { margin: 1mm 0 0; font-size: 17pt; font-weight: 800; color: #0b428a; }
+.pagina h3 { font-size: 11pt; letter-spacing: 0.06em; text-transform: uppercase; color: #0b428a; }
+.p-texto { white-space: pre-wrap; background: #f4f6fa; border-radius: 3mm; padding: 5mm 6mm; line-height: 1.45; font-size: 10pt; margin-top: -3mm; }
+.p-aviso { font-size: 9pt; color: #8a3a0a; }
+.p-nota { font-size: 8pt; color: #5b6b85; }
+.p-contato { margin-top: auto; background: #06264f; color: #fff; border-radius: 3mm; padding: 4mm 6mm; display: flex; justify-content: space-between; align-items: center; gap: 6mm; font-size: 9pt; }
+.p-contato b { font-size: 11pt; }
+.pagina { padding-bottom: 24mm; gap: 5mm; }
+.pagina:last-child { gap: 4mm; }
+.p-texto { font-size: 9pt; line-height: 1.36; padding: 4mm 6mm; }
+.p-numeros div { padding: 3mm 5mm; }
+.p-numeros dd { font-size: 15pt; }
+.p-titulo h2 { font-size: 21pt; }
