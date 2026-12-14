@@ -23,14 +23,15 @@ function montar(form) {
     }
   }
 
-  function preencherExemplo() {
+  // Os campos começam vazios: o exemplo aparece só como sugestão dentro do campo.
+  function sugerir() {
     const ex = EXEMPLOS[atual()];
-    $('#sim-nome').value = ex.nome;
-    $('#sim-idade').value = ex.idade ?? '';
-    $('#sim-nasc').value = ex.nascimento ?? '';
-    $('#sim-renda').value = ex.renda;
-    for (const r of form.querySelectorAll('input[name="primeiro"]')) r.checked = r.value === ex.primeiro;
-    for (const id of ['#sim-fgts', '#sim-avista', '#sim-sinal']) $(id).value = '';
+    $('#sim-nome').placeholder = `Ex.: ${ex.nome}`;
+    $('#sim-idade').placeholder = ex.idade ? `Ex.: ${ex.idade}` : '';
+    $('#sim-renda').placeholder = `Ex.: ${ex.renda}`;
+    saida.hidden = true;
+    alerta.hidden = true;
+    ultimo = null;
   }
 
   function ler() {
@@ -85,7 +86,7 @@ function montar(form) {
 
   form.addEventListener('submit', (e) => { e.preventDefault(); calcular(false); });
   for (const r of form.querySelectorAll('input[name="emp"]')) {
-    r.addEventListener('change', () => { ajustarCampos(); preencherExemplo(); calcular(true); });
+    r.addEventListener('change', () => { ajustarCampos(); sugerir(); });
   }
   // Proposta em PDF: preenche a folha de impressão e abre o "Salvar como PDF" do navegador.
   const folha = document.querySelector('[data-proposta]');
@@ -133,8 +134,7 @@ function montar(form) {
   const inicial = form.querySelector(`input[name="emp"][value="${CSS.escape(pedido || 'aguas')}"]`);
   if (inicial) inicial.checked = true;
   ajustarCampos();
-  preencherExemplo();
-  calcular(true);
+  sugerir();
 }
 
 for (const f of document.querySelectorAll('form[data-simulador]')) montar(f);
