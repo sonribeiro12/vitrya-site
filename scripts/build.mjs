@@ -605,7 +605,7 @@ function paginaTutoriais() {
   <div class="videos">
     ${[
       ['Como simular no site', 'Simulação', '42 segundos'],
-      ['Gerar o fluxo a partir do print', 'Fluxo de pagamento', '42 segundos'],
+      ['Gerar o fluxo a partir do print', 'Fluxo de pagamento', '44 segundos'],
       ['Conferir os valores e o MT PAR', 'Fluxo de pagamento', '52 segundos'],
       ['Forma de pagamento e envio', 'Fluxo de pagamento', '52 segundos'],
     ].map(([t, quem, tempo], i) => `<figure class="video">
