@@ -131,3 +131,18 @@ test('MT PAR segue a faixa de renda, não o campo do sistema', async () => {
   assert.equal(c.subEstadual, 20000);
   assert.equal(c.mtParNoSistema, 25000);
 });
+
+test('grade: rótulo sem letra descendente ainda acha o valor abaixo', async () => {
+  const { lerPalavras } = await import('../public/assets/js/fluxo.js');
+  const w = (text, x0, y0, x1, y1) => ({ text, x0, y0, x1, y1 });
+  const r = lerPalavras([
+    w('Valor', 143, 359, 189, 374), w('Avaliação', 195, 358, 285, 378), w('Valor', 561, 359, 608, 374), w('Aprovado', 614, 359, 704, 378),
+    w('Valor', 980, 359, 1026, 374), w('Subsídio', 1033, 358, 1113, 374), w('Valor', 1398, 359, 1445, 374), w('do', 1451, 359, 1474, 374), w('FGTS', 1482, 359, 1534, 374),
+    w('R$', 164, 411, 199, 437), w('210.000,00', 207, 413, 348, 439), w('R$', 582, 411, 617, 437), w('165.000,00', 627, 413, 767, 438),
+    w('R$', 1001, 411, 1036, 437), w('5.200,00', 1044, 413, 1154, 438), w('R$', 1419, 411, 1454, 437), w('0,00', 1462, 413, 1517, 438),
+  ]);
+  assert.equal(r.aprovado, 165000);
+  assert.equal(r.subFederal, 5200);
+  assert.equal(r.fgts, 0);
+  assert.equal(r.avaliacao, 210000);
+});

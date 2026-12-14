@@ -49,6 +49,8 @@ function valorApos(plano, rotulo, janela = 90) {
   if (!d) return null;
   // Texto entre o rótulo e o valor indica grade lida em linha: o número é de outra coluna.
   if (/[a-z]/i.test(trecho.slice(0, d.index).replace(/r\$/gi, ''))) return null;
+  // Valor na linha de baixo com outro rótulo antes na mesma linha: grade lida em linha, a coluna é incerta.
+  if (/\n/.test(trecho.slice(0, d.index)) && /[a-z]/i.test(plano.slice(plano.lastIndexOf('\n', m.index) + 1, m.index))) return null;
   return lerValor(d[1]);
 }
 
@@ -91,9 +93,9 @@ function abaixoDe(linhas, rotulo) {
     for (let i = 0; i + alvo.length <= l.ps.length; i++) {
       if (!alvo.every((t, n) => parecido(l.ps[i + n].k, t))) continue;
       const r = l.ps[i];
-      const h = Math.max(...l.ps.slice(i, i + alvo.length).map((p) => p.h));
+      const h = l.h; // altura da linha inteira: a de uma palavra sem haste (ex.: "Subsídio") encurtava o alcance
       const prox = linhas.slice(li + 1).find((x) => x.yc > l.yc + h * 0.6);
-      if (!prox || prox.yc > l.yc + h * 3.4) continue;
+      if (!prox || prox.yc > l.yc + Math.max(h, prox.h) * 3.4) continue; // rótulo em maiúsculas é baixo; o valor abaixo costuma ser maior
       let ini = -1;
       prox.ps.forEach((p, n) => { if (Math.abs(p.x0 - r.x0) <= h * 3 && (ini < 0 || Math.abs(p.x0 - r.x0) < Math.abs(prox.ps[ini].x0 - r.x0))) ini = n; });
       if (ini < 0) continue;

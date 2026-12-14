@@ -68,6 +68,7 @@ if (form) {
     return tela;
   }
 
+  let posicoes = {};
   async function lerImagens(arquivos) {
     const imagens = [...arquivos].filter((a) => a.type.startsWith('image/'));
     if (!imagens.length) return avisar('Envie uma imagem (print da tela).', 'erro');
@@ -79,7 +80,7 @@ if (form) {
         logger: (m) => { if (m.status === 'recognizing text') avisar(`Lendo o print… ${Math.round(m.progress * 100)}%`); },
       });
       let texto = $('#fx-texto').value;
-      const porPosicao = {};
+      const porPosicao = posicoes; // acumula entre envios: o 2º print não pode apagar o que o 1º leu por posição
       for (const arquivo of imagens) {
         const { data } = await worker.recognize(await ampliar(arquivo), {}, { text: true, blocks: true });
         texto += `\n${data.text}`;
@@ -116,7 +117,7 @@ if (form) {
     preencher(lerCampos(t));
   });
   $('[data-limpar]').addEventListener('click', () => {
-    form.reset(); saida.hidden = true; alerta.hidden = true; avisar(''); ultimo = null;
+    form.reset(); posicoes = {}; saida.hidden = true; alerta.hidden = true; avisar(''); ultimo = null;
     for (const c of form.querySelectorAll('.lido')) c.classList.remove('lido');
   });
 
