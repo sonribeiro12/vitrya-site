@@ -17,6 +17,16 @@ const cent = (v) => Math.round((Number(v) || 0) * 100);
 export const brl = (centavos) =>
   (centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+// MT PAR segue a faixa de renda do cliente (regra atual), não o campo preenchido no sistema.
+export function mtParPorRenda(renda) {
+  if (!(renda > 0)) return null;
+  if (renda <= 3200) return { faixa: 1, valor: 25000 };
+  if (renda <= 5000) return { faixa: 2, valor: 20000 };
+  if (renda <= 9600) return { faixa: 3, valor: 10000 };
+  if (renda <= 13000) return { faixa: 4, valor: 8000 };
+  return null;
+}
+
 export function lerValor(txt) {
   if (typeof txt === 'number') return txt;
   const limpo = String(txt ?? '').replace(/[^\d.,-]/g, '');
@@ -114,13 +124,15 @@ export function lerPalavras(palavras) {
   por('subEstadual', dinheiro('mt par', true));
   por('subMunicipal', dinheiro('terreno', true));
   por('avaliacao', dinheiro('valor avaliacao'));
+  por('renda', dinheiro('renda familiar bruta') ?? dinheiro('renda mensal bruta'));
+  if (achados.subEstadual !== undefined) { achados.mtParNoSistema = achados.subEstadual; delete achados.subEstadual; }
+  const regra = mtParPorRenda(achados.renda);
+  if (regra) achados.subEstadual = regra.valor;
 
   for (const t of abaixoDe(linhas, 'prazo de financiamento')) {
     const m = /(\d{2,3})\s*mes/i.exec(t) || /^\D{0,3}(\d{2,3})\b/.exec(t);
     if (!m) continue;
     achados.prazo = Number(m[1]);
-    const mil = /mt\s*-?\s*par\D{0,6}(\d{1,3})\s*mil/i.exec(t);
-    if (mil) achados.mtParNoPrazo = Number(mil[1]) * 1000;
     break;
   }
   for (const t of abaixoDe(linhas, 'tabela')) {
@@ -146,6 +158,9 @@ export function lerCampos(texto) {
   por('fgts', valorApos(plano, /valor\s+(?:do\s+)?fgts/i));
   por('subEstadual', valorApos(plano, /mt\s*-?\s*par/i));
   por('subMunicipal', valorApos(plano, /terreno/i));
+  por('renda', valorApos(plano, /renda\s+(?:familiar|mensal)(?:\s+bruta)?/i));
+  const regra = mtParPorRenda(achados.renda);
+  if (regra) { if (achados.subEstadual !== undefined) achados.mtParNoSistema = achados.subEstadual; achados.subEstadual = regra.valor; }
 
   const prazo = /prazo[^\d\n]{0,40}(\d{2,3})\b/i.exec(plano);
   if (prazo) achados.prazo = Number(prazo[1]);

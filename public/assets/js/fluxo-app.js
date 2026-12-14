@@ -1,4 +1,4 @@
-import { calcularFluxo, lerCampos, lerPalavras, lerValor, brl, PADRAO } from './fluxo.js';
+import { calcularFluxo, lerCampos, lerPalavras, lerValor, mtParPorRenda, brl, PADRAO } from './fluxo.js';
 
 const OCR = 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js';
 const form = document.querySelector('[data-fluxo]');
@@ -11,7 +11,7 @@ if (form) {
   const CAMPOS = {
     nome: ['#fx-nome', 'nome do cliente'], aprovado: ['#fx-aprovado', 'valor aprovado'],
     prestacao: ['#fx-prestacao', 'parcela do financiamento'], prazo: ['#fx-prazo', 'prazo'],
-    subFederal: ['#fx-federal', 'subsídio federal'], subEstadual: ['#fx-estadual', 'MT PAR'],
+    renda: ['#fx-renda', 'renda familiar'], subFederal: ['#fx-federal', 'subsídio federal'], subEstadual: ['#fx-estadual', 'MT PAR'],
     subMunicipal: ['#fx-municipal', 'terreno'], fgts: ['#fx-fgts', 'FGTS'],
   };
   let ultimo = null;
@@ -26,7 +26,7 @@ if (form) {
     for (const [chave, [seletor, rotulo]] of Object.entries(CAMPOS)) {
       const campo = $(seletor);
       campo.classList.remove('lido');
-      if (achados[chave] === undefined) { if (chave !== 'nome' && chave !== 'fgts') faltam.push(rotulo); continue; }
+      if (achados[chave] === undefined) { if (chave === 'subEstadual' && !achados.renda) faltam.push('renda familiar (define o MT PAR)'); else if (chave !== 'nome' && chave !== 'fgts') faltam.push(rotulo); continue; }
       campo.value = typeof achados[chave] === 'number' && chave !== 'prazo' ? dinheiro(achados[chave]) : achados[chave];
       campo.classList.add('lido');
       lidos.push(rotulo);
@@ -34,13 +34,18 @@ if (form) {
     if (achados.tabela) $('#fx-tabela').value = achados.tabela;
     if (!lidos.length) return avisar('Não consegui identificar os valores. Digite nos campos abaixo ou tente um print mais nítido, sem cortar os rótulos.', 'erro');
     const extra = [];
-    if (achados.mtParNoPrazo && achados.subEstadual !== undefined && achados.mtParNoPrazo !== achados.subEstadual) {
-      extra.push(`Atenção: o prazo cita MT PAR de R$ ${dinheiro(achados.mtParNoPrazo)}, mas o campo MT PAR está com R$ ${dinheiro(achados.subEstadual)}. Usei o campo; confirme qual vale.`);
+    const regra = mtParPorRenda(achados.renda);
+    if (regra && achados.mtParNoSistema !== undefined && achados.mtParNoSistema !== regra.valor) {
+      extra.push(`MT PAR pela renda (Faixa ${regra.faixa}): R$ ${dinheiro(regra.valor)}. O sistema mostra R$ ${dinheiro(achados.mtParNoSistema)}; vale a faixa de renda.`);
+    } else if (regra) {
+      extra.push(`MT PAR pela renda: Faixa ${regra.faixa}, R$ ${dinheiro(regra.valor)}.`);
+    } else if (achados.renda > 13000) {
+      extra.push('Renda acima de R$ 13.000: confirme o MT PAR com o responsável comercial.');
     }
     if (achados.avaliacao && Math.abs(achados.avaliacao - num('#fx-imovel', PADRAO.imovel)) > 0.005) {
       extra.push(`A avaliação no print é R$ ${dinheiro(achados.avaliacao)}, diferente do valor do imóvel preenchido.`);
     }
-    avisar(`Li ${lidos.length} campo${lidos.length > 1 ? 's' : ''}: ${lidos.join(', ')}.${faltam.length ? ` Confira e complete: ${faltam.join(', ')}.` : ''} Confira todos os valores com o print antes de gerar.${extra.length ? ` ${extra.join(' ')}` : ''}`, extra.length ? 'aviso' : 'ok');
+    avisar(`Li ${lidos.length} campo${lidos.length > 1 ? 's' : ''}: ${lidos.join(', ')}.${faltam.length ? ` Confira e complete: ${faltam.join(', ')}.` : ''} Confira todos os valores com o print antes de gerar.${extra.length ? ` ${extra.join(' ')}` : ''}`, extra.some((t) => !t.startsWith('MT PAR pela renda:')) ? 'aviso' : 'ok');
   }
 
   // ── Leitura de imagem no próprio navegador (a imagem não sai do aparelho) ──
@@ -91,6 +96,11 @@ if (form) {
     }
   }
 
+  // Ao digitar a renda, o MT PAR acompanha a faixa.
+  $('#fx-renda').addEventListener('input', () => {
+    const regra = mtParPorRenda(lerValor($('#fx-renda').value));
+    if (regra) $('#fx-estadual').value = dinheiro(regra.valor);
+  });
   $('#fx-print').addEventListener('change', (e) => { lerImagens(e.target.files); e.target.value = ''; });
   document.addEventListener('paste', (e) => {
     const imgs = [...(e.clipboardData?.files || [])].filter((a) => a.type.startsWith('image/'));

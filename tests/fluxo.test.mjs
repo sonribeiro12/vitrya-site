@@ -113,11 +113,21 @@ test('print em grade: valor é o que está abaixo do rótulo, na mesma coluna', 
   assert.equal(c.subEstadual, 25000);
   assert.equal(c.subMunicipal, 7500);
   assert.equal(c.avaliacao, 210000);
-  assert.equal(c.mtParNoPrazo, 20000);
+  assert.equal(c.renda, 3188.37);
+  assert.equal(c.mtParNoSistema, 25000);
   assert.equal(c.nome, 'Margarida Jose dos Santos Oliveira');
 });
 
 test('texto lido em linha não pega o valor da coluna vizinha', () => {
   const c = lerCampos('Corretor Imobiliária Valor Avaliação Valor Aprovado\nSalviano A. DOS REIS R$ 210.000,00 R$ 168.000,00');
   assert.equal(c.aprovado, undefined);
+});
+
+test('MT PAR segue a faixa de renda, não o campo do sistema', async () => {
+  const { mtParPorRenda } = await import('../public/assets/js/fluxo.js');
+  assert.deepEqual([3200, 3200.01, 5000, 5000.01, 9600, 9600.01, 13000].map((r) => mtParPorRenda(r).valor), [25000, 20000, 20000, 10000, 10000, 8000, 8000]);
+  assert.equal(mtParPorRenda(13000.01), null);
+  const c = lerCampos('Valor Aprovado: R$ 150.000,00\nRenda familiar bruta: R$ 4.100,00\nMT PAR: R$ 25.000,00');
+  assert.equal(c.subEstadual, 20000);
+  assert.equal(c.mtParNoSistema, 25000);
 });

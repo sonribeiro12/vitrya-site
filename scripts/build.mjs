@@ -537,8 +537,9 @@ function paginaFluxo() {
       ${campo('fx-prestacao', 'Parcela do financiamento (R$)')}
       <div class="campo"><label for="fx-prazo">Prazo (meses)</label><input type="number" id="fx-prazo" inputmode="numeric" min="1" max="420"></div>
       <div class="campo"><label for="fx-tabela">Tabela</label><select id="fx-tabela"><option>PRICE</option><option>SAC</option></select></div>
+      ${campo('fx-renda', 'Renda familiar bruta (R$)')}
       ${campo('fx-federal', 'Subsídio federal (R$)')}
-      ${campo('fx-estadual', 'Subsídio estadual MT PAR (R$)')}
+      ${campo('fx-estadual', 'MT PAR (R$), pela faixa de renda')}
       ${campo('fx-municipal', 'Subsídio municipal, terreno (R$)')}
       ${campo('fx-fgts', 'FGTS (R$), só informativo')}
       ${campo('fx-imovel', 'Valor do imóvel (R$)', ' value="210.000,00"')}
