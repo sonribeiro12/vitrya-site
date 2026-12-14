@@ -105,6 +105,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
       <a class="so-largo" href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a>
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
+      <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
   </div>
@@ -132,6 +133,7 @@ function rodape() {
           <li><a href="${SITE.instagram}" rel="noopener">Instagram @ribeiroimoveislrv</a></li>
           <li>${SITE.cidade}, ${SITE.uf}</li>
           <li><a href="/fluxo-aguas-do-cerrado/">Corretores: gerador de fluxo</a></li>
+          <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
       </div>
@@ -596,8 +598,23 @@ function paginaTutoriais() {
   return `${cabeca({ titulo: 'Vitrya | Tutoriais do gerador', descricao: 'Passo a passo para corretores: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.', caminho: TUTORIAIS })}
 <div class="miolo fluxo tutoriais">
   <span class="sobre">Para corretores · Águas do Cerrado</span>
-  <h1>Tutoriais do gerador de fluxo</h1>
-  <p class="guia">Cinco passos curtos para sair do print do pré-cadastro e chegar ao texto pronto para o cliente. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <h1>Tutoriais em vídeo</h1>
+  <p class="guia">Quatro vídeos curtos, de menos de um minuto cada, mostrando na tela como simular e como gerar o fluxo de pagamento. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <div class="videos">
+    ${[
+      ['Como simular no site', 'Para clientes e corretores', '42 segundos'],
+      ['Gerar o fluxo a partir do print', 'Para corretores', '42 segundos'],
+      ['Conferir os valores e o MT PAR', 'Para corretores', '52 segundos'],
+      ['Forma de pagamento e envio', 'Para corretores', '52 segundos'],
+    ].map(([t, quem, tempo], i) => `<figure class="video">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-${i + 1}.jpg" aria-label="Tutorial ${i + 1}: ${t}">
+        <source src="/assets/video/tutorial-${i + 1}.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>${i + 1}. ${t}</b><span>${quem} · ${tempo}</span></figcaption>
+    </figure>`).join('\n    ')}
+  </div>
+  <h2 class="escrito">Passo a passo por escrito</h2>
+  <p class="guia">O mesmo conteúdo dos vídeos 2 a 4, para consultar na hora do atendimento.</p>
   <nav class="indice" aria-label="Tutoriais">
     <a href="#print">1. Enviar o print</a>
     <a href="#conferir">2. Conferir os valores</a>
