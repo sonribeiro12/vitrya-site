@@ -106,7 +106,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
-      <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-fluxo>Gerar fluxo</a>
+      <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
   </div>

@@ -1,7 +1,7 @@
 import { calcularFluxo, lerCampos, lerPalavras, lerValor, mtParPorRenda, brl, PADRAO } from './fluxo.js';
 
 const OCR = 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js';
-const form = document.querySelector('[data-fluxo]');
+const form = document.querySelector('form[data-fluxo]');
 
 if (form) {
   const $ = (s) => form.querySelector(s);
