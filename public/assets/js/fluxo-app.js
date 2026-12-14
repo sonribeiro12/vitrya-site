@@ -1,4 +1,4 @@
-import { calcularFluxo, lerCampos, lerValor, brl, PADRAO } from './fluxo.js';
+import { calcularFluxo, lerCampos, lerPalavras, lerValor, brl, PADRAO } from './fluxo.js';
 
 const OCR = 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js';
 const form = document.querySelector('[data-fluxo]');
@@ -17,6 +17,7 @@ if (form) {
   let ultimo = null;
 
   const dinheiro = (v) => brl(Math.round(v * 100));
+  const num = (s, padrao = 0) => { const v = lerValor($(s).value); return Number.isFinite(v) ? v : padrao; };
   const avisar = (texto, tipo = '') => { estado.hidden = !texto; estado.textContent = texto; estado.dataset.tipo = tipo; };
 
   function preencher(achados) {
@@ -32,7 +33,14 @@ if (form) {
     }
     if (achados.tabela) $('#fx-tabela').value = achados.tabela;
     if (!lidos.length) return avisar('Não consegui identificar os valores. Digite nos campos abaixo ou tente um print mais nítido, sem cortar os rótulos.', 'erro');
-    avisar(`Li ${lidos.length} campo${lidos.length > 1 ? 's' : ''}: ${lidos.join(', ')}.${faltam.length ? ` Confira e complete: ${faltam.join(', ')}.` : ''} Confira todos os valores com o print antes de gerar.`, 'ok');
+    const extra = [];
+    if (achados.mtParNoPrazo && achados.subEstadual !== undefined && achados.mtParNoPrazo !== achados.subEstadual) {
+      extra.push(`Atenção: o prazo cita MT PAR de R$ ${dinheiro(achados.mtParNoPrazo)}, mas o campo MT PAR está com R$ ${dinheiro(achados.subEstadual)}. Usei o campo; confirme qual vale.`);
+    }
+    if (achados.avaliacao && Math.abs(achados.avaliacao - num('#fx-imovel', PADRAO.imovel)) > 0.005) {
+      extra.push(`A avaliação no print é R$ ${dinheiro(achados.avaliacao)}, diferente do valor do imóvel preenchido.`);
+    }
+    avisar(`Li ${lidos.length} campo${lidos.length > 1 ? 's' : ''}: ${lidos.join(', ')}.${faltam.length ? ` Confira e complete: ${faltam.join(', ')}.` : ''} Confira todos os valores com o print antes de gerar.${extra.length ? ` ${extra.join(' ')}` : ''}`, extra.length ? 'aviso' : 'ok');
   }
 
   // ── Leitura de imagem no próprio navegador (a imagem não sai do aparelho) ──
@@ -66,12 +74,16 @@ if (form) {
         logger: (m) => { if (m.status === 'recognizing text') avisar(`Lendo o print… ${Math.round(m.progress * 100)}%`); },
       });
       let texto = $('#fx-texto').value;
+      const porPosicao = {};
       for (const arquivo of imagens) {
-        const { data } = await worker.recognize(await ampliar(arquivo));
+        const { data } = await worker.recognize(await ampliar(arquivo), {}, { text: true, blocks: true });
         texto += `\n${data.text}`;
+        const palavras = (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
+          .map((w) => ({ text: w.text, ...w.bbox }));
+        Object.assign(porPosicao, lerPalavras(palavras));
       }
       $('#fx-texto').value = texto.trim();
-      preencher(lerCampos(texto));
+      preencher({ ...lerCampos(texto), ...porPosicao });
     } catch {
       avisar('Não foi possível ler a imagem agora. Cole o texto ou digite os valores nos campos.', 'erro');
     } finally {
@@ -99,7 +111,6 @@ if (form) {
   });
 
   // ── Cálculo e saída ────────────────────────────────────────────────────────
-  const num = (s, padrao = 0) => { const v = lerValor($(s).value); return Number.isFinite(v) ? v : padrao; };
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const r = calcularFluxo({

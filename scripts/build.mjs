@@ -86,9 +86,9 @@ function cabeca({ titulo, descricao, caminho, imagem = '/assets/img/og.jpg', jso
 <meta name="twitter:card" content="summary_large_image">
 <meta name="geo.region" content="BR-MT">
 <meta name="geo.placename" content="${SITE.cidade}">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="48x48">
-<link rel="icon" href="/assets/img/icone-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/img/icone-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
@@ -374,7 +374,7 @@ function vitrine() {
 }
 
 const inicio = `${cabeca({
-  titulo: 'Vitrya Imóveis | Simulador Minha Casa Minha Vida em Lucas do Rio Verde',
+  titulo: 'Vitrya Imóveis',
   descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde: Águas do Cerrado, Parque Primavera e São Miguel. Resultado pronto para o WhatsApp. Aberto para corretores e imobiliárias.',
   caminho: '/', jsonld: [negocio, faq],
 })}
@@ -423,7 +423,7 @@ ${parceiro()}
 ${rodape()}`;
 
 function paginaEmp(e) {
-  const titulo = `${e.nome} em ${e.local}: simulação Minha Casa Minha Vida | Vitrya`;
+  const titulo = `Vitrya | ${e.nome} em ${e.local}`;
   const descricao = `${e.chamada} Simule entrada, sinal e parcelas do ${e.nome}, em ${e.local}/${SITE.uf}, e envie o resultado pelo WhatsApp.`;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -466,7 +466,7 @@ ${rodape()}`;
 }
 
 const privacidade = `${cabeca({
-  titulo: 'Privacidade | Vitrya Imóveis',
+  titulo: 'Vitrya | Privacidade',
   descricao: 'Como o site da Vitrya Imóveis trata os dados: o simulador calcula no seu aparelho e não envia nem armazena dados de clientes.',
   caminho: '/privacidade/',
 })}
@@ -483,7 +483,7 @@ const privacidade = `${cabeca({
 </div>
 ${rodape()}`;
 
-const naoEncontrada = `${cabeca({ titulo: 'Página não encontrada | Vitrya Imóveis', descricao: 'Página não encontrada.', caminho: '/404.html' })}
+const naoEncontrada = `${cabeca({ titulo: 'Vitrya | Página não encontrada', descricao: 'Página não encontrada.', caminho: '/404.html' })}
 <div class="faixa prosa">
   <h1>Página não encontrada</h1>
   <p>O endereço pode ter mudado. Volte ao início para simular.</p>
@@ -504,7 +504,7 @@ function paginaFluxo() {
     .replaceAll('Proposta estimada', 'Condição aprovada')
     .replace(/<p class="p-nota">[^<]*<\/p>/, '<p class="p-nota">Valores conforme a aprovação informada pelo correspondente bancário. A escolha da unidade depende da disponibilidade do condomínio. Confira os dados antes de assinar.</p>');
   const campo = (id, rotulo, extra = '') => `<div class="campo"><label for="${id}">${rotulo}</label><input type="text" id="${id}" inputmode="decimal" autocomplete="off"${extra}></div>`;
-  return `${cabeca({ titulo: 'Gerador de fluxo de pagamento · Águas do Cerrado | Vitrya', descricao: 'Ferramenta para corretores: gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
+  return `${cabeca({ titulo: 'Vitrya | Gerador de fluxo', descricao: 'Ferramenta para corretores: gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
 <div class="miolo fluxo">
   <span class="sobre">Para corretores · Águas do Cerrado</span>
   <h1>Gerador de fluxo de pagamento</h1>

@@ -84,3 +84,40 @@ test('lerValor entende formatos brasileiros', () => {
   assert.equal(lerValor('7500'), 7500);
   assert.equal(lerValor('10.000'), 10000);
 });
+
+test('print em grade: valor é o que está abaixo do rótulo, na mesma coluna', async () => {
+  const { lerPalavras } = await import('../public/assets/js/fluxo.js');
+  const W = (text, x0, y0) => text.split(' ').reduce((acc, t) => {
+    const x = acc.x; acc.x += t.length * 11 + 6; acc.ws.push({ text: t, x0: x, y0, x1: x + t.length * 11, y1: y0 + 18 }); return acc;
+  }, { x: x0, ws: [] }).ws;
+  const palavras = [
+    ...W('Corretor', 43, 116), ...W('Imobiliária', 590, 116), ...W('Valor Avaliação', 1137, 116), ...W('Valor Aprovado', 1684, 116),
+    ...W('Salviano iMóveis Ltda', 43, 141), ...W('A. DOS REIS RIBEIRO LTDA', 590, 141), ...W('R$ 210.000,00', 1137, 141), ...W('R$ 168.000,00', 1684, 141),
+    ...W('Valor Subsídio', 43, 186), ...W('Valor do FGTS', 590, 186), ...W('Total', 1137, 186), ...W('Prazo', 1684, 186),
+    ...W('R$ 4.057,00', 43, 211), ...W('R$ 0,00', 590, 211), ...W('R$ 172.057,00 (aprovado + subsídio + FGTS)', 1137, 211),
+    ...W('Tabela', 43, 256), ...W('Prazo de financiamento', 590, 256), ...W('Valor Prestação', 1137, 256), ...W('Carta Crédito', 1684, 256),
+    ...W('PRICE', 43, 281), ...W('409 meses MT-PAR (R$20 MIL)', 590, 281), ...W('R$ 910,84', 1137, 281),
+    ...W('Saldo devedor', 43, 326), ...W('Renda mensal bruta', 590, 326), ...W('Renda familiar bruta', 1137, 326),
+    ...W('R$ 0,00', 43, 351), ...W('R$ 3.187,26', 590, 351), ...W('R$ 3.188,37', 1137, 351),
+    ...W('5 anos de moradia', 13, 694), ...W('MT PAR', 211, 694), ...W('TERRENO', 380, 694), ...W('CCI', 558, 694),
+    ...W('SIM', 32, 738), ...W('R$25.000,00', 229, 738), ...W('R$7.500,00', 398, 738),
+    ...W('NOME:', 64, 900), ...W('MARGARIDA JOSE DOS SANTOS OLIVEIRA', 64, 930), ...W('ESTADO CIVIL:', 64, 990),
+  ];
+  const c = lerPalavras(palavras);
+  assert.equal(c.aprovado, 168000);
+  assert.equal(c.subFederal, 4057);
+  assert.equal(c.fgts, 0);
+  assert.equal(c.prestacao, 910.84);
+  assert.equal(c.prazo, 409);
+  assert.equal(c.tabela, 'PRICE');
+  assert.equal(c.subEstadual, 25000);
+  assert.equal(c.subMunicipal, 7500);
+  assert.equal(c.avaliacao, 210000);
+  assert.equal(c.mtParNoPrazo, 20000);
+  assert.equal(c.nome, 'Margarida Jose dos Santos Oliveira');
+});
+
+test('texto lido em linha não pega o valor da coluna vizinha', () => {
+  const c = lerCampos('Corretor Imobiliária Valor Avaliação Valor Aprovado\nSalviano A. DOS REIS R$ 210.000,00 R$ 168.000,00');
+  assert.equal(c.aprovado, undefined);
+});

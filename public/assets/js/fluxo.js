@@ -36,7 +36,102 @@ function valorApos(plano, rotulo, janela = 90) {
   const d = DINHEIRO.exec(trecho);
   const nao = /nao\s+poss|n\/a|sem\s+subs/i.exec(trecho);
   if (nao && (!d || nao.index < d.index)) return 0;
-  return d ? lerValor(d[1]) : null;
+  if (!d) return null;
+  // Texto entre o rótulo e o valor indica grade lida em linha: o número é de outra coluna.
+  if (/[a-z]/i.test(trecho.slice(0, d.index).replace(/r\$/gi, ''))) return null;
+  return lerValor(d[1]);
+}
+
+const nomeProprio = (bruto) => bruto.replace(/\s+/g, ' ').trim().toLowerCase()
+  .replace(/(^|\s)(\S)/g, (_, e, l) => e + l.toUpperCase())
+  .replace(/\s(De|Da|Do|Dos|Das|E)(?=\s)/g, (m) => m.toLowerCase());
+
+// ── Leitura por posição: o print do sistema é uma grade (rótulo em cima, valor embaixo) ──
+const chave = (s) => semAcento(String(s)).toLowerCase().replace(/[^a-z0-9$]/g, '');
+function parecido(a, b) {
+  if (a === b) return true;
+  if (b.length < 6 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; let j = 0; let erros = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++erros > 1) return false;
+    if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+  }
+  return erros + (a.length - i) + (b.length - j) <= 1;
+}
+
+function emLinhas(palavras) {
+  const ps = palavras.map((p) => ({ ...p, k: chave(p.text), yc: (p.y0 + p.y1) / 2, h: p.y1 - p.y0 }))
+    .filter((p) => p.k && p.h > 0).sort((a, b) => a.yc - b.yc);
+  const linhas = [];
+  for (const p of ps) {
+    const l = linhas[linhas.length - 1];
+    if (l && Math.abs(p.yc - l.yc) < Math.max(p.h, l.h) * 0.6) { l.ps.push(p); l.yc = l.ps.reduce((s, q) => s + q.yc, 0) / l.ps.length; l.h = Math.max(l.h, p.h); }
+    else linhas.push({ ps: [p], yc: p.yc, h: p.h });
+  }
+  for (const l of linhas) l.ps.sort((a, b) => a.x0 - b.x0);
+  return linhas;
+}
+
+// Devolve os textos que estão logo abaixo de cada ocorrência do rótulo, na mesma coluna.
+function abaixoDe(linhas, rotulo) {
+  const alvo = rotulo.split(' ');
+  const achados = [];
+  linhas.forEach((l, li) => {
+    for (let i = 0; i + alvo.length <= l.ps.length; i++) {
+      if (!alvo.every((t, n) => parecido(l.ps[i + n].k, t))) continue;
+      const r = l.ps[i];
+      const h = Math.max(...l.ps.slice(i, i + alvo.length).map((p) => p.h));
+      const prox = linhas.slice(li + 1).find((x) => x.yc > l.yc + h * 0.6);
+      if (!prox || prox.yc > l.yc + h * 3.4) continue;
+      let ini = -1;
+      prox.ps.forEach((p, n) => { if (Math.abs(p.x0 - r.x0) <= h * 3 && (ini < 0 || Math.abs(p.x0 - r.x0) < Math.abs(prox.ps[ini].x0 - r.x0))) ini = n; });
+      if (ini < 0) continue;
+      const partes = [prox.ps[ini]];
+      for (let n = ini + 1; n < prox.ps.length && prox.ps[n].x0 - partes[partes.length - 1].x1 < h * 1.6; n++) partes.push(prox.ps[n]);
+      achados.push(partes.map((p) => p.text).join(' '));
+    }
+  });
+  return achados;
+}
+
+export function lerPalavras(palavras) {
+  const linhas = emLinhas(palavras || []);
+  const achados = {};
+  const dinheiro = (rotulo, aceitaNao) => {
+    for (const t of abaixoDe(linhas, rotulo)) {
+      const d = DINHEIRO.exec(t);
+      if (d) return lerValor(d[1]);
+      if (aceitaNao && /nao\s*poss|^nao$/i.test(semAcento(t))) return 0;
+    }
+    return undefined;
+  };
+  const por = (c, v) => { if (v !== undefined && Number.isFinite(v)) achados[c] = v; };
+  por('aprovado', dinheiro('valor aprovado'));
+  por('prestacao', dinheiro('valor prestacao'));
+  por('subFederal', dinheiro('valor subsidio'));
+  por('fgts', dinheiro('valor do fgts'));
+  por('subEstadual', dinheiro('mt par', true));
+  por('subMunicipal', dinheiro('terreno', true));
+  por('avaliacao', dinheiro('valor avaliacao'));
+
+  for (const t of abaixoDe(linhas, 'prazo de financiamento')) {
+    const m = /(\d{2,3})\s*mes/i.exec(t) || /^\D{0,3}(\d{2,3})\b/.exec(t);
+    if (!m) continue;
+    achados.prazo = Number(m[1]);
+    const mil = /mt\s*-?\s*par\D{0,6}(\d{1,3})\s*mil/i.exec(t);
+    if (mil) achados.mtParNoPrazo = Number(mil[1]) * 1000;
+    break;
+  }
+  for (const t of abaixoDe(linhas, 'tabela')) {
+    const m = /\b(price|sac)\b/i.exec(t);
+    if (m) { achados.tabela = m[1].toUpperCase(); break; }
+  }
+  for (const t of abaixoDe(linhas, 'nome')) {
+    const limpo = t.replace(/[^\p{L}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (limpo.split(' ').length >= 2 && limpo.length >= 6) { achados.nome = nomeProprio(limpo); break; }
+  }
+  return achados;
 }
 
 export function lerCampos(texto) {
@@ -61,8 +156,7 @@ export function lerCampos(texto) {
     const inicio = nome.index + nome[0].length - nome[1].length;
     const bruto = original.slice(inicio, inicio + nome[1].length).replace(/\s+/g, ' ').trim();
     if (bruto.split(' ').length >= 2 && !/cpf|valor|dados|data/i.test(semAcento(bruto))) {
-      achados.nome = bruto.toLowerCase().replace(/(^|\s)(\S)/g, (_, e, l) => e + l.toUpperCase())
-        .replace(/\s(De|Da|Do|Dos|Das|E)\s/g, (m) => m.toLowerCase());
+      achados.nome = nomeProprio(bruto);
     }
   }
   return achados;
