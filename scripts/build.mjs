@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brl, calcularFluxo } from '../public/assets/js/fluxo.js';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 // Prefixo quando o site fica numa subpasta (ex.: BASE=/vitrya-site no endereço github.io). Vazio no domínio próprio.
@@ -514,6 +515,7 @@ function paginaFluxo() {
     <li><b>2</b> Confira os valores lidos</li>
     <li><b>3</b> Gere o fluxo e envie</li>
   </ol>
+  <p class="ajuda">Primeira vez aqui? <a href="${FLUXO}tutoriais/">Veja o passo a passo</a>.</p>
   <form class="sim" data-fluxo novalidate>
     <h2>1. Dados da aprovação</h2>
     <label class="zona" data-zona for="fx-print">
@@ -576,6 +578,124 @@ ${folha}
 ${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/fluxo-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
 }
 
+// ── Tutoriais do gerador de fluxo (dados fictícios) ───────────────────────
+const TUTORIAIS = `${FLUXO}tutoriais/`;
+function paginaTutoriais() {
+  // O exemplo sai do mesmo motor do gerador, para o tutorial nunca mostrar conta diferente da ferramenta.
+  const ex = calcularFluxo({
+    nome: 'Maria Aparecida da Silva', imovel: 210000, aprovado: 165000, prestacao: 895.4, prazo: 420, tabela: 'PRICE',
+    subFederal: 5200, subEstadual: 25000, subMunicipal: 7500, fgts: 0, documentacao: 6000, plano: 'sinal60', fiador: false,
+  });
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const lido = (rotulo, valor) => `<div class="campo"><label>${rotulo}</label><input type="text" class="lido" value="${valor}" readonly tabindex="-1"></div>`;
+  const aula = (n, id, titulo, tempo, corpo) => `
+  <section class="aula" id="${id}">
+    <header><b>${n}</b><div><h2>${titulo}</h2><span>${tempo}</span></div></header>
+    ${corpo}
+  </section>`;
+  return `${cabeca({ titulo: 'Vitrya | Tutoriais do gerador', descricao: 'Passo a passo para corretores: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.', caminho: TUTORIAIS })}
+<div class="miolo fluxo tutoriais">
+  <span class="sobre">Para corretores · Águas do Cerrado</span>
+  <h1>Tutoriais do gerador de fluxo</h1>
+  <p class="guia">Cinco passos curtos para sair do print do pré-cadastro e chegar ao texto pronto para o cliente. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <nav class="indice" aria-label="Tutoriais">
+    <a href="#print">1. Enviar o print</a>
+    <a href="#conferir">2. Conferir os valores</a>
+    <a href="#mtpar">3. MT PAR pela renda</a>
+    <a href="#plano">4. Escolher a forma de pagamento</a>
+    <a href="#enviar">5. Enviar ao cliente</a>
+    <a href="#problemas">Se algo não der certo</a>
+  </nav>
+  <p><a class="botao primario" href="${FLUXO}">Abrir o gerador de fluxo</a></p>
+${aula(1, 'print', 'Enviar o print do pré-cadastro', '1 minuto', `
+    <ol class="etapas">
+      <li>No sistema, abra o <strong>pré-cadastro do cliente aprovado</strong> e tire um print da tela inteira dos valores: valor aprovado, prestação, subsídios, renda e os campos adicionais (MT PAR e terreno).</li>
+      <li>No gerador, toque em <strong>Enviar print do pré-cadastro</strong>. No computador também dá para arrastar a imagem ou colar com <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+      <li>Quer o nome preenchido sozinho? Envie junto o print da tela <strong>Dados do cliente</strong>. Se preferir, digite o nome depois.</li>
+      <li>Aguarde a mensagem <em>Lendo o print…</em> terminar. Na primeira vez demora um pouco mais.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo da área de envio">
+      <div class="zona"><strong>Enviar print do pré-cadastro</strong><span>Toque para escolher, arraste a imagem ou cole com Ctrl+V. Pode enviar os dois prints (Pré-cadastro e Dados do Cliente).</span></div>
+    </div>
+    <p class="dica"><strong>O print fica no seu aparelho.</strong> A leitura acontece no navegador e nenhum dado do cliente é enviado ao site.</p>`)}
+${aula(2, 'conferir', 'Conferir os valores lidos', '1 minuto', `
+    <ol class="etapas">
+      <li>Os campos que o gerador conseguiu ler ficam com a <strong>borda verde</strong>. O aviso acima deles diz quantos foram lidos.</li>
+      <li>Compare <strong>cada valor com o print</strong>, um por um. A leitura de imagem pode errar um número; o responsável pela conferência é você.</li>
+      <li>Corrija o que estiver diferente e preencha o que ficou em branco.</li>
+      <li><strong>Valor do imóvel</strong> (R$ 210.000,00) e <strong>Documentação e taxas</strong> (R$ 6.000,00) já vêm preenchidos com o padrão do empreendimento. Só altere se a condição do cliente for outra.</li>
+      <li>O <strong>FGTS</strong> é só informativo: ele aparece na conta do banco e não gera abatimento extra na entrada.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo dos campos preenchidos">
+      <p class="estado" data-tipo="ok">Li 8 campos: nome, valor aprovado, parcela, prazo, renda, subsídio federal, MT PAR e terreno. Confira com o print.</p>
+      <div class="campos">
+        ${lido('Valor aprovado pelo banco (R$)', '165.000,00')}
+        ${lido('Parcela do financiamento (R$)', '895,40')}
+        ${lido('Renda familiar bruta (R$)', '3.100,00')}
+        ${lido('Subsídio federal (R$)', '5.200,00')}
+        ${lido('MT PAR (R$), pela faixa de renda', '25.000,00')}
+        ${lido('Subsídio municipal, terreno (R$)', '7.500,00')}
+      </div>
+    </div>`)}
+${aula(3, 'mtpar', 'MT PAR: vale a faixa de renda', '1 minuto', `
+    <p>O gerador <strong>não copia</strong> o campo MT PAR do sistema. Ele lê a <strong>renda familiar bruta</strong> e aplica a faixa:</p>
+    <table class="faixas">
+      <thead><tr><th>Faixa</th><th>Renda familiar bruta</th><th>MT PAR</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>até R$ 3.200,00</td><td>R$ 25.000,00</td></tr>
+        <tr><td>2</td><td>até R$ 5.000,00</td><td>R$ 20.000,00</td></tr>
+        <tr><td>3</td><td>até R$ 9.600,00</td><td>R$ 10.000,00</td></tr>
+        <tr><td>4</td><td>até R$ 13.000,00</td><td>R$ 8.000,00</td></tr>
+      </tbody>
+    </table>
+    <ol class="etapas">
+      <li>Se você corrigir a renda, o MT PAR <strong>muda junto</strong>.</li>
+      <li>Aviso amarelo dizendo que o sistema mostra outro valor? Vale a faixa de renda. Avise o responsável para acertar o cadastro.</li>
+      <li>Renda acima de R$ 13.000,00: o gerador não preenche o MT PAR. Confirme com o comercial antes de enviar.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo de aviso">
+      <p class="estado" data-tipo="aviso">MT PAR definido pela renda: Faixa 1, R$ 25.000,00. O sistema mostra R$ 20.000,00; vale a faixa de renda.</p>
+    </div>`)}
+${aula(4, 'plano', 'Escolher a forma de pagamento da entrada', '1 minuto', `
+    <ol class="etapas">
+      <li><strong>Sinal de R$ 1.000 + até 60 parcelas</strong>: a opção padrão.</li>
+      <li><strong>Sem sinal, em até 18 parcelas</strong>: tudo pago durante a obra.</li>
+      <li><strong>Sem sinal, em até 60 parcelas</strong>: 18 durante a obra e até 42 depois.</li>
+      <li><strong>Mostrar as três opções</strong>: o texto sai com as três, para o cliente escolher.</li>
+    </ol>
+    <p>A parcela da entrada nunca fica abaixo de <strong>R$ 350,00</strong>. Por isso o número de parcelas pode sair menor que o máximo: o gerador calcula sozinho.</p>
+    <p class="dica"><strong>Fiador e INCC + 1%:</strong> marque a caixa somente se essas regras valerem para este cliente. Desmarcada, o texto não fala em fiador.</p>`)}
+${aula(5, 'enviar', 'Gerar e enviar ao cliente', '1 minuto', `
+    <ol class="etapas">
+      <li>Toque em <strong>Gerar fluxo de pagamento</strong>. Aparecem o resumo em números e o texto pronto.</li>
+      <li>Leia o texto inteiro antes de enviar.</li>
+      <li><strong>Enviar no WhatsApp</strong> abre o seu WhatsApp com o texto já escrito: você escolhe o contato e envia.</li>
+      <li><strong>Copiar texto</strong> serve para colar em outro lugar.</li>
+      <li><strong>Gerar PDF da condição</strong> monta a folha com a marca da Vitrya e do Águas do Cerrado, para salvar ou imprimir.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo do resultado">
+      <dl class="numeros">${ex.resumo.slice(0, 4).map(([r, v]) => `<div><dt>${r}</dt><dd>R$ ${brl(v)}</dd></div>`).join('')}</dl>
+      <pre class="mensagem">${esc(ex.texto)}</pre>
+    </div>`)}
+${aula('?', 'problemas', 'Se algo não der certo', 'consulta rápida', `
+    <dl class="socorro">
+      <dt>O gerador não leu o print, ou leu poucos campos</dt>
+      <dd>Tire o print com a tela inteira, sem cortar os títulos dos campos e sem zoom baixo demais. Foto da tela do computador tirada com o celular costuma falhar: prefira a captura de tela.</dd>
+      <dt>Continua sem ler</dt>
+      <dd>Abra <em>Prefere colar o texto copiado do sistema?</em>, cole o texto da tela e toque em <strong>Ler dados do texto</strong>. Ou digite os valores direto nos campos.</dd>
+      <dt>Apareceu um aviso laranja ao gerar</dt>
+      <dd>Falta um valor obrigatório ou a conta não fecha. O aviso diz qual campo conferir.</dd>
+      <dt>O selo mostra "Confirmar" no lugar de "Aprovado"</dt>
+      <dd>Algum ponto precisa de confirmação com o responsável comercial antes do envio, como um saldo abaixo da parcela mínima.</dd>
+      <dt>Preciso começar outro cliente</dt>
+      <dd>Toque em <strong>Limpar</strong>. Nada fica guardado do cliente anterior.</dd>
+    </dl>`)}
+  <p><a class="botao primario" href="${FLUXO}">Abrir o gerador de fluxo</a></p>
+  <p class="nota">Use somente com aprovação comprovada. Os nomes e valores desta página são exemplos fictícios.</p>
+</div>
+${rodape()}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
+}
+
 // ── Escrita ───────────────────────────────────────────────────────────────
 function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
@@ -589,6 +709,7 @@ gravar('index.html', inicio);
 for (const e of EMP) gravar(`${e.slug}/index.html`, paginaEmp(e));
 gravar('privacidade/index.html', privacidade);
 gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
+gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
 gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

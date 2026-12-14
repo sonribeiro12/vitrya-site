@@ -477,3 +477,28 @@ details.extras .campos { margin-top: 10px; }
 .proposta.enxuta .p-numeros { display: none; }
 .proposta.enxuta .p-texto { font-size: 8.6pt; line-height: 1.3; padding: 3mm 6mm; }
 .proposta.enxuta .p-titulo h2 { font-size: 20pt; }
+
+/* Tutoriais do gerador de fluxo */
+.fluxo .ajuda { font-size: 0.92rem; color: var(--tinta-suave); }
+.fluxo .ajuda a, .tutoriais .indice a { color: var(--azul); font-weight: 700; }
+.tutoriais .indice { display: flex; flex-wrap: wrap; gap: 8px; }
+.tutoriais .indice a { background: var(--branco); border: 1px solid var(--linha); border-radius: 999px; padding: 7px 14px; font-size: 0.88rem; text-decoration: none; }
+.aula { background: var(--branco); border: 1px solid var(--linha); border-radius: 16px; padding: 20px 18px; display: grid; gap: 14px; scroll-margin-top: 84px; }
+.aula > header { display: flex; align-items: center; gap: 12px; }
+.aula > header b { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--laranja); color: var(--branco); display: grid; place-items: center; font-size: 1.15rem; }
+.aula h2 { font-size: 1.15rem; color: var(--azul-noite); }
+.aula > header span { font-size: 0.8rem; color: var(--tinta-suave); font-weight: 600; }
+.aula .etapas { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.aula .exemplo { border: 1px dashed var(--linha); border-radius: 12px; padding: 14px; background: var(--papel); display: grid; gap: 12px; }
+.aula .exemplo::before { content: "Exemplo"; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-suave); }
+.aula .exemplo input { pointer-events: none; }
+.aula .dica { background: #eef3fb; border-left: 4px solid var(--azul); border-radius: 8px; padding: 10px 14px; font-size: 0.93rem; }
+.aula kbd { font: inherit; font-size: 0.85em; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--papel); }
+.faixas { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.faixas th, .faixas td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linha); }
+.faixas th { font-size: 0.8rem; color: var(--tinta-suave); }
+.faixas td:last-child { font-weight: 800; color: var(--azul); }
+.socorro { margin: 0; display: grid; gap: 4px; }
+.socorro dt { font-weight: 800; margin-top: 8px; }
+.socorro dd { margin: 0; color: var(--tinta-suave); }
+.faixas td { white-space: nowrap; }
