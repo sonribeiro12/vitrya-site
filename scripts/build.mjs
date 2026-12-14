@@ -106,6 +106,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
+      <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-fluxo>Gerar fluxo</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
   </div>
@@ -132,7 +133,7 @@ function rodape() {
           <li><a href="${zap('Olá, Anderson! Vim pelo site da Vitrya.')}" rel="noopener">WhatsApp ${SITE.whatsappExibido}</a></li>
           <li><a href="${SITE.instagram}" rel="noopener">Instagram @ribeiroimoveislrv</a></li>
           <li>${SITE.cidade}, ${SITE.uf}</li>
-          <li><a href="/fluxo-aguas-do-cerrado/">Corretores: gerador de fluxo</a></li>
+          <li><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
@@ -289,7 +290,7 @@ function parceiro() {
       </div>
       <div class="acao">
         <a class="botao whats" href="${zap('Olá, Anderson! Vi o simulador da Vitrya e quero conversar sobre parceria.')}" target="_blank" rel="noopener">Conversar sobre parceria</a>
-        <a class="botao contorno" href="/fluxo-aguas-do-cerrado/">Gerador de fluxo · Águas do Cerrado</a>
+        <a class="botao azul" href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a>
         <p class="telefone">WhatsApp ${SITE.whatsappExibido}</p>
       </div>
     </div>
@@ -507,9 +508,9 @@ function paginaFluxo() {
     .replaceAll('Proposta estimada', 'Condição aprovada')
     .replace(/<p class="p-nota">[^<]*<\/p>/, '<p class="p-nota">Valores conforme a aprovação informada pelo correspondente bancário. A escolha da unidade depende da disponibilidade do condomínio. Confira os dados antes de assinar.</p>');
   const campo = (id, rotulo, extra = '') => `<div class="campo"><label for="${id}">${rotulo}</label><input type="text" id="${id}" inputmode="decimal" autocomplete="off"${extra}></div>`;
-  return `${cabeca({ titulo: 'Vitrya | Gerador de fluxo', descricao: 'Ferramenta para corretores: gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
+  return `${cabeca({ titulo: 'Vitrya | Gerador de fluxo', descricao: 'Gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
 <div class="miolo fluxo">
-  <span class="sobre">Para corretores · Águas do Cerrado</span>
+  <span class="sobre">Cliente aprovado · Águas do Cerrado</span>
   <h1>Gerador de fluxo de pagamento</h1>
   <p class="guia">Para cliente <strong>já aprovado</strong>. Envie o print do pré-cadastro, confira os valores e receba o texto pronto para o WhatsApp e o PDF.</p>
   <ol class="trilha">
@@ -595,17 +596,18 @@ function paginaTutoriais() {
     <header><b>${n}</b><div><h2>${titulo}</h2><span>${tempo}</span></div></header>
     ${corpo}
   </section>`;
-  return `${cabeca({ titulo: 'Vitrya | Tutoriais do gerador', descricao: 'Passo a passo para corretores: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.', caminho: TUTORIAIS })}
+  return `${cabeca({ titulo: 'Vitrya | Tutoriais do gerador', descricao: 'Passo a passo: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.', caminho: TUTORIAIS })}
 <div class="miolo fluxo tutoriais">
-  <span class="sobre">Para corretores · Águas do Cerrado</span>
+  <span class="sobre">Cliente aprovado · Águas do Cerrado</span>
   <h1>Tutoriais em vídeo</h1>
   <p class="guia">Quatro vídeos curtos, de menos de um minuto cada, mostrando na tela como simular e como gerar o fluxo de pagamento. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <p><a class="botao primario" href="${FLUXO}">Gerar fluxo: enviar o print</a></p>
   <div class="videos">
     ${[
-      ['Como simular no site', 'Para clientes e corretores', '42 segundos'],
-      ['Gerar o fluxo a partir do print', 'Para corretores', '42 segundos'],
-      ['Conferir os valores e o MT PAR', 'Para corretores', '52 segundos'],
-      ['Forma de pagamento e envio', 'Para corretores', '52 segundos'],
+      ['Como simular no site', 'Simulação', '42 segundos'],
+      ['Gerar o fluxo a partir do print', 'Fluxo de pagamento', '42 segundos'],
+      ['Conferir os valores e o MT PAR', 'Fluxo de pagamento', '52 segundos'],
+      ['Forma de pagamento e envio', 'Fluxo de pagamento', '52 segundos'],
     ].map(([t, quem, tempo], i) => `<figure class="video">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-${i + 1}.jpg" aria-label="Tutorial ${i + 1}: ${t}">
         <source src="/assets/video/tutorial-${i + 1}.mp4" type="video/mp4">
