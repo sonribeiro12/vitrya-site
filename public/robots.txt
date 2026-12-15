@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /cadastro-ilha/
+Disallow: /assets/mo/
 
 Sitemap: https://vitryaimoveis.com/sitemap.xml

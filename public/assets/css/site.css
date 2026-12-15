@@ -515,3 +515,29 @@ details.extras .campos { margin-top: 10px; }
 /* Topo: dois botões lado a lado sem quebrar linha no celular */
 .topo nav a.botao { white-space: nowrap; }
 @media (max-width: 719px) { .topo nav { gap: 8px; } .topo nav a.botao.pequeno { padding: 8px 12px; font-size: 0.86rem; } }
+
+/* Cadastro Ilha */
+.topo nav a.botao.contorno.pequeno { border: 1.5px solid var(--azul); color: var(--azul); background: var(--branco); }
+@media (max-width: 719px) { .topo img { width: 96px; } .topo nav { gap: 6px; } .topo nav a.botao.pequeno { padding: 7px 9px; font-size: 0.8rem; } }
+.cd-arquivos { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.cd-arquivos li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--linha); border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; background: var(--branco); }
+.cd-arquivos li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-arquivos .tirar { flex: none; border: 0; background: none; color: var(--azul); font: inherit; font-weight: 700; cursor: pointer; padding: 4px; }
+.cd-resultado { display: grid; gap: 16px; scroll-margin-top: 80px; }
+.cd-proponente, .cd-conferir { border: 1px solid var(--linha); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--branco); }
+.cd-proponente h3, .cd-conferir h3 { font-size: 1.05rem; color: var(--azul); }
+.cd-conferir { background: #fff8e1; border-color: #ecd28a; }
+.cd-conferir ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.92rem; }
+.cd-bloco { display: grid; gap: 6px; }
+.cd-bloco h4 { font-size: 0.86rem; margin-top: 8px; letter-spacing: 0.02em; }
+.cd-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; }
+.cd-rotulo { grid-column: 1 / -1; font-size: 0.74rem; font-weight: 700; color: var(--tinta-suave); }
+.cd-linha input { min-width: 0; width: 100%; font: inherit; border: 1.5px solid var(--linha); border-radius: 9px; padding: 8px 10px; background: var(--branco); color: var(--tinta); }
+.cd-linha input:focus { border-color: var(--azul); outline: 3px solid #c9d8f2; }
+.cd-linha.duvida input { background: #fff8e1; border-color: #e0b93f; }
+.cd-linha.vazio input { background: #fff1ef; border-color: #e39a8f; }
+.cd-copiar { border: 1.5px solid var(--azul); background: var(--branco); color: var(--azul); border-radius: 9px; padding: 8px 12px; font: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer; min-width: 78px; }
+.cd-copiar.feito, .cd-proponente .botao.feito { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
+.cd-botoes { display: grid; gap: 8px; }
+@media (min-width: 640px) { .cd-linha { grid-template-columns: 190px minmax(0, 1fr) auto; } .cd-rotulo { grid-column: auto; font-size: 0.8rem; } .cd-botoes { grid-template-columns: 1fr 1fr; } }
+.cadastro .sim .botao.azul, .cadastro .sim .botao.contorno { width: 100%; }

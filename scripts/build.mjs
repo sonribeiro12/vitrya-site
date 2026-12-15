@@ -106,6 +106,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
+      <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro Ilha</a>
       <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
@@ -134,6 +135,7 @@ function rodape() {
           <li><a href="${SITE.instagram}" rel="noopener">Instagram @ribeiroimoveislrv</a></li>
           <li>${SITE.cidade}, ${SITE.uf}</li>
           <li><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a></li>
+          <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
@@ -479,11 +481,13 @@ const privacidade = `${cabeca({
   <p>Este site foi feito para corretores simularem e compartilharem condições de compra. Ele não tem cadastro, não usa cookies de publicidade e não tem pixel de rastreamento.</p>
   <h2>Simulador</h2>
   <p>O cálculo acontece no seu navegador. Nome, idade, renda e demais dados digitados não são enviados nem armazenados pela Vitrya.</p>
+  <h2>Cadastro Ilha</h2>
+  <p>Na leitura de documentos, os arquivos enviados pelo corretor seguem por conexão segura ao servidor da Vitrya e a um serviço de inteligência artificial, apenas para extrair os dados do cadastro. Os arquivos e os dados lidos não ficam guardados: o servidor registra somente a quantidade de arquivos e o horário da leitura. O acesso exige código fornecido pela Vitrya.</p>
   <h2>WhatsApp</h2>
   <p>Ao tocar em um botão de WhatsApp, o texto é aberto no seu aplicativo e só é enviado se você confirmar. A partir daí valem as regras do WhatsApp.</p>
   <h2>Contato</h2>
   <p>Dúvidas sobre privacidade: fale com o ${SITE.responsavel} pelo WhatsApp ${SITE.whatsappExibido}.</p>
-  <p class="nota">Atualizado em 13/12/2026.</p>
+  <p class="nota">Atualizado em 15/12/2026.</p>
 </div>
 ${rodape()}`;
 
@@ -579,6 +583,46 @@ function paginaFluxo() {
 </div>
 ${folha}
 ${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/fluxo-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
+}
+
+// ── Cadastro Ilha: leitura de documentos e MO ─────────────────────────────
+const CADASTRO = '/cadastro-ilha/';
+const CADASTRO_API = 'https://app.ribeiroimoveis.net/api/public-cadastro-ilha/ler';
+function paginaCadastro() {
+  return `${cabeca({ titulo: 'Vitrya | Cadastro Ilha', descricao: 'Envie os documentos do cliente e receba os dados prontos para o pré-cadastro do Residencial Águas do Cerrado, com os dois MOs.', caminho: CADASTRO })}
+<div class="miolo fluxo cadastro">
+  <span class="sobre">Pré-cadastro · Águas do Cerrado</span>
+  <h1>Cadastro Ilha: leitura de documentos</h1>
+  <p class="guia">Envie os documentos do cliente. O leitor devolve os dados <strong>na ordem do pré-cadastro</strong>, com botão de copiar em cada campo, e os dois MOs preenchidos.</p>
+  <ol class="trilha">
+    <li><b>1</b> Envie PDFs, fotos e prints</li>
+    <li><b>2</b> Confira os campos lidos</li>
+    <li><b>3</b> Copie para o sistema e baixe os MOs</li>
+  </ol>
+  <form class="sim" data-cadastro data-api="${CADASTRO_API}" novalidate>
+    <h2>1. Documentos do cliente</h2>
+    <div class="campo largo">
+      <label for="cd-codigo">Código de acesso dos corretores</label>
+      <input type="password" id="cd-codigo" autocomplete="off" maxlength="60">
+      <span class="dica">Peça o código à Vitrya. Fica salvo neste aparelho depois da primeira leitura.</span>
+    </div>
+    <label class="zona" data-zona for="cd-arquivos">
+      <input type="file" id="cd-arquivos" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
+      <strong>Enviar documentos</strong>
+      <span>Toque para escolher, arraste os arquivos ou cole um print com Ctrl+V. RG ou CNH, certidão, comprovante de endereço, holerites, carteira de trabalho, FGTS. Até 12 arquivos, 15 MB no total.</span>
+    </label>
+    <ul class="cd-arquivos" data-arquivos hidden></ul>
+    <div class="campo largo">
+      <label for="cd-informado">Telefone, e-mail e observações (opcional)</label>
+      <textarea id="cd-informado" rows="2" maxlength="600" placeholder="Ex.: 65 99999-0000, cliente@email.com"></textarea>
+    </div>
+    <button class="botao primario" type="submit" data-ler disabled>Ler documentos</button>
+    <p class="estado" data-estado role="status" hidden></p>
+    <div class="cd-resultado" data-resultado hidden></div>
+    <p class="nota">Os arquivos são enviados por conexão segura ao leitor da Vitrya só para esta leitura e não ficam guardados. A leitura é feita por inteligência artificial e pode errar: confira cada campo com o documento. O leitor não decide aprovação nem direito a subsídio.</p>
+  </form>
+</div>
+${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/cadastro-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
 }
 
 // ── Tutoriais do gerador de fluxo (dados fictícios) ───────────────────────
@@ -729,8 +773,9 @@ for (const e of EMP) gravar(`${e.slug}/index.html`, paginaEmp(e));
 gravar('privacidade/index.html', privacidade);
 gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
 gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
+gravar('cadastro-ilha/index.html', paginaCadastro());
 gravar('404.html', naoEncontrada);
-gravar('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${['/', ...EMP.map((e) => `/${e.slug}/`), '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
