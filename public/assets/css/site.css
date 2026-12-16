@@ -791,3 +791,27 @@ details.extras .campos { margin-top: 10px; }
 .qs-visao-texto { display: grid; gap: 16px; max-width: 720px; }
 .qs-visao-texto p { color: var(--tinta-suave); font-size: 1.05rem; line-height: 1.7; margin: 0; }
 .qs-visao-texto .qs-abre { color: var(--azul-noite); font-size: clamp(1.15rem, 2vw, 1.35rem); font-weight: 650; line-height: 1.5; padding-left: 18px; border-left: 4px solid var(--laranja); }
+
+/* Tipografia no padrão do site da Ribeiro: títulos mais cheios e com letras mais próximas */
+h1, h2, h3 { letter-spacing: -0.035em; }
+h1 { font-size: clamp(2.1rem, 3.4vw, 3.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; }
+h2 { font-size: clamp(1.75rem, 2.8vw, 2.7rem); font-weight: 800; line-height: 1.15; }
+h3 { font-weight: 800; letter-spacing: -0.02em; }
+body { font-size: 1.0625rem; line-height: 1.65; }
+.sobre { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.18em; }
+.mn a, .mn-gatilho { color: #17364f; font-weight: 700; }
+.botao { font-weight: 800; letter-spacing: -0.01em; }
+.qs-capa h1 { letter-spacing: -0.045em; }
+
+/* Troca de banner sem sobrepor textos: o atual sai rápido e o próximo entra depois */
+.vitrine .quadro { transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
+.vitrine .quadro.ativo { transition: opacity 0.45s ease 0.25s, visibility 0s linear 0s; }
+@media (prefers-reduced-motion: reduce) { .vitrine .quadro, .vitrine .quadro.ativo { transition: none; } }
+
+/* Banner: a arte preenche toda a largura; corta no máximo ~18% de céu/chão (o texto fica entre 13% e 90% da altura) */
+@media (min-width: 720px) {
+  .vitrine .palco { height: min(calc(100vw * 857 / 2000), max(740px, calc(100vw * 857 / 2000 * 0.87))); }
+  .quadro.arte { background: #071737; }
+  .quadro.arte::before { content: none; }
+  .quadro.arte .fundo { object-fit: cover; object-position: center 50%; }
+}
