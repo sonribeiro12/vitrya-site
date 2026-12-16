@@ -63,6 +63,51 @@ const PERGUNTAS = [
   ['Sou de outra imobiliária. Posso usar o simulador?', 'Pode. O simulador é aberto para corretores e imobiliárias. O site não pede nem guarda nome, telefone ou qualquer dado do seu cliente: o atendimento continua sendo seu.'],
 ];
 
+// ── Menu principal ────────────────────────────────────────────────────────
+const DESTAQUE = { aguas: '448 unidades liberadas para 2027', primavera: 'Condomínio-clube com 2 quartos', saomiguel: 'Suíte e sacada para viver bem' };
+const FERRAMENTAS = [
+  ['/cadastro-ilha/', 'Cadastro Ilha', 'Lê os documentos e monta o pré-cadastro', ' data-ir-cadastro'],
+  ['/gerar-mo/', 'Gerar MO', 'Autorização de pesquisa com nome e CPF', ''],
+  ['/fluxo-aguas-do-cerrado/', 'Gerar fluxo', 'Condição de pagamento do cliente aprovado', ' data-ir-fluxo'],
+  ['/fluxo-aguas-do-cerrado/tutoriais/', 'Tutoriais', 'Vídeos curtos de cada ferramenta', ''],
+];
+function menu() {
+  const seta = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const destaques = EMP.map((e) => `<a class="mn-destaque" href="/${e.slug}/">
+            <img src="/assets/img/${e.img}.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">${DESTAQUE[e.id]}</span>
+            <strong>${e.nome}</strong><small>${e.chamada}</small>
+          </a>`).join('\n          ');
+  const ferramentas = FERRAMENTAS.map(([h, n, d, x]) => `<a href="${h}"${x}><strong>${n}</strong><small>${d}</small></a>`).join('\n          ');
+  return `<button class="mn-abrir" type="button" data-menu-abrir aria-expanded="false" aria-controls="menu-principal"><span class="mn-hamb" aria-hidden="true"></span><span>Menu</span></button>
+    <nav class="mn" id="menu-principal" aria-label="Principal" data-menu>
+      <ul class="mn-lista">
+        <li class="mn-item">
+          <button type="button" class="mn-gatilho" data-sub aria-expanded="false" aria-controls="sub-emp">Empreendimentos ${seta}</button>
+          <div class="mn-painel mn-largo" id="sub-emp">
+          <p class="mn-titulo">Destaques em ${SITE.cidade}</p>
+          <div class="mn-destaques">
+          ${destaques}
+          </div>
+          </div>
+        </li>
+        <li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a></li>
+        <li><a href="/quem-somos/">Quem somos</a></li>
+        <li><a href="/#noticias">Notícias</a></li>
+        <li><a href="/#parcerias">Parcerias</a></li>
+      </ul>
+      <div class="mn-acoes">
+        <div class="mn-item">
+          <button type="button" class="mn-gatilho mn-ferr" data-sub aria-expanded="false" aria-controls="sub-ferr">Ferramentas do corretor ${seta}</button>
+          <div class="mn-painel mn-direita" id="sub-ferr">
+          ${ferramentas}
+          </div>
+        </div>
+        <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
+      </div>
+    </nav>`;
+}
+
 // ── Blocos ────────────────────────────────────────────────────────────────
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const zap = (texto) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(texto)}`;
@@ -100,17 +145,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <header class="topo">
   <div class="faixa">
     <a href="/" aria-label="${SITE.nome}, página inicial"><img src="/assets/img/vitrya-oficial.png" alt="${SITE.nome}" width="640" height="213"></a>
-    <nav aria-label="Principal">
-      <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
-      <a class="so-largo" href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a>
-      <a class="so-largo" href="/#noticias">Notícias</a>
-      <a class="so-largo" href="/#parcerias">Parcerias</a>
-      <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
-      <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro<span class="so-largo-txt">Ilha</span></a>
-      <a class="botao contorno pequeno so-mesa" href="/gerar-mo/">Gerar MO</a>
-      <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
-      <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
-    </nav>
+    ${menu()}
   </div>
 </header>
 <main id="conteudo">`;
@@ -139,6 +174,7 @@ function rodape() {
           <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
           <li><a href="/gerar-mo/">Gerar MO</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
+          <li><a href="/quem-somos/">Quem somos</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
       </div>
@@ -146,6 +182,7 @@ function rodape() {
     <p class="fino">As simulações deste site são estimativas comerciais e não representam aprovação de crédito. Valores, subsídios e prazos dependem da análise da Caixa e das condições vigentes de cada construtora. Imagens artísticas ilustrativas.${SITE.creci ? ` ${esc(SITE.creci)}.` : ''}</p>
   </div>
 </footer>
+<script type="module" src="/assets/js/menu.js"></script>
 <script type="module" src="/assets/js/app.js"></script>
 </body>
 </html>
@@ -343,9 +380,9 @@ function noticias() {
 }
 
 const QUADROS = [
-  { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-448', arteM: 'arte-aguas-448-m', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
-  { id: 'primavera', aba: 'Parque Primavera', arte: 'arte-primavera', arteM: 'arte-primavera-m', alt: 'Parque Primavera, Lucas do Rio Verde: condomínio-clube com 2 quartos. Piscinas, espaço gourmet e lazer para a família.' },
-  { id: 'saomiguel', aba: 'São Miguel', arte: 'arte-saomiguel', arteM: 'arte-saomiguel-m', alt: 'São Miguel Residence, Lucas do Rio Verde: suíte e sacada para viver bem. Arquitetura contemporânea, paisagismo e lazer.' },
+  { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-v2', arteM: 'arte-aguas-m-v2', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
+  { id: 'primavera', aba: 'Parque Primavera', arte: 'arte-primavera-v2', arteM: 'arte-primavera-m-v2', alt: 'Parque Primavera, Lucas do Rio Verde: condomínio-clube com 2 quartos. Piscinas, espaço gourmet e lazer para a família.' },
+  { id: 'saomiguel', aba: 'São Miguel', arte: 'arte-saomiguel-v2', arteM: 'arte-saomiguel-m-v2', alt: 'São Miguel Residence, Lucas do Rio Verde: suíte e sacada para viver bem. Arquitetura contemporânea, paisagismo e lazer.' },
 ].map((q) => ({ ...q, emp: EMP.find((e) => e.id === q.id) }));
 
 function vitrine() {
@@ -626,6 +663,61 @@ ${abas(FLUXO)}
 </div>
 ${folha}
 ${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/fluxo-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
+}
+
+// ── Quem somos ────────────────────────────────────────────────────────────
+const SOBRE = '/quem-somos/';
+const FUNDADORES = [
+  { nome: 'Anderson Ribeiro', papel: 'Corretor e sócio-fundador', iniciais: 'AR',
+    texto: 'Corretor em Lucas do Rio Verde, trabalha com Minha Casa Minha Vida e crédito habitacional. Ajuda famílias a sair do aluguel e a comprar o primeiro imóvel com segurança, do cálculo da entrada à assinatura.' },
+  { nome: 'João Gentilini', papel: 'Corretor, gestor e sócio-fundador', iniciais: 'JG',
+    texto: 'Corretor e gestor da Vitrya. Cuida da operação, dos empreendimentos e do time, para que cada atendimento e cada parceria tenham combinados claros do começo ao fim.' },
+];
+const PILARES = [
+  ['Parceria de verdade', 'O cliente continua de quem atende. Combinamos tudo antes, por empreendimento, e cumprimos o combinado.'],
+  ['Transparência', 'Regras, valores e simulações abertas. Estimativa é estimativa: nada de promessa de aprovação.'],
+  ['Ferramentas para todos', 'Simulador, fluxo de pagamento, cadastro e MO à disposição de corretores e imobiliárias parceiras.'],
+  ['Perto de quem compra', 'Somos de Lucas do Rio Verde e conhecemos de perto o caminho do primeiro imóvel pelo Minha Casa Minha Vida.'],
+];
+function paginaSobre() {
+  return `${cabeca({ titulo: 'Vitrya | Quem somos', descricao: 'Conheça a Vitrya Imóveis, de Lucas do Rio Verde: os fundadores Anderson Ribeiro e João Gentilini e a nossa ideia de um mercado de parcerias honestas e fortes.', caminho: SOBRE })}
+<section class="qs-capa">
+  <img src="/assets/img/aguas-2.webp" alt="" width="960" height="540">
+  <div class="faixa">
+    <span class="sobre">Quem somos</span>
+    <h1>Uma imobiliária feita de parcerias honestas e fortes</h1>
+    <p>A Vitrya nasceu em ${SITE.cidade} com uma ideia simples: o mercado imobiliário cresce quando corretores e imobiliárias trabalham juntos, com combinados claros e respeito pelo cliente de cada um.</p>
+  </div>
+</section>
+<section class="secao branca">
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Fundadores</span><h2>Quem está à frente da Vitrya</h2></div>
+    <div class="qs-fundadores">
+      ${FUNDADORES.map((f) => `<article class="qs-pessoa">
+        <span class="qs-inicial" aria-hidden="true">${f.iniciais}</span>
+        <div><h3>${f.nome}</h3><p class="qs-papel">${f.papel}</p><p>${f.texto}</p></div>
+      </article>`).join('\n      ')}
+    </div>
+  </div>
+</section>
+<section class="secao">
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Nossa ideia</span><h2>O que guia o nosso trabalho</h2></div>
+    <ol class="qs-pilares">
+      ${PILARES.map(([t, d]) => `<li><strong>${t}</strong><span>${d}</span></li>`).join('\n      ')}
+    </ol>
+  </div>
+</section>
+<section class="qs-frase">
+  <div class="faixa">
+    <blockquote><p>Acreditamos que ninguém precisa disputar cliente para crescer. Juntos, vendemos mais e atendemos melhor.</p><footer>Anderson Ribeiro e João Gentilini</footer></blockquote>
+    <div class="qs-cta">
+      <a class="botao primario" href="/#empreendimentos">Ver empreendimentos</a>
+      <a class="botao claro" href="${zap('Olá! Vim pela página Quem somos da Vitrya e quero conversar sobre parceria.')}" rel="noopener">Conversar sobre parceria</a>
+    </div>
+  </div>
+</section>
+${rodape()}`;
 }
 
 // ── Abas das ferramentas do corretor ──────────────────────────────────────
@@ -940,11 +1032,12 @@ gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
 gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
 gravar('cadastro-ilha/index.html', paginaCadastro());
 gravar('gerar-mo/index.html', paginaMO());
+gravar('quem-somos/index.html', paginaSobre());
 gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /gerar-mo/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...EMP.map((e) => `/${e.slug}/`), '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
+${['/', ...EMP.map((e) => `/${e.slug}/`), '/quem-somos/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 // Cabeçalhos de cache para hospedagens que leem _headers (Cloudflare Pages, Netlify).

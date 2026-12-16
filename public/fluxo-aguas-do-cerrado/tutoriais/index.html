@@ -30,16 +30,49 @@
 <header class="topo">
   <div class="faixa">
     <a href="/" aria-label="Vitrya Imóveis, página inicial"><img src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis" width="640" height="213"></a>
-    <nav aria-label="Principal">
-      <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
-      <a class="so-largo" href="https://vitryaimoveis.com.br/" target="_blank" rel="noopener">Imóveis</a>
-      <a class="so-largo" href="/#noticias">Notícias</a>
-      <a class="so-largo" href="/#parcerias">Parcerias</a>
-      <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
-      <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro<span class="so-largo-txt">Ilha</span></a>
-      <a class="botao contorno pequeno so-mesa" href="/gerar-mo/">Gerar MO</a>
-      <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
-      <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
+    <button class="mn-abrir" type="button" data-menu-abrir aria-expanded="false" aria-controls="menu-principal"><span class="mn-hamb" aria-hidden="true"></span><span>Menu</span></button>
+    <nav class="mn" id="menu-principal" aria-label="Principal" data-menu>
+      <ul class="mn-lista">
+        <li class="mn-item">
+          <button type="button" class="mn-gatilho" data-sub aria-expanded="false" aria-controls="sub-emp">Empreendimentos <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="mn-painel mn-largo" id="sub-emp">
+          <p class="mn-titulo">Destaques em Lucas do Rio Verde</p>
+          <div class="mn-destaques">
+          <a class="mn-destaque" href="/aguas-do-cerrado/">
+            <img src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">448 unidades liberadas para 2027</span>
+            <strong>Águas do Cerrado</strong><small>Apartamentos pelo Minha Casa Minha Vida para sair do aluguel.</small>
+          </a>
+          <a class="mn-destaque" href="/parque-primavera/">
+            <img src="/assets/img/parque-primavera.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">Condomínio-clube com 2 quartos</span>
+            <strong>Parque Primavera</strong><small>Condomínio-clube com apartamentos de 2 quartos.</small>
+          </a>
+          <a class="mn-destaque" href="/sao-miguel/">
+            <img src="/assets/img/sao-miguel.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">Suíte e sacada para viver bem</span>
+            <strong>São Miguel Residence</strong><small>Apartamentos com opções de suíte e sacada.</small>
+          </a>
+          </div>
+          </div>
+        </li>
+        <li><a href="https://vitryaimoveis.com.br/" target="_blank" rel="noopener">Imóveis</a></li>
+        <li><a href="/quem-somos/">Quem somos</a></li>
+        <li><a href="/#noticias">Notícias</a></li>
+        <li><a href="/#parcerias">Parcerias</a></li>
+      </ul>
+      <div class="mn-acoes">
+        <div class="mn-item">
+          <button type="button" class="mn-gatilho mn-ferr" data-sub aria-expanded="false" aria-controls="sub-ferr">Ferramentas do corretor <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="mn-painel mn-direita" id="sub-ferr">
+          <a href="/cadastro-ilha/" data-ir-cadastro><strong>Cadastro Ilha</strong><small>Lê os documentos e monta o pré-cadastro</small></a>
+          <a href="/gerar-mo/"><strong>Gerar MO</strong><small>Autorização de pesquisa com nome e CPF</small></a>
+          <a href="/fluxo-aguas-do-cerrado/" data-ir-fluxo><strong>Gerar fluxo</strong><small>Condição de pagamento do cliente aprovado</small></a>
+          <a href="/fluxo-aguas-do-cerrado/tutoriais/"><strong>Tutoriais</strong><small>Vídeos curtos de cada ferramenta</small></a>
+          </div>
+        </div>
+        <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
+      </div>
     </nav>
   </div>
 </header>
@@ -266,6 +299,7 @@ Me avise para avançarmos e garantir o seu apartamento 🏠✨</pre>
           <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
           <li><a href="/gerar-mo/">Gerar MO</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
+          <li><a href="/quem-somos/">Quem somos</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
       </div>
@@ -273,6 +307,7 @@ Me avise para avançarmos e garantir o seu apartamento 🏠✨</pre>
     <p class="fino">As simulações deste site são estimativas comerciais e não representam aprovação de crédito. Valores, subsídios e prazos dependem da análise da Caixa e das condições vigentes de cada construtora. Imagens artísticas ilustrativas.</p>
   </div>
 </footer>
+<script type="module" src="/assets/js/menu.js"></script>
 <script type="module" src="/assets/js/app.js"></script>
 </body>
 </html>
