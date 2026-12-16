@@ -1,6 +1,6 @@
-import { SECOES, blocoTexto, cpfPontuado, dataMO, LIMITES, MOS, MO_LAYOUT, nomeArquivoMO, pessoasMO, TIPOS } from './cadastro.js';
+import { SECOES, blocoTexto, LIMITES, TIPOS, MOS, MOS_ILHA } from './cadastro.js';
+import { gerarMO, baixar } from './mo.js';
 
-const PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
 const form = document.querySelector('form[data-cadastro]');
 
 if (form) {
@@ -225,48 +225,13 @@ if (form) {
   }
 
   // ── MO (autorização de pesquisa): preenchido no aparelho, sobre a matriz ──
-  let carregandoPdf = null;
-  const carregarPdfLib = () => carregandoPdf ??= new Promise((ok, erro) => {
-    const s = document.createElement('script');
-    s.src = PDFLIB; s.onload = ok; s.onerror = () => { carregandoPdf = null; erro(new Error('pdf')); };
-    document.head.append(s);
-  });
-
-  async function gerarMO(cidade) {
-    const conferido = pessoasMO(proponentes);
-    if (conferido.erro) throw new Error(conferido.erro);
-    await carregarPdfLib();
-    const { PDFDocument, StandardFonts } = window.PDFLib;
-    const matriz = await fetch(MOS[cidade].arquivo);
-    if (!matriz.ok) throw new Error('A matriz do MO não está disponível no site.');
-    const pdf = await PDFDocument.load(await matriz.arrayBuffer());
-    const fonte = await pdf.embedFont(StandardFonts.Helvetica);
-    const [frente, verso] = pdf.getPages();
-    const L = MO_LAYOUT;
-    const escrever = (pagina, texto, x, y) => pagina.drawText(texto, { x, y: L.altura - y, size: L.tamanho, font: fonte });
-    conferido.pessoas.forEach((pessoa, i) => {
-      if (fonte.widthOfTextAtSize(pessoa.nome, L.tamanho) > L.larguraNome) throw new Error(`O nome de ${pessoa.nome} não cabe no campo do MO. Gere este MO pelo modelo em Word.`);
-      escrever(frente, pessoa.nome, L.xNome, L.linhas[i]);
-      escrever(frente, cpfPontuado(pessoa.cpf), L.xCpf, L.linhas[i]);
-    });
-    const data = dataMO();
-    escrever(verso, data.dia, L.data.xDia, L.data.y);
-    escrever(verso, data.mes, L.data.xMes, L.data.y);
-    escrever(verso, data.ano, L.data.xAno, L.data.y);
-    pdf.setTitle(''); pdf.setProducer(''); pdf.setCreator('');
-    const url = URL.createObjectURL(new Blob([await pdf.save()], { type: 'application/pdf' }));
-    const link = el('a', { href: url, download: nomeArquivoMO(cidade, conferido.pessoas[0].nome) });
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
-
   function blocoMO() {
     const aviso = el('p', { className: 'estado', hidden: true });
-    const botoes = Object.keys(MOS).map((cidade) => el('button', {
+    const botoes = MOS_ILHA.map((cidade) => el('button', {
       type: 'button', className: 'botao azul', textContent: `Baixar MO ${MOS[cidade].rotulo}`,
       onclick: async (e) => {
         const b = e.currentTarget; b.disabled = true; aviso.hidden = true;
-        try { await gerarMO(cidade); } catch (erro) { aviso.textContent = erro.message; aviso.dataset.tipo = 'erro'; aviso.hidden = false; }
+        try { baixar(await gerarMO(cidade, proponentes)); } catch (erro) { aviso.textContent = erro.message; aviso.dataset.tipo = 'erro'; aviso.hidden = false; }
         b.disabled = false;
       },
     }));

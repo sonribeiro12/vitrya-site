@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vitrya | Tutoriais do gerador</title>
-<meta name="description" content="Passo a passo: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.">
+<meta name="description" content="Passo a passo: como simular, gerar o fluxo de pagamento e fazer o pré-cadastro do Residencial Águas do Cerrado.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://vitryaimoveis.com/fluxo-aguas-do-cerrado/tutoriais/">
 <meta name="theme-color" content="#0b428a">
@@ -12,7 +12,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Vitrya Imóveis">
 <meta property="og:title" content="Vitrya | Tutoriais do gerador">
-<meta property="og:description" content="Passo a passo: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.">
+<meta property="og:description" content="Passo a passo: como simular, gerar o fluxo de pagamento e fazer o pré-cadastro do Residencial Águas do Cerrado.">
 <meta property="og:url" content="https://vitryaimoveis.com/fluxo-aguas-do-cerrado/tutoriais/">
 <meta property="og:image" content="https://vitryaimoveis.com/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,47 +32,54 @@
     <a href="/" aria-label="Vitrya Imóveis, página inicial"><img src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis" width="640" height="213"></a>
     <nav aria-label="Principal">
       <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
-      <a class="so-largo" href="/#como-funciona">Como funciona</a>
       <a class="so-largo" href="https://vitryaimoveis.com.br/" target="_blank" rel="noopener">Imóveis</a>
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
       <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro<span class="so-largo-txt">Ilha</span></a>
+      <a class="botao contorno pequeno so-mesa" href="/gerar-mo/">Gerar MO</a>
       <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
   </div>
 </header>
 <main id="conteudo">
+<nav class="abas" aria-label="Ferramentas"><div class="faixa"><a href="/cadastro-ilha/">Cadastro Ilha</a><a href="/gerar-mo/">Gerar MO</a><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo</a><a href="/fluxo-aguas-do-cerrado/tutoriais/" aria-current="page">Tutoriais</a></div></nav>
 <div class="miolo fluxo tutoriais">
-  <span class="sobre">Cliente aprovado · Águas do Cerrado</span>
+  <span class="sobre">Ferramentas do corretor</span>
   <h1>Tutoriais em vídeo</h1>
-  <p class="guia">Quatro vídeos curtos, de menos de um minuto cada, mostrando na tela como simular e como gerar o fluxo de pagamento. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <p class="guia">Cinco vídeos curtos, mostrando na tela como simular, como gerar o fluxo de pagamento e como fazer o pré-cadastro da Ilha. Os exemplos usam <strong>dados fictícios</strong>.</p>
   <p><a class="botao primario" href="/fluxo-aguas-do-cerrado/">Gerar fluxo: enviar o print</a></p>
   <div class="videos">
-    <figure class="video">
+    <figure class="video" id="video-1">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-1.jpg" aria-label="Tutorial 1: Como simular no site">
         <source src="/assets/video/tutorial-1.mp4" type="video/mp4">
       </video>
       <figcaption><b>1. Como simular no site</b><span>Simulação · 42 segundos</span></figcaption>
     </figure>
-    <figure class="video">
+    <figure class="video" id="video-2">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-2.jpg" aria-label="Tutorial 2: Gerar o fluxo a partir do print">
         <source src="/assets/video/tutorial-2.mp4" type="video/mp4">
       </video>
-      <figcaption><b>2. Gerar o fluxo a partir do print</b><span>Fluxo de pagamento · 44 segundos</span></figcaption>
+      <figcaption><b>2. Gerar o fluxo a partir do print</b><span>Fluxo de pagamento · 45 segundos</span></figcaption>
     </figure>
-    <figure class="video">
+    <figure class="video" id="video-3">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-3.jpg" aria-label="Tutorial 3: Conferir os valores e o MT PAR">
         <source src="/assets/video/tutorial-3.mp4" type="video/mp4">
       </video>
       <figcaption><b>3. Conferir os valores e o MT PAR</b><span>Fluxo de pagamento · 52 segundos</span></figcaption>
     </figure>
-    <figure class="video">
+    <figure class="video" id="video-4">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-4.jpg" aria-label="Tutorial 4: Forma de pagamento e envio">
         <source src="/assets/video/tutorial-4.mp4" type="video/mp4">
       </video>
-      <figcaption><b>4. Forma de pagamento e envio</b><span>Fluxo de pagamento · 52 segundos</span></figcaption>
+      <figcaption><b>4. Forma de pagamento e envio</b><span>Fluxo de pagamento · 51 segundos</span></figcaption>
+    </figure>
+    <figure class="video" id="video-5">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-5.jpg" aria-label="Tutorial 5: Cadastro Ilha: dos documentos ao MO">
+        <source src="/assets/video/tutorial-5.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>5. Cadastro Ilha: dos documentos ao MO</b><span>Pré-cadastro · 1 minuto e 20</span></figcaption>
     </figure>
   </div>
   <h2 class="escrito">Passo a passo por escrito</h2>
@@ -251,6 +258,7 @@ Me avise para avançarmos e garantir o seu apartamento 🏠✨</pre>
           <li>Lucas do Rio Verde, MT</li>
           <li><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a></li>
           <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
+          <li><a href="/gerar-mo/">Gerar MO</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>

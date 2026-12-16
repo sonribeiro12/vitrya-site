@@ -665,3 +665,27 @@ details.extras .campos { margin-top: 10px; }
 }
 .fx-resumo .numeros dd { white-space: nowrap; }
 @media (max-width: 519px) { .fx-resumo .numeros div { padding: 10px; } .fx-resumo .numeros dd { font-size: 1rem; } }
+
+/* Abas das ferramentas e página Gerar MO */
+.abas { background: var(--branco); border-bottom: 1px solid var(--linha); }
+.abas .faixa { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+.abas a { flex: none; padding: 13px 0 11px; border-bottom: 3px solid transparent; color: var(--tinta-suave); font-weight: 700; font-size: 0.95rem; text-decoration: none; }
+.abas a:hover { color: var(--azul); }
+.abas a[aria-current] { color: var(--azul-noite); border-color: var(--laranja); }
+.topo nav a.so-mesa { display: none; }
+@media (min-width: 1120px) { .topo nav a.so-mesa { display: inline-flex; } }
+@media (max-width: 519px) { .abas .faixa { gap: 0; justify-content: space-between; } .abas a { font-size: 0.82rem; } }
+.larga .planos label small { display: block; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.mo-pessoa { display: grid; gap: 12px; }
+.mo-pessoa + .mo-pessoa { border-top: 1px solid var(--linha); padding-top: 14px; }
+.mo-pessoa input[id^="mo-nome"] { text-transform: uppercase; }
+.larga .campo input.ruim { border-color: #c9440b; background: #fff5ec; }
+.mo-link { justify-self: start; border: 0; background: none; padding: 6px 0; color: var(--azul); font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+.mo-pronto { display: grid; gap: 10px; background: #f1faf4; border: 1px solid #b6dfc5; border-radius: 16px; padding: 18px 16px; }
+.mo-pronto h2 { font-size: 1.2rem; }
+.mo-pronto p { font-size: 0.92rem; overflow-wrap: anywhere; }
+.mo-pronto ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mo-pronto li { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; background: var(--branco); border-radius: 12px; padding: 12px; }
+.mo-pronto li div { grid-column: 1 / -1; display: grid; min-width: 0; }
+.mo-pronto li span { font-size: 0.8rem; color: var(--tinta-suave); overflow-wrap: anywhere; }
+@media (min-width: 620px) { .mo-pessoa { grid-template-columns: 1fr 200px; } .mo-pronto li { grid-template-columns: minmax(0, 1fr) auto auto; } .mo-pronto li div { grid-column: auto; } }

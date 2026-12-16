@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brl, calcularFluxo } from '../public/assets/js/fluxo.js';
+import { MOS, MOS_ILHA } from '../public/assets/js/cadastro.js';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 // Prefixo quando o site fica numa subpasta (ex.: BASE=/vitrya-site no endereço github.io). Vazio no domínio próprio.
@@ -101,12 +102,12 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     <a href="/" aria-label="${SITE.nome}, página inicial"><img src="/assets/img/vitrya-oficial.png" alt="${SITE.nome}" width="640" height="213"></a>
     <nav aria-label="Principal">
       <a class="so-largo" href="/#empreendimentos">Empreendimentos</a>
-      <a class="so-largo" href="/#como-funciona">Como funciona</a>
       <a class="so-largo" href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a>
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
       <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro<span class="so-largo-txt">Ilha</span></a>
+      <a class="botao contorno pequeno so-mesa" href="/gerar-mo/">Gerar MO</a>
       <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
@@ -136,6 +137,7 @@ function rodape() {
           <li>${SITE.cidade}, ${SITE.uf}</li>
           <li><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a></li>
           <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
+          <li><a href="/gerar-mo/">Gerar MO</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
           <li><a href="/privacidade/">Privacidade</a></li>
         </ul>
@@ -513,6 +515,7 @@ function paginaFluxo() {
     .replace(/<p class="p-nota">[^<]*<\/p>/, '<p class="p-nota">Valores conforme a aprovação informada pelo correspondente bancário. A escolha da unidade depende da disponibilidade do condomínio. Confira os dados antes de assinar.</p>');
   const campo = (id, rotulo, extra = '') => `<div class="campo"><label for="${id}">${rotulo}</label><input type="text" id="${id}" inputmode="decimal" autocomplete="off"${extra}></div>`;
   return `${cabeca({ titulo: 'Vitrya | Gerador de fluxo', descricao: 'Gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
+${abas(FLUXO)}
 <div class="fluxo larga">
   <section class="cd-capa">
     <img class="cd-foto" src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540">
@@ -625,11 +628,95 @@ ${folha}
 ${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/fluxo-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
 }
 
+// ── Abas das ferramentas do corretor ──────────────────────────────────────
+function abas(atual) {
+  const itens = [['/cadastro-ilha/', 'Cadastro Ilha'], ['/gerar-mo/', 'Gerar MO'], [FLUXO, 'Gerar fluxo'], [`${FLUXO}tutoriais/`, 'Tutoriais']];
+  return `<nav class="abas" aria-label="Ferramentas"><div class="faixa">${itens.map(([href, nome]) => `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}>${nome}</a>`).join('')}</div></nav>`;
+}
+
+// ── Gerar MO: nome e CPF sobre as matrizes em branco ──────────────────────
+const MO = '/gerar-mo/';
+function paginaMO() {
+  const opcoes = ['lucas', 'sinop', 'primavera', 'saomiguel'].map((k) => {
+    const m = MOS[k];
+    const ilha = MOS_ILHA.includes(k);
+    return `<label><input type="checkbox" name="mo" value="${k}"><span><b>${m.empreendimento}</b>${ilha ? `CCA ${m.rotulo}` : 'CCA Lucas do Rio Verde'}<small>${m.cca}</small></span></label>`;
+  }).join('\n            ');
+  return `${cabeca({ titulo: 'Vitrya | Gerar MO', descricao: 'Gere o MO de pesquisa cadastral com nome e CPF: Águas do Cerrado, Parque Primavera e São Miguel.', caminho: MO })}
+${abas(MO)}
+<div class="fluxo larga">
+  <section class="cd-capa">
+    <img class="cd-foto" src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540">
+    <div class="faixa">
+      <div class="cd-titulo">
+        <span class="sobre">Autorização de pesquisa cadastral</span>
+        <h1>Gerar MO</h1>
+        <p>Escolha o empreendimento, digite nome e CPF e baixe o PDF pronto para assinatura.</p>
+      </div>
+    </div>
+  </section>
+  <form class="faixa cd-grade" data-mo novalidate>
+    <div class="cd-etapas">
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">1</b>
+        <div class="cd-corpo">
+          <h2 id="mo-qual">Qual MO você quer?</h2>
+          <fieldset class="planos" aria-labelledby="mo-qual">
+            ${opcoes}
+          </fieldset>
+          <p class="nota">Pode marcar mais de um. Sai um PDF para cada.</p>
+        </div>
+      </section>
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">2</b>
+        <div class="cd-corpo">
+          <h2>Quem vai assinar</h2>
+          <div class="mo-pessoa">
+            <div class="campo"><label for="mo-nome">Nome completo</label><input type="text" id="mo-nome" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"></div>
+            <div class="campo"><label for="mo-cpf">CPF</label><input type="text" id="mo-cpf" data-cpf inputmode="numeric" autocomplete="off" maxlength="14"></div>
+          </div>
+          <div class="mo-pessoa" data-segundo hidden>
+            <div class="campo"><label for="mo-nome2">Nome completo do segundo</label><input type="text" id="mo-nome2" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"></div>
+            <div class="campo"><label for="mo-cpf2">CPF do segundo</label><input type="text" id="mo-cpf2" data-cpf inputmode="numeric" autocomplete="off" maxlength="14"></div>
+            <button type="button" class="mo-link" data-menos>Tirar a segunda pessoa</button>
+          </div>
+          <button type="button" class="mo-link" data-mais>+ Adicionar cônjuge ou segundo proponente</button>
+        </div>
+      </section>
+      <p class="alerta" data-alerta role="alert" hidden></p>
+      <div class="fx-acoes">
+        <button class="botao primario" type="submit" data-gerar>Gerar MO</button>
+        <button class="botao contorno" type="reset">Limpar</button>
+      </div>
+      <section class="mo-pronto" data-resultado aria-live="polite" hidden>
+        <h2>MO pronto</h2>
+        <p data-para></p>
+        <ul data-lista></ul>
+      </section>
+    </div>
+    <aside class="cd-lado">
+      <h2>Antes de enviar</h2>
+      <ul>
+        <li><strong>Nome igual ao documento</strong><span>completo, sem abreviar</span></li>
+        <li><strong>CPF conferido</strong><span>a borda verde mostra que o número é válido, não de quem ele é</span></li>
+        <li><strong>Data de hoje</strong><span data-hoje></span></li>
+        <li><strong>Assinatura em branco</strong><span>o cliente assina pelo Autentique</span></li>
+      </ul>
+      <p>Tem os documentos do cliente da Ilha? O Cadastro Ilha lê tudo e já entrega o MO.</p>
+      <a class="botao contorno pequeno" href="/cadastro-ilha/">Abrir o Cadastro Ilha</a>
+    </aside>
+    <p class="nota cd-aviso">O PDF é montado no seu aparelho: nome e CPF não são enviados nem guardados pelo site. Abra o PDF e confira antes de mandar para assinatura.</p>
+  </form>
+</div>
+${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/app.js"></script>\n<script type="module" src="/assets/js/mo-app.js"></script>')}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
+}
+
 // ── Cadastro Ilha: leitura de documentos e MO ─────────────────────────────
 const CADASTRO = '/cadastro-ilha/';
 const CADASTRO_API = 'https://app.ribeiroimoveis.net/api/public-cadastro-ilha/ler';
 function paginaCadastro() {
   return `${cabeca({ titulo: 'Vitrya | Cadastro Ilha', descricao: 'Envie os documentos do cliente e receba os dados prontos para o pré-cadastro do Residencial Águas do Cerrado, com os dois MOs.', caminho: CADASTRO })}
+${abas(CADASTRO)}
 <div class="cadastro">
   <section class="cd-capa">
     <img class="cd-foto" src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540">
@@ -689,6 +776,7 @@ function paginaCadastro() {
         <li><strong>FGTS</strong><span>extrato e print do saldo no aplicativo</span></li>
       </ul>
       <p>Casal na mesma ficha? Envie os documentos dos dois juntos. Cliente separado, leitura separada.</p>
+      <a class="botao contorno pequeno" href="${TUTORIAIS}#video-5">Ver o tutorial</a>
       <button type="button" class="botao contorno pequeno" data-copiar-link hidden>Copiar link para corretores</button>
     </aside>
     <div class="cd-resultado" data-resultado hidden></div>
@@ -713,19 +801,21 @@ function paginaTutoriais() {
     <header><b>${n}</b><div><h2>${titulo}</h2><span>${tempo}</span></div></header>
     ${corpo}
   </section>`;
-  return `${cabeca({ titulo: 'Vitrya | Tutoriais do gerador', descricao: 'Passo a passo: como gerar o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado.', caminho: TUTORIAIS })}
+  return `${cabeca({ titulo: 'Vitrya | Tutoriais do gerador', descricao: 'Passo a passo: como simular, gerar o fluxo de pagamento e fazer o pré-cadastro do Residencial Águas do Cerrado.', caminho: TUTORIAIS })}
+${abas(TUTORIAIS)}
 <div class="miolo fluxo tutoriais">
-  <span class="sobre">Cliente aprovado · Águas do Cerrado</span>
+  <span class="sobre">Ferramentas do corretor</span>
   <h1>Tutoriais em vídeo</h1>
-  <p class="guia">Quatro vídeos curtos, de menos de um minuto cada, mostrando na tela como simular e como gerar o fluxo de pagamento. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <p class="guia">Cinco vídeos curtos, mostrando na tela como simular, como gerar o fluxo de pagamento e como fazer o pré-cadastro da Ilha. Os exemplos usam <strong>dados fictícios</strong>.</p>
   <p><a class="botao primario" href="${FLUXO}">Gerar fluxo: enviar o print</a></p>
   <div class="videos">
     ${[
       ['Como simular no site', 'Simulação', '42 segundos'],
-      ['Gerar o fluxo a partir do print', 'Fluxo de pagamento', '44 segundos'],
+      ['Gerar o fluxo a partir do print', 'Fluxo de pagamento', '45 segundos'],
       ['Conferir os valores e o MT PAR', 'Fluxo de pagamento', '52 segundos'],
-      ['Forma de pagamento e envio', 'Fluxo de pagamento', '52 segundos'],
-    ].map(([t, quem, tempo], i) => `<figure class="video">
+      ['Forma de pagamento e envio', 'Fluxo de pagamento', '51 segundos'],
+      ['Cadastro Ilha: dos documentos ao MO', 'Pré-cadastro', '1 minuto e 20'],
+    ].map(([t, quem, tempo], i) => `<figure class="video" id="video-${i + 1}">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-${i + 1}.jpg" aria-label="Tutorial ${i + 1}: ${t}">
         <source src="/assets/video/tutorial-${i + 1}.mp4" type="video/mp4">
       </video>
@@ -847,8 +937,9 @@ gravar('privacidade/index.html', privacidade);
 gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
 gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
 gravar('cadastro-ilha/index.html', paginaCadastro());
+gravar('gerar-mo/index.html', paginaMO());
 gravar('404.html', naoEncontrada);
-gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /gerar-mo/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${['/', ...EMP.map((e) => `/${e.slug}/`), '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
