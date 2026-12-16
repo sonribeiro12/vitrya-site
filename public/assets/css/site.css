@@ -622,3 +622,5 @@ details.extras .campos { margin-top: 10px; }
 .cd-erro { color: #a83707; font-weight: 600; font-size: 0.9rem; }
 .cd-lado .botao { justify-self: start; }
 .cd-lado .botao.feito { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
+.cd-etapas { align-self: start; }
+.topo nav a[data-ir-cadastro] { gap: 5px; }
