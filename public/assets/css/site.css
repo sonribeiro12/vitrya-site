@@ -570,8 +570,6 @@ details.extras .campos { margin-top: 10px; }
 .cd-senha:focus-within { border-color: var(--azul); outline: 3px solid #c9d8f2; }
 .cd-senha input, .cd-senha input:focus { flex: 1; min-width: 0; min-height: 48px; border: 0; outline: 0; background: none; padding: 10px 14px; font: inherit; color: var(--tinta); }
 .cd-senha button { border: 0; background: none; color: var(--azul); font: inherit; font-weight: 700; font-size: 0.9rem; padding: 0 14px; cursor: pointer; }
-.cd-etapa.falta .cd-num { background: var(--laranja-forte); }
-.cd-etapa.falta .cd-senha { border-color: var(--laranja-forte); background: #fff5ec; }
 .cadastro .zona { position: relative; padding: 26px 16px; color: var(--azul); transition: background 0.15s, border-color 0.15s; }
 .cadastro .zona:hover { background: #e8f0fc; border-color: var(--azul); }
 .cadastro textarea { width: 100%; font: inherit; border: 1.5px solid #b9c4d8; border-radius: 12px; padding: 11px 14px; background: var(--branco); color: var(--tinta); resize: vertical; }
@@ -618,3 +616,9 @@ details.extras .campos { margin-top: 10px; }
   .cd-bloco { display: block; columns: 2; column-gap: 36px; }
   .cd-secao { break-inside: avoid; margin-bottom: 18px; }
 }
+.cd-acesso { background: #f3f7fd; border: 1px solid #c9d8f2; border-radius: 14px; padding: 16px; }
+.cd-acesso .campo { gap: 8px; }
+.cd-acesso label { font-size: 1.02rem; font-weight: 800; }
+.cd-erro { color: #a83707; font-weight: 600; font-size: 0.9rem; }
+.cd-lado .botao { justify-self: start; }
+.cd-lado .botao.feito { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }

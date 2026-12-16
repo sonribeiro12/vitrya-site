@@ -58,19 +58,19 @@
   </section>
   <form class="faixa cd-grade" data-cadastro data-api="https://app.ribeiroimoveis.net/api/public-cadastro-ilha/ler" novalidate>
     <div class="cd-etapas">
-      <section class="cd-etapa" data-etapa-codigo>
-        <b class="cd-num" aria-hidden="true">1</b>
+      <section class="cd-acesso" data-acesso hidden>
         <div class="campo">
-          <label for="cd-codigo">Código de acesso</label>
-          <span class="dica">É o mesmo código para todos os corretores da Vitrya. Você digita uma vez e ele fica salvo neste aparelho.</span>
+          <label for="cd-codigo">Liberar este aparelho</label>
+          <span class="dica">Abra a página pelo link que a Vitrya enviou aos corretores e este passo some. Sem o link, digite o código uma única vez.</span>
           <div class="cd-senha">
-            <input type="password" id="cd-codigo" autocomplete="off" maxlength="60" placeholder="Digite o código">
-            <button type="button" data-ver-codigo aria-controls="cd-codigo">Mostrar</button>
+            <input type="password" id="cd-codigo" autocomplete="off" maxlength="60" placeholder="Código da Vitrya">
+            <button type="button" data-liberar>Liberar</button>
           </div>
+          <p class="cd-erro" data-acesso-erro role="alert" hidden></p>
         </div>
       </section>
       <section class="cd-etapa">
-        <b class="cd-num" aria-hidden="true">2</b>
+        <b class="cd-num" aria-hidden="true">1</b>
         <div class="cd-corpo">
           <h2>Documentos do cliente</h2>
           <label class="zona" data-zona for="cd-arquivos">
@@ -83,7 +83,7 @@
         </div>
       </section>
       <section class="cd-etapa">
-        <b class="cd-num" aria-hidden="true">3</b>
+        <b class="cd-num" aria-hidden="true">2</b>
         <div class="campo">
           <label for="cd-informado">Telefone, e-mail e observações (opcional)</label>
           <textarea id="cd-informado" rows="2" maxlength="600" placeholder="Ex.: 65 99999-0000, cliente@email.com"></textarea>
@@ -103,6 +103,7 @@
         <li><strong>FGTS</strong><span>extrato e print do saldo no aplicativo</span></li>
       </ul>
       <p>Casal na mesma ficha? Envie os documentos dos dois juntos. Cliente separado, leitura separada.</p>
+      <button type="button" class="botao contorno pequeno" data-copiar-link hidden>Copiar link para corretores</button>
     </aside>
     <div class="cd-resultado" data-resultado hidden></div>
     <p class="nota cd-aviso">Os arquivos são enviados por conexão segura ao leitor da Vitrya só para esta leitura e não ficam guardados. A leitura é feita por inteligência artificial e pode errar: confira cada campo com o documento. O leitor não decide aprovação nem direito a subsídio.</p>

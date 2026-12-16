@@ -18,18 +18,52 @@ if (form) {
   const el = (tag, props = {}, filhos = []) => { const no = Object.assign(document.createElement(tag), props); no.append(...filhos); return no; };
   const tamanho = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
-  try { codigo.value = localStorage.getItem('vitrya-cadastro-codigo') ?? ''; } catch { /* sem armazenamento */ }
+  // ── Acesso: vem no link dos corretores (#acesso=…) ou é digitado uma vez ──
+  // O trecho depois do # não vai para o servidor do site e sai da barra de endereço ao abrir.
+  const CHAVE = 'vitrya-cadastro-codigo';
+  const acesso = $('[data-acesso]');
+  const acessoErro = $('[data-acesso-erro]');
+  const liberar = $('[data-liberar]');
+  const copiarLink = $('[data-copiar-link]');
+  let senha = '';
+  const guardar = (valor) => { senha = valor; try { valor ? localStorage.setItem(CHAVE, valor) : localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ } };
+  const mostrarAcesso = () => { acesso.hidden = Boolean(senha); copiarLink.hidden = !senha; };
 
-  const etapaCodigo = $('[data-etapa-codigo]');
-  const verCodigo = $('[data-ver-codigo]');
-  verCodigo.addEventListener('click', () => { const ver = codigo.type === 'password'; codigo.type = ver ? 'text' : 'password'; verCodigo.textContent = ver ? 'Esconder' : 'Mostrar'; });
-  codigo.addEventListener('input', () => etapaCodigo.classList.remove('falta'));
+  function lerDoLink() {
+    const doLink = new URLSearchParams(location.hash.slice(1)).get('acesso');
+    if (!doLink) return;
+    guardar(doLink.trim());
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  try { senha = localStorage.getItem(CHAVE) ?? ''; } catch { /* sem armazenamento */ }
+  lerDoLink();
+  mostrarAcesso();
+  window.addEventListener('hashchange', () => { lerDoLink(); mostrarAcesso(); });
+
   function pedirCodigo(texto) {
-    avisar(texto, 'erro');
-    etapaCodigo.classList.add('falta');
-    etapaCodigo.scrollIntoView({ block: 'center' });
+    guardar('');
+    mostrarAcesso();
+    acessoErro.textContent = texto; acessoErro.hidden = false;
+    avisar('');
+    acesso.scrollIntoView({ block: 'center' });
     codigo.focus({ preventScroll: true });
   }
+
+  async function conferirCodigo() {
+    const valor = codigo.value.trim();
+    if (!valor) return pedirCodigo('Digite o código ou abra a página pelo link dos corretores.');
+    liberar.disabled = true; acessoErro.hidden = true;
+    try {
+      // Sem arquivos não há leitura nem custo: o servidor só diz se o código vale.
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo: valor, arquivos: [] }) });
+      if (r.status === 400) { guardar(valor); codigo.value = ''; mostrarAcesso(); avisar('Aparelho liberado. Agora é só enviar os documentos.', 'ok'); }
+      else pedirCodigo(r.status === 401 ? 'Código incorreto. Confira e tente de novo.' : (await r.json().catch(() => ({}))).message ?? 'Não consegui conferir agora. Tente de novo.');
+    } catch { pedirCodigo('Sem conexão. Confira a internet e tente de novo.'); }
+    liberar.disabled = false;
+  }
+  liberar.addEventListener('click', conferirCodigo);
+  codigo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); conferirCodigo(); } });
+  copiarLink.addEventListener('click', (e) => copiar(`${location.origin}${location.pathname}#acesso=${encodeURIComponent(senha)}`, e.currentTarget));
 
   // ── Anexos ───────────────────────────────────────────────────────────────
   async function reduzir(arquivo) {
@@ -89,7 +123,7 @@ if (form) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!arquivos.length || botao.disabled) return;
-    if (codigo.value.trim().length < 4) { pedirCodigo('Falta o código de acesso, no passo 1. É o mesmo para todos os corretores da Vitrya.'); return; }
+    if (!senha) { pedirCodigo('Falta liberar este aparelho. Abra pelo link dos corretores ou digite o código.'); return; }
     botao.disabled = true;
     saida.hidden = true;
     const inicio = Date.now();
@@ -97,15 +131,14 @@ if (form) {
     tique(); relogio = setInterval(tique, 1000);
     try {
       const corpo = {
-        codigo: codigo.value.trim(),
+        codigo: senha,
         informado: $('#cd-informado').value.trim(),
         arquivos: await Promise.all(arquivos.map(async (a) => ({ nome: a.name, tipo: a.type, dados: await base64(a) }))),
       };
       const resposta = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
       const dados = await resposta.json().catch(() => ({}));
-      if (resposta.status === 401) { pedirCodigo('Código de acesso incorreto. Confira no passo 1 e tente de novo.'); return; }
+      if (resposta.status === 401) { pedirCodigo('O acesso deste aparelho mudou. Peça o link novo à Vitrya.'); return; }
       if (!resposta.ok) throw new Error(typeof dados.message === 'string' ? dados.message : 'Não consegui ler agora. Tente de novo em instantes.');
-      try { localStorage.setItem('vitrya-cadastro-codigo', corpo.codigo); } catch { /* sem armazenamento */ }
       proponentes = dados.proponentes ?? [];
       mostrar(dados);
       avisar(proponentes.length
