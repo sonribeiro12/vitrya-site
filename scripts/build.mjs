@@ -702,6 +702,7 @@ ${abas(MO)}
         <li><strong>Data de hoje</strong><span data-hoje></span></li>
         <li><strong>Assinatura em branco</strong><span>o cliente assina pelo Autentique</span></li>
       </ul>
+      <a class="botao contorno pequeno" href="${TUTORIAIS}#video-6">Ver o tutorial</a>
       <p>Tem os documentos do cliente da Ilha? O Cadastro Ilha lê tudo e já entrega o MO.</p>
       <a class="botao contorno pequeno" href="/cadastro-ilha/">Abrir o Cadastro Ilha</a>
     </aside>
@@ -806,7 +807,7 @@ ${abas(TUTORIAIS)}
 <div class="miolo fluxo tutoriais">
   <span class="sobre">Ferramentas do corretor</span>
   <h1>Tutoriais em vídeo</h1>
-  <p class="guia">Cinco vídeos curtos, mostrando na tela como simular, como gerar o fluxo de pagamento e como fazer o pré-cadastro da Ilha. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <p class="guia">Seis vídeos curtos, mostrando na tela como simular, gerar o fluxo de pagamento, fazer o pré-cadastro da Ilha e gerar o MO. Os exemplos usam <strong>dados fictícios</strong>.</p>
   <p><a class="botao primario" href="${FLUXO}">Gerar fluxo: enviar o print</a></p>
   <div class="videos">
     ${[
@@ -815,6 +816,7 @@ ${abas(TUTORIAIS)}
       ['Conferir os valores e o MT PAR', 'Fluxo de pagamento', '52 segundos'],
       ['Forma de pagamento e envio', 'Fluxo de pagamento', '51 segundos'],
       ['Cadastro Ilha: dos documentos ao MO', 'Pré-cadastro', '1 minuto e 20'],
+      ['Gerar MO só com nome e CPF', 'MO', '1 minuto'],
     ].map(([t, quem, tempo], i) => `<figure class="video" id="video-${i + 1}">
       <video controls preload="none" playsinline poster="/assets/video/tutorial-${i + 1}.jpg" aria-label="Tutorial ${i + 1}: ${t}">
         <source src="/assets/video/tutorial-${i + 1}.mp4" type="video/mp4">
