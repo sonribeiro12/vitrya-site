@@ -771,3 +771,17 @@ details.extras .campos { margin-top: 10px; }
 .qs-frase footer { margin-top: 14px; color: #c8d4ea; font-weight: 600; }
 .qs-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 719px) { .topo img { width: 118px; } .topo .faixa { gap: 12px; } }
+.qs-foto { width: 132px; height: 132px; border-radius: 18px; object-fit: cover; box-shadow: 0 0 0 4px var(--branco), 0 0 0 6px var(--laranja); }
+@media (max-width: 519px) { .qs-pessoa { grid-template-columns: 1fr; } .qs-foto { width: 112px; height: 112px; } }
+
+/* Banner de ponta a ponta com altura limitada: a arte inteira no centro e as laterais com a própria imagem desfocada */
+@media (min-width: 720px) {
+  .vitrine .palco { aspect-ratio: auto !important; height: min(calc(100vw * 857 / 2000), 540px); }
+  .quadro.arte { overflow: hidden; background: #021a44; }
+  .quadro.arte::before { content: ""; position: absolute; inset: -40px; background: var(--fundo) center / cover no-repeat; filter: blur(28px) saturate(1.1) brightness(0.8); }
+  .quadro.arte .fundo { object-fit: contain; object-position: center; }
+}
+@media (min-width: 720px) {
+  .quadro.arte { background: linear-gradient(90deg, #071737 0%, #071737 50%, transparent 50%); }
+  .quadro.arte::before { inset: -40px -40px -40px 50%; background-position: right center; }
+}

@@ -387,7 +387,7 @@ const QUADROS = [
 
 function vitrine() {
   const link = (q) => `/${q.emp.slug}/#simulador`;
-  const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.arte ? ' arte' : ''}" data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
+  const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.arte ? ' arte' : ''}"${q.arte ? ` style="--fundo:url(/assets/img/${q.arte}.webp)"` : ''} data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
       ${q.arte
         ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arteM || q.arte}.webp" alt="${q.alt}" width="2000" height="857" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}></picture></a>`
         : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.emp.nome}" width="900" height="506" loading="lazy"></picture>
@@ -668,9 +668,9 @@ ${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<
 // ── Quem somos ────────────────────────────────────────────────────────────
 const SOBRE = '/quem-somos/';
 const FUNDADORES = [
-  { nome: 'Anderson Ribeiro', papel: 'Corretor e sócio-fundador', iniciais: 'AR',
+  { nome: 'Anderson Ribeiro', papel: 'Corretor e sócio-fundador', foto: 'anderson-quadrada',
     texto: 'Corretor em Lucas do Rio Verde, trabalha com Minha Casa Minha Vida e crédito habitacional. Ajuda famílias a sair do aluguel e a comprar o primeiro imóvel com segurança, do cálculo da entrada à assinatura.' },
-  { nome: 'João Gentilini', papel: 'Corretor, gestor e sócio-fundador', iniciais: 'JG',
+  { nome: 'João Gentilini', papel: 'Corretor, gestor e sócio-fundador', foto: 'joao',
     texto: 'Corretor e gestor da Vitrya. Cuida da operação, dos empreendimentos e do time, para que cada atendimento e cada parceria tenham combinados claros do começo ao fim.' },
 ];
 const PILARES = [
@@ -694,7 +694,7 @@ function paginaSobre() {
     <div class="cabecalho"><span class="sobre">Fundadores</span><h2>Quem está à frente da Vitrya</h2></div>
     <div class="qs-fundadores">
       ${FUNDADORES.map((f) => `<article class="qs-pessoa">
-        <span class="qs-inicial" aria-hidden="true">${f.iniciais}</span>
+        <img class="qs-foto" src="/assets/img/${f.foto}.webp" alt="${f.nome}, fundador da Vitrya" width="480" height="480" loading="lazy">
         <div><h3>${f.nome}</h3><p class="qs-papel">${f.papel}</p><p>${f.texto}</p></div>
       </article>`).join('\n      ')}
     </div>
