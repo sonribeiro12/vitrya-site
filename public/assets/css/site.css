@@ -785,3 +785,9 @@ details.extras .campos { margin-top: 10px; }
   .quadro.arte { background: linear-gradient(90deg, #071737 0%, #071737 50%, transparent 50%); }
   .quadro.arte::before { inset: -40px -40px -40px 50%; background-position: right center; }
 }
+.qs-visao-sec { border-top: 1px solid var(--linha); }
+.qs-visao { display: grid; gap: 8px 56px; }
+@media (min-width: 900px) { .qs-visao { grid-template-columns: 1fr 1.6fr; align-items: start; } .qs-visao .cabecalho { position: sticky; top: 100px; } }
+.qs-visao-texto { display: grid; gap: 16px; max-width: 720px; }
+.qs-visao-texto p { color: var(--tinta-suave); font-size: 1.05rem; line-height: 1.7; margin: 0; }
+.qs-visao-texto .qs-abre { color: var(--azul-noite); font-size: clamp(1.15rem, 2vw, 1.35rem); font-weight: 650; line-height: 1.5; padding-left: 18px; border-left: 4px solid var(--laranja); }
