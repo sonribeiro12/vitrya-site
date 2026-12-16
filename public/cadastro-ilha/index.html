@@ -37,43 +37,75 @@
       <a class="so-largo" href="/#noticias">Notícias</a>
       <a class="so-largo" href="/#parcerias">Parcerias</a>
       <a class="so-largo" href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais</a>
-      <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro Ilha</a>
+      <a class="botao contorno pequeno" href="/cadastro-ilha/" data-ir-cadastro>Cadastro<span class="so-largo-txt">Ilha</span></a>
       <a class="botao azul pequeno" href="/fluxo-aguas-do-cerrado/" data-ir-fluxo>Gerar fluxo</a>
       <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
     </nav>
   </div>
 </header>
 <main id="conteudo">
-<div class="miolo fluxo cadastro">
-  <span class="sobre">Pré-cadastro · Águas do Cerrado</span>
-  <h1>Cadastro Ilha: leitura de documentos</h1>
-  <p class="guia">Envie os documentos do cliente. O leitor devolve os dados <strong>na ordem do pré-cadastro</strong>, com botão de copiar em cada campo, e os dois MOs preenchidos.</p>
-  <ol class="trilha">
-    <li><b>1</b> Envie PDFs, fotos e prints</li>
-    <li><b>2</b> Confira os campos lidos</li>
-    <li><b>3</b> Copie para o sistema e baixe os MOs</li>
-  </ol>
-  <form class="sim" data-cadastro data-api="https://app.ribeiroimoveis.net/api/public-cadastro-ilha/ler" novalidate>
-    <h2>1. Documentos do cliente</h2>
-    <div class="campo largo">
-      <label for="cd-codigo">Código de acesso dos corretores</label>
-      <input type="password" id="cd-codigo" autocomplete="off" maxlength="60">
-      <span class="dica">Peça o código à Vitrya. Fica salvo neste aparelho depois da primeira leitura.</span>
+<div class="cadastro">
+  <section class="cd-capa">
+    <img class="cd-foto" src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540">
+    <div class="faixa">
+      <div class="cd-titulo">
+        <span class="sobre">Pré-cadastro · Águas do Cerrado</span>
+        <h1>Cadastro Ilha</h1>
+        <p>Envie os documentos do cliente e receba tudo na ordem do sistema, pronto para copiar e colar.</p>
+      </div>
+      <span class="cd-logo"><img src="/assets/img/aguas-logo.png" alt="Residencial Águas do Cerrado" width="434" height="160"></span>
     </div>
-    <label class="zona" data-zona for="cd-arquivos">
-      <input type="file" id="cd-arquivos" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
-      <strong>Enviar documentos</strong>
-      <span>Toque para escolher, arraste os arquivos ou cole um print com Ctrl+V. RG ou CNH, certidão, comprovante de endereço, holerites, carteira de trabalho, FGTS. Até 12 arquivos, 15 MB no total.</span>
-    </label>
-    <ul class="cd-arquivos" data-arquivos hidden></ul>
-    <div class="campo largo">
-      <label for="cd-informado">Telefone, e-mail e observações (opcional)</label>
-      <textarea id="cd-informado" rows="2" maxlength="600" placeholder="Ex.: 65 99999-0000, cliente@email.com"></textarea>
+  </section>
+  <form class="faixa cd-grade" data-cadastro data-api="https://app.ribeiroimoveis.net/api/public-cadastro-ilha/ler" novalidate>
+    <div class="cd-etapas">
+      <section class="cd-etapa" data-etapa-codigo>
+        <b class="cd-num" aria-hidden="true">1</b>
+        <div class="campo">
+          <label for="cd-codigo">Código de acesso</label>
+          <span class="dica">É o mesmo código para todos os corretores da Vitrya. Você digita uma vez e ele fica salvo neste aparelho.</span>
+          <div class="cd-senha">
+            <input type="password" id="cd-codigo" autocomplete="off" maxlength="60" placeholder="Digite o código">
+            <button type="button" data-ver-codigo aria-controls="cd-codigo">Mostrar</button>
+          </div>
+        </div>
+      </section>
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">2</b>
+        <div class="cd-corpo">
+          <h2>Documentos do cliente</h2>
+          <label class="zona" data-zona for="cd-arquivos">
+            <input type="file" id="cd-arquivos" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <strong>Escolher arquivos</strong>
+            <span>Ou arraste até aqui, ou cole um print com Ctrl+V. PDF, foto ou print: até 12 arquivos, 15 MB no total.</span>
+          </label>
+          <ul class="cd-arquivos" data-arquivos hidden></ul>
+        </div>
+      </section>
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">3</b>
+        <div class="campo">
+          <label for="cd-informado">Telefone, e-mail e observações (opcional)</label>
+          <textarea id="cd-informado" rows="2" maxlength="600" placeholder="Ex.: 65 99999-0000, cliente@email.com"></textarea>
+        </div>
+      </section>
+      <button class="botao primario" type="submit" data-ler disabled>Ler documentos</button>
+      <p class="estado" data-estado role="status" hidden></p>
     </div>
-    <button class="botao primario" type="submit" data-ler disabled>Ler documentos</button>
-    <p class="estado" data-estado role="status" hidden></p>
+    <aside class="cd-lado">
+      <h2>O que enviar</h2>
+      <ul>
+        <li><strong>RG ou CNH</strong><span>frente e verso, sem cortar as bordas</span></li>
+        <li><strong>Certidão</strong><span>nascimento, casamento ou averbada</span></li>
+        <li><strong>Comprovante de endereço</strong><span>conta recente, com CEP visível</span></li>
+        <li><strong>Renda</strong><span>holerites, extrato ou imposto de renda</span></li>
+        <li><strong>Carteira de trabalho digital</strong><span>o PDF com os contratos</span></li>
+        <li><strong>FGTS</strong><span>extrato e print do saldo no aplicativo</span></li>
+      </ul>
+      <p>Casal na mesma ficha? Envie os documentos dos dois juntos. Cliente separado, leitura separada.</p>
+    </aside>
     <div class="cd-resultado" data-resultado hidden></div>
-    <p class="nota">Os arquivos são enviados por conexão segura ao leitor da Vitrya só para esta leitura e não ficam guardados. A leitura é feita por inteligência artificial e pode errar: confira cada campo com o documento. O leitor não decide aprovação nem direito a subsídio.</p>
+    <p class="nota cd-aviso">Os arquivos são enviados por conexão segura ao leitor da Vitrya só para esta leitura e não ficam guardados. A leitura é feita por inteligência artificial e pode errar: confira cada campo com o documento. O leitor não decide aprovação nem direito a subsídio.</p>
   </form>
 </div>
 </main>

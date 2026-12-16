@@ -20,6 +20,17 @@ if (form) {
 
   try { codigo.value = localStorage.getItem('vitrya-cadastro-codigo') ?? ''; } catch { /* sem armazenamento */ }
 
+  const etapaCodigo = $('[data-etapa-codigo]');
+  const verCodigo = $('[data-ver-codigo]');
+  verCodigo.addEventListener('click', () => { const ver = codigo.type === 'password'; codigo.type = ver ? 'text' : 'password'; verCodigo.textContent = ver ? 'Esconder' : 'Mostrar'; });
+  codigo.addEventListener('input', () => etapaCodigo.classList.remove('falta'));
+  function pedirCodigo(texto) {
+    avisar(texto, 'erro');
+    etapaCodigo.classList.add('falta');
+    etapaCodigo.scrollIntoView({ block: 'center' });
+    codigo.focus({ preventScroll: true });
+  }
+
   // ── Anexos ───────────────────────────────────────────────────────────────
   async function reduzir(arquivo) {
     // Foto de celular chega enorme: reduz no aparelho antes de enviar.
@@ -50,7 +61,9 @@ if (form) {
 
   function desenharLista() {
     lista.replaceChildren(...arquivos.map((arquivo, i) => el('li', {}, [
-      el('span', { textContent: `${arquivo.name} · ${tamanho(arquivo.size)}` }),
+      el('b', { className: arquivo.type === 'application/pdf' ? 'pdf' : 'foto', textContent: arquivo.type === 'application/pdf' ? 'PDF' : 'FOTO' }),
+      el('span', { textContent: arquivo.name, title: arquivo.name }),
+      el('small', { textContent: tamanho(arquivo.size) }),
       el('button', { type: 'button', className: 'tirar', textContent: 'Tirar', onclick: () => { arquivos.splice(i, 1); desenharLista(); } }),
     ])));
     lista.hidden = !arquivos.length;
@@ -76,7 +89,7 @@ if (form) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!arquivos.length || botao.disabled) return;
-    if (codigo.value.trim().length < 4) { avisar('Digite o código de acesso dos corretores.', 'erro'); codigo.focus(); return; }
+    if (codigo.value.trim().length < 4) { pedirCodigo('Falta o código de acesso, no passo 1. É o mesmo para todos os corretores da Vitrya.'); return; }
     botao.disabled = true;
     saida.hidden = true;
     const inicio = Date.now();
@@ -90,6 +103,7 @@ if (form) {
       };
       const resposta = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
       const dados = await resposta.json().catch(() => ({}));
+      if (resposta.status === 401) { pedirCodigo('Código de acesso incorreto. Confira no passo 1 e tente de novo.'); return; }
       if (!resposta.ok) throw new Error(typeof dados.message === 'string' ? dados.message : 'Não consegui ler agora. Tente de novo em instantes.');
       try { localStorage.setItem('vitrya-cadastro-codigo', corpo.codigo); } catch { /* sem armazenamento */ }
       proponentes = dados.proponentes ?? [];
@@ -118,7 +132,8 @@ if (form) {
   function cartao(p, indice) {
     const corpo = el('div', { className: 'cd-bloco' });
     for (const [titulo, campos] of SECOES) {
-      corpo.append(el('h4', { textContent: titulo }));
+      const secao = el('div', { className: 'cd-secao' }, [el('h4', { textContent: titulo })]);
+      corpo.append(secao);
       for (const [rotulo, chave] of campos) {
         if (!chave) continue; // decisão do correspondente: fica vazio no bloco
         const fixo = chave === 'pais';
@@ -140,15 +155,16 @@ if (form) {
           p[chave] = entrada.value.trim(); marcar();
         });
         marcar();
-        corpo.append(linha);
+        secao.append(linha);
       }
     }
     for (const dep of p.dependentes ?? []) {
-      corpo.append(el('h4', { textContent: '🟧 10) DEPENDENTE' }));
+      const secao = el('div', { className: 'cd-secao' }, [el('h4', { textContent: '🟧 10) DEPENDENTE' })]);
+      corpo.append(secao);
       for (const [rotulo, chave] of [['CPF DEPENDENTE', 'cpf'], ['NOME DEPENDENTE', 'nome']]) {
         const entrada = el('input', { type: 'text', value: dep[chave] ?? '', oninput: (e) => { dep[chave] = e.target.value.toUpperCase(); } });
         entrada.setAttribute('aria-label', rotulo);
-        corpo.append(el('div', { className: 'cd-linha' }, [el('span', { className: 'cd-rotulo', textContent: rotulo }), entrada,
+        secao.append(el('div', { className: 'cd-linha' }, [el('span', { className: 'cd-rotulo', textContent: rotulo }), entrada,
           el('button', { type: 'button', className: 'cd-copiar', textContent: 'Copiar', onclick: (e) => copiar(entrada.value, e.currentTarget) })]));
       }
     }
