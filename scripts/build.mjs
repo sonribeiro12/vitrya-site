@@ -668,10 +668,10 @@ ${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<
 // ── Quem somos ────────────────────────────────────────────────────────────
 const SOBRE = '/quem-somos/';
 const FUNDADORES = [
-  { nome: 'Anderson Ribeiro', papel: 'Corretor e sócio-fundador', foto: 'anderson-quadrada',
-    texto: 'Corretor em Lucas do Rio Verde, trabalha com Minha Casa Minha Vida e crédito habitacional. Ajuda famílias a sair do aluguel e a comprar o primeiro imóvel com segurança, do cálculo da entrada à assinatura.' },
-  { nome: 'João Gentilini', papel: 'Corretor, gestor e sócio-fundador', foto: 'joao',
-    texto: 'Corretor e gestor da Vitrya. Cuida da operação, dos empreendimentos e do time, para que cada atendimento e cada parceria tenham combinados claros do começo ao fim.' },
+  { nome: 'Anderson Ribeiro', papel: 'Corretor, gestor de empreendimentos e sócio-fundador', foto: 'anderson-quadrada',
+    texto: 'Anderson lidera toda a frente de empreendimentos da Vitrya, dos lançamentos e imóveis na planta à estratégia comercial de cada projeto. Atua com Minha Casa, Minha Vida e crédito imobiliário, orienta a equipe de corretores e ajuda as famílias a entender quanto precisam de entrada, como ficam as parcelas e o que muda da simulação até a assinatura.' },
+  { nome: 'João Gentilini', papel: 'Corretor, gestor de imóveis de terceiros e sócio-fundador', foto: 'joao',
+    texto: 'João lidera a frente de imóveis de terceiros da Vitrya, cuidando da venda, da locação e das parcerias com proprietários, corretores e imobiliárias nessa área. Acompanha cada negociação da entrada do imóvel no portfólio até o fechamento, com atenção ao que foi combinado e ao próximo passo de cada parte.' },
 ];
 const PILARES = [
   ['Parceria de verdade', 'O cliente continua de quem atende. Combinamos tudo antes, por empreendimento, e cumprimos o combinado.'],
