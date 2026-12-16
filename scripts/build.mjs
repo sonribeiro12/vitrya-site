@@ -513,72 +513,112 @@ function paginaFluxo() {
     .replace(/<p class="p-nota">[^<]*<\/p>/, '<p class="p-nota">Valores conforme a aprovação informada pelo correspondente bancário. A escolha da unidade depende da disponibilidade do condomínio. Confira os dados antes de assinar.</p>');
   const campo = (id, rotulo, extra = '') => `<div class="campo"><label for="${id}">${rotulo}</label><input type="text" id="${id}" inputmode="decimal" autocomplete="off"${extra}></div>`;
   return `${cabeca({ titulo: 'Vitrya | Gerador de fluxo', descricao: 'Gere o fluxo de pagamento do cliente aprovado no Residencial Águas do Cerrado a partir do print do pré-cadastro.', caminho: FLUXO })}
-<div class="miolo fluxo">
-  <span class="sobre">Cliente aprovado · Águas do Cerrado</span>
-  <h1>Gerador de fluxo de pagamento</h1>
-  <p class="guia">Para cliente <strong>já aprovado</strong>. Envie o print do pré-cadastro, confira os valores e receba o texto pronto para o WhatsApp e o PDF.</p>
-  <ol class="trilha">
-    <li><b>1</b> Envie o print ou cole os dados</li>
-    <li><b>2</b> Confira os valores lidos</li>
-    <li><b>3</b> Gere o fluxo e envie</li>
-  </ol>
-  <p class="ajuda">Primeira vez aqui? <a href="${FLUXO}tutoriais/">Veja o passo a passo</a>.</p>
-  <form class="sim" data-fluxo novalidate>
-    <h2>1. Dados da aprovação</h2>
-    <label class="zona" data-zona for="fx-print">
-      <input type="file" id="fx-print" accept="image/*" multiple>
-      <strong>Enviar print do pré-cadastro</strong>
-      <span>Toque para escolher, arraste a imagem ou cole com Ctrl+V. Pode enviar os dois prints (Pré-cadastro e Dados do Cliente).</span>
-    </label>
-    <details class="extras" style="border-top:0;padding-top:0">
-      <summary>Prefere colar o texto copiado do sistema?</summary>
-      <div class="campo largo" style="margin-top:10px">
-        <label for="fx-texto">Texto do pré-cadastro</label>
-        <textarea id="fx-texto" rows="5" placeholder="Cole aqui os dados copiados da tela"></textarea>
-        <button class="botao contorno" type="button" data-ler-texto>Ler dados do texto</button>
+<div class="fluxo larga">
+  <section class="cd-capa">
+    <img class="cd-foto" src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540">
+    <div class="faixa">
+      <div class="cd-titulo">
+        <span class="sobre">Cliente aprovado · Águas do Cerrado</span>
+        <h1>Gerar fluxo de pagamento</h1>
+        <p>Envie o print do pré-cadastro, confira os valores e receba o texto do WhatsApp e o PDF prontos.</p>
       </div>
-    </details>
-    <p class="estado" data-estado role="status" hidden></p>
-    <h2>2. Confira os valores</h2>
-    <div class="campos">
-      <div class="campo largo"><label for="fx-nome">Nome do cliente</label><input type="text" id="fx-nome" autocomplete="off" maxlength="80"></div>
-      ${campo('fx-aprovado', 'Valor aprovado pelo banco (R$)')}
-      ${campo('fx-prestacao', 'Parcela do financiamento (R$)')}
-      <div class="campo"><label for="fx-prazo">Prazo (meses)</label><input type="number" id="fx-prazo" inputmode="numeric" min="1" max="420"></div>
-      <div class="campo"><label for="fx-tabela">Tabela</label><select id="fx-tabela"><option>PRICE</option><option>SAC</option></select></div>
-      ${campo('fx-renda', 'Renda familiar bruta (R$)')}
-      ${campo('fx-federal', 'Subsídio federal (R$)')}
-      ${campo('fx-estadual', 'MT PAR (R$), pela faixa de renda')}
-      ${campo('fx-municipal', 'Subsídio municipal, terreno (R$)')}
-      ${campo('fx-fgts', 'FGTS (R$), só informativo')}
-      ${campo('fx-imovel', 'Valor do imóvel (R$)', ' value="210.000,00"')}
-      ${campo('fx-doc', 'Documentação e taxas (R$)', ' value="6.000,00"')}
+      <span class="cd-logo"><img src="/assets/img/aguas-logo.png" alt="Residencial Águas do Cerrado" width="434" height="160"></span>
     </div>
-    <fieldset class="planos">
-      <legend>Forma de pagamento da entrada</legend>
-      <label><input type="radio" name="plano" value="sinal60" checked><span>Sinal de R$ 1.000 + até 60 parcelas</span></label>
-      <label><input type="radio" name="plano" value="zero18"><span>Sem sinal, em até 18 parcelas</span></label>
-      <label><input type="radio" name="plano" value="zero60"><span>Sem sinal, em até 60 parcelas</span></label>
-      <label><input type="radio" name="plano" value="tres"><span>Mostrar as três opções</span></label>
-    </fieldset>
-    <label class="marcar"><input type="checkbox" id="fx-fiador"><span>Incluir as regras de fiador e correção pelo INCC + 1% (somente se valerem para este cliente)</span></label>
-    <div class="acoes">
-      <button class="botao primario" type="submit">Gerar fluxo de pagamento</button>
-      <button class="botao contorno" type="button" data-limpar>Limpar</button>
+  </section>
+  <form class="faixa cd-grade" data-fluxo novalidate>
+    <div class="cd-etapas">
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">1</b>
+        <div class="cd-corpo">
+          <h2>Print do pré-cadastro</h2>
+          <label class="zona" data-zona for="fx-print">
+            <input type="file" id="fx-print" accept="image/*" multiple>
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <strong>Escolher o print</strong>
+            <span>Ou arraste até aqui, ou cole com Ctrl+V. Pode enviar os dois: Pré-cadastro e Dados do Cliente.</span>
+          </label>
+          <p class="estado" data-estado role="status" hidden></p>
+          <details class="fx-texto">
+            <summary>Prefere colar o texto copiado do sistema?</summary>
+            <div class="campo">
+              <label for="fx-texto">Texto do pré-cadastro</label>
+              <textarea id="fx-texto" rows="5" placeholder="Cole aqui os dados copiados da tela"></textarea>
+              <button class="botao contorno" type="button" data-ler-texto>Ler dados do texto</button>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">2</b>
+        <div class="cd-corpo">
+          <h2>Confira os valores</h2>
+          <div class="campo fx-nome"><label for="fx-nome">Nome do cliente</label><input type="text" id="fx-nome" autocomplete="off" maxlength="80"></div>
+          <h3>Financiamento</h3>
+          <div class="campos">
+            ${campo('fx-aprovado', 'Valor aprovado (R$)')}
+            ${campo('fx-prestacao', 'Parcela do banco (R$)')}
+            <div class="campo"><label for="fx-prazo">Prazo (meses)</label><input type="number" id="fx-prazo" inputmode="numeric" min="1" max="420"></div>
+            <div class="campo"><label for="fx-tabela">Tabela</label><select id="fx-tabela"><option>PRICE</option><option>SAC</option></select></div>
+          </div>
+          <h3>Renda e subsídios</h3>
+          <div class="campos">
+            ${campo('fx-renda', 'Renda familiar (R$)')}
+            ${campo('fx-estadual', 'MT PAR, pela renda (R$)')}
+            ${campo('fx-federal', 'Subsídio federal (R$)')}
+            ${campo('fx-municipal', 'Municipal, terreno (R$)')}
+          </div>
+          <h3>Imóvel, taxas e FGTS</h3>
+          <div class="campos tres">
+            ${campo('fx-imovel', 'Valor do imóvel (R$)', ' value="210.000,00"')}
+            ${campo('fx-doc', 'Documentação (R$)', ' value="6.000,00"')}
+            ${campo('fx-fgts', 'FGTS, informativo (R$)')}
+          </div>
+        </div>
+      </section>
+      <section class="cd-etapa">
+        <b class="cd-num" aria-hidden="true">3</b>
+        <div class="cd-corpo">
+          <h2 id="fx-planos">Forma de pagamento da entrada</h2>
+          <fieldset class="planos" aria-labelledby="fx-planos">
+            <label><input type="radio" name="plano" value="sinal60" checked><span><b>Com sinal</b>R$ 1.000 + até 60 parcelas</span></label>
+            <label><input type="radio" name="plano" value="zero18"><span><b>Sem sinal, curto</b>Até 18 parcelas, durante a obra</span></label>
+            <label><input type="radio" name="plano" value="zero60"><span><b>Sem sinal, longo</b>Até 60 parcelas</span></label>
+            <label><input type="radio" name="plano" value="tres"><span><b>As três opções</b>Para o cliente escolher</span></label>
+          </fieldset>
+          <label class="marcar"><input type="checkbox" id="fx-fiador"><span>Incluir fiador e correção pelo INCC + 1%. Marque somente se valer para este cliente.</span></label>
+        </div>
+      </section>
+      <p class="alerta" data-alerta role="alert" hidden></p>
+      <div class="fx-acoes">
+        <button class="botao primario" type="submit">Gerar fluxo de pagamento</button>
+        <button class="botao contorno" type="button" data-limpar>Limpar</button>
+      </div>
     </div>
-    <p class="alerta" data-alerta role="alert" hidden></p>
-    <div class="resultado" data-resultado aria-live="polite" hidden>
-      <h2>3. Fluxo pronto</h2>
-      <div class="cabeca"><strong data-titulo></strong><span class="selo" data-selo>Aprovado</span></div>
-      <dl class="numeros" data-numeros></dl>
+    <aside class="cd-lado">
+      <h2>Antes de gerar</h2>
+      <ul>
+        <li><strong>Só cliente aprovado</strong><span>com a aprovação comprovada no sistema</span></li>
+        <li><strong>Print da tela inteira</strong><span>sem cortar os nomes dos campos</span></li>
+        <li><strong>Confira cada valor</strong><span>a borda verde mostra o que foi lido do print</span></li>
+        <li><strong>MT PAR segue a renda</strong><span>vale a faixa, mesmo que o sistema mostre outro valor</span></li>
+        <li><strong>FGTS é informativo</strong><span>não abate de novo na entrada</span></li>
+      </ul>
+      <p>Primeira vez aqui? Veja na tela como funciona, em menos de um minuto por vídeo.</p>
+      <a class="botao contorno pequeno" href="${FLUXO}tutoriais/">Ver os tutoriais</a>
+    </aside>
+    <section class="fx-resultado" data-resultado aria-live="polite" hidden>
+      <div class="fx-resumo">
+        <div class="cabeca"><h2 data-titulo></h2><span class="selo" data-selo>Aprovado</span></div>
+        <dl class="numeros" data-numeros></dl>
+        <div class="fx-envio">
+          <a class="botao whats" data-whats href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+          <button class="botao contorno" type="button" data-copiar>Copiar texto</button>
+          <button class="botao azul" type="button" data-pdf>Gerar PDF</button>
+        </div>
+      </div>
       <pre class="mensagem" data-mensagem tabindex="0" aria-label="Texto pronto para o WhatsApp"></pre>
-      <div class="acoes">
-        <a class="botao whats" data-whats href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
-        <button class="botao contorno" type="button" data-copiar>Copiar texto</button>
-        <button class="botao azul largo" type="button" data-pdf>Gerar PDF da condição</button>
-      </div>
-    </div>
-    <p class="nota">Use somente com aprovação comprovada e confira cada valor com o print. O FGTS é informativo e não gera abatimento extra. A leitura da imagem e o cálculo acontecem no seu aparelho: nenhum dado do cliente é enviado ao site.</p>
+    </section>
+    <p class="nota cd-aviso">A leitura do print e o cálculo acontecem no seu aparelho: nenhum dado do cliente é enviado ao site. A leitura pode errar um número, confira com o print antes de enviar.</p>
   </form>
 </div>
 ${folha}

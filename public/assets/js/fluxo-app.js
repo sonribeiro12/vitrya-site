@@ -133,13 +133,13 @@ if (form) {
     });
     if (!r.ok) { saida.hidden = true; alerta.hidden = false; alerta.textContent = r.mensagem; return; }
     alerta.hidden = true; saida.hidden = false; ultimo = r;
-    $('[data-titulo]').textContent = `Águas do Cerrado · ${r.nome || 'cliente aprovado'}`;
+    $('[data-titulo]').textContent = r.nome || 'Cliente aprovado';
     $('[data-selo]').textContent = r.pendente ? 'Confirmar' : 'Aprovado';
     $('[data-selo]').className = r.pendente ? 'selo exemplo' : 'selo';
     $('[data-numeros]').innerHTML = r.resumo.map(([rot, v]) => `<div><dt>${rot}</dt><dd>R$ ${brl(v)}</dd></div>`).join('');
     $('[data-mensagem]').textContent = r.texto;
     $('[data-whats]').href = `https://wa.me/?text=${encodeURIComponent(r.texto)}`;
-    saida.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    saida.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
 
   $('[data-copiar]').addEventListener('click', async (e) => {
