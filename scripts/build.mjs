@@ -24,6 +24,7 @@ const SITE = {
   atualizado: '2026-12-13',
 };
 
+import { BLOCOS, FACES, face, modulo } from '../public/assets/js/cond4-dados.js';
 const PORTAL = 'https://vitryaimoveis.com.br/';
 const EMP = [
   {
@@ -63,9 +64,12 @@ const PERGUNTAS = [
   ['Sou de outra imobiliária. Posso usar o simulador?', 'Pode. O simulador é aberto para corretores e imobiliárias. O site não pede nem guarda nome, telefone ou qualquer dado do seu cliente: o atendimento continua sendo seu.'],
 ];
 
+const COND4 = '/aguas-do-cerrado/condominio-4/';
+
 // ── Menu principal ────────────────────────────────────────────────────────
 const DESTAQUE = { aguas: '448 unidades liberadas para 2027', primavera: 'Condomínio-clube com 2 quartos', saomiguel: 'Suíte e sacada para viver bem' };
 const FERRAMENTAS = [
+  ['/aguas-do-cerrado/condominio-4/', 'Maquete do Condomínio 4', 'Mostre ao cliente o sol de cada apartamento', ''],
   ['/cadastro-ilha/', 'Cadastro Ilha', 'Lê os documentos e monta o pré-cadastro', ' data-ir-cadastro'],
   ['/gerar-mo/', 'Gerar MO', 'Autorização de pesquisa com nome e CPF', ''],
   ['/fluxo-aguas-do-cerrado/', 'Gerar fluxo', 'Condição de pagamento do cliente aprovado', ' data-ir-fluxo'],
@@ -89,6 +93,7 @@ function menu() {
           <div class="mn-destaques">
           ${destaques}
           </div>
+          <a class="mn-cond4" href="${COND4}"><strong>Condomínio 4 em 3D</strong><small>Veja os blocos, os apartamentos e a posição do sol</small></a>
           </div>
         </li>
         <li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a></li>
@@ -170,6 +175,7 @@ function rodape() {
           <li><a href="${zap('Olá, Anderson! Vim pelo site da Vitrya.')}" rel="noopener">WhatsApp ${SITE.whatsappExibido}</a></li>
           <li><a href="${SITE.instagram}" rel="noopener">Instagram @ribeiroimoveislrv</a></li>
           <li>${SITE.cidade}, ${SITE.uf}</li>
+          <li><a href="${COND4}">Condomínio 4 em 3D</a></li>
           <li><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a></li>
           <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
           <li><a href="/gerar-mo/">Gerar MO</a></li>
@@ -418,6 +424,18 @@ function vitrine() {
 </section>`;
 }
 
+function chamadaCond4(home) {
+  return `<section class="c4-chamada${home ? ' na-home' : ''}">
+  <div class="faixa"><a href="${COND4}">
+    <img src="/assets/img/cond4-capa.webp" alt="Maquete 3D do Condomínio 4 com os apartamentos coloridos pela posição do sol" width="1200" height="675" loading="lazy">
+    <span class="c4-ch-txt"><span class="sobre">Águas do Cerrado · Condomínio 4</span>
+    <strong>Ande pelo condomínio antes de ele existir</strong>
+    <span>Gire a maquete, escolha o bloco e veja a que horas o sol bate em cada apartamento.</span>
+    <span class="botao primario">Abrir a maquete 3D</span></span>
+  </a></div>
+</section>`;
+}
+
 const inicio = `${cabeca({
   titulo: 'Vitrya Imóveis',
   descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde: Águas do Cerrado, Parque Primavera e São Miguel. Resultado pronto para o WhatsApp. Aberto para corretores e imobiliárias.',
@@ -436,6 +454,7 @@ ${vitrine()}
     </div>
   </div>
 </section>
+${chamadaCond4(true)}
 <div class="numeros-faixa">
   <div class="faixa">
     <p><strong>448</strong><span>unidades liberadas para 2027 no Águas do Cerrado</span></p>
@@ -485,7 +504,8 @@ function paginaEmp(e) {
   <div class="faixa">
     <span class="sobre">${e.local}, ${SITE.uf}</span>
     <h1>${e.nome}</h1>
-    <p>${e.chamada}</p>
+    <p>${e.chamada}</p>${e.id === 'aguas' ? `
+    <p class="c4-btn-capa"><a class="botao primario" href="${COND4}">Ver o Condomínio 4 em 3D</a></p>` : ''}
   </div>
 </section>
 <div class="faixa">
@@ -505,6 +525,7 @@ function paginaEmp(e) {
     ${simulador(e.id)}
   </div>
 </div>
+${e.id === 'aguas' ? chamadaCond4(false) : ''}
 ${parceiro()}
 ${proposta(e)}
 ${rodape()}`;
@@ -1027,6 +1048,85 @@ ${aula('?', 'problemas', 'Se algo não der certo', 'consulta rápida', `
 ${rodape()}`.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
 }
 
+// ── Condomínio 4: maquete 3D ───────────────────────────────────────────────
+function paginaCond4() {
+  const total = (k) => BLOCOS.reduce((t, b) => t + (face(b.n, 1) === k ? 16 : 0) + (face(b.n, 5) === k ? 16 : 0), 0);
+  const ordem = ['nascente', 'poente', 'norte', 'sul'];
+  const lista = (ns) => ns.length > 1 ? `${ns.slice(0, -1).join(', ')} e ${ns.at(-1)}` : String(ns[0]);
+  const onde = (k) => [[1, '01 a 04'], [5, '05 a 08']].map(([f, t]) => [BLOCOS.filter((b) => face(b.n, f) === k).map((b) => b.n), t]).filter(([n]) => n.length)
+    .map(([n, t]) => `<li><b>Blocos ${lista(n)}</b><span>finais ${t}</span></li>`).join('');
+  const resumo = {
+    nascente: 'Sol da manhã e sombra a tarde toda.', poente: 'Manhã na sombra e sol do meio-dia ao fim da tarde.',
+    norte: 'Sol o dia inteiro no inverno e quase nenhum no alto verão.', sul: 'Sombra no inverno e sol alto no verão.',
+  };
+  const selo = (k) => `<span class="c4-face" style="--c:${FACES[k].cor}">${FACES[k].curto}</span>`;
+  const descricao = 'Maquete 3D do Condomínio 4 do Águas do Cerrado, em Lucas do Rio Verde: gire, escolha o bloco e veja a posição do sol em cada um dos 448 apartamentos.';
+  return `${cabeca({ titulo: 'Vitrya | Condomínio 4 do Águas do Cerrado em 3D', descricao, caminho: COND4, imagem: '/assets/img/cond4-og.jpg' })}
+<div data-c4>
+<section class="c4-visor" data-c4-visor aria-label="Maquete interativa">
+  <div class="c4-palco" data-c4-palco>
+    <div class="c4-rotulos" data-c4-rotulos></div>
+    <div class="c4-cab"><h1>Condomínio 4</h1><p>Residencial Águas do Cerrado</p></div>
+    <p class="c4-carrega">Montando a maquete…</p>
+    <p class="c4-aviso3d">Este aparelho não abriu a maquete 3D. Escolha o bloco e o apartamento no painel: as informações do sol são as mesmas.</p>
+    <p class="c4-mini" data-c4-mini hidden></p>
+    <div class="c4-lateral">
+      <span class="c4-bussola" role="img" aria-label="Bússola"><svg data-c4-agulha viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7l6 17H18z" fill="#f45d1c"/><path d="M24 41l6-17H18z" fill="#9fb0cb"/><text x="24" y="22" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">N</text></svg></span>
+      <button type="button" data-zoom="0.75" aria-label="Aproximar">+</button>
+      <button type="button" data-zoom="1.33" aria-label="Afastar">−</button>
+      <button type="button" data-c4-cheia aria-label="Tela cheia"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <div class="c4-vistas" role="group" aria-label="Pontos de vista"><button type="button" data-vista="aerea">Aérea</button><button type="button" data-vista="planta">De cima</button><button type="button" data-vista="entrada">Portaria</button><button type="button" data-vista="praca">Praça</button></div>
+  </div>
+  <div class="c4-tempo">
+    <div class="c4-linha"><output class="c4-hora" data-c4-hora>08:30</output><input type="range" data-c4-range min="4.5" max="19.5" step="0.05" value="8.5" aria-label="Hora do dia"><button type="button" class="c4-play" data-c4-tocar aria-pressed="false">Passar o dia</button></div>
+    <p class="c4-frase" data-c4-frase></p>
+    <div class="c4-dias" role="group" aria-label="Época do ano"><button type="button" data-dia="hoje" aria-pressed="true">Hoje</button><button type="button" data-dia="12-21" aria-pressed="false">Verão</button><button type="button" data-dia="03-20" aria-pressed="false">Outono</button><button type="button" data-dia="06-21" aria-pressed="false">Inverno</button><input type="date" data-c4-data aria-label="Escolher data"><label><input type="checkbox" data-c4-cores checked> Cores do sol</label></div>
+  </div>
+  <aside class="c4-painel" aria-label="Escolher apartamento">
+    <h2>Posição do sol</h2>
+    <div class="c4-filtros">${ordem.map((k) => `<button type="button" data-filtro="${k}" aria-pressed="false" style="--c:${FACES[k].cor}"><b>${FACES[k].curto}</b><small>${total(k)} aptos</small><i aria-hidden="true"></i></button>`).join('')}</div>
+    <h2>Bloco</h2>
+    <div class="c4-blocos">${BLOCOS.map((b) => `<button type="button" data-bloco="${b.n}" aria-pressed="false" aria-label="Bloco ${b.n}">${b.n}</button>`).join('')}</div>
+    <p class="c4-dica" data-c4-dica>Toque em um bloco aqui ou direto na maquete para ver os apartamentos.</p>
+    <div data-c4-bloco hidden>
+      <div class="c4-topo-bloco"><h2 data-c4-titulo></h2><button type="button" data-c4-voltar>Ver todos</button></div>
+      <div class="c4-andares" role="group" aria-label="Pavimento">${[1, 2, 3, 4].map((a) => `<button type="button" data-andar="${a}" aria-pressed="${a === 1}">${a}º</button>`).join('')}</div>
+      <div class="c4-planta" data-c4-planta></div>
+      <div class="c4-ficha" data-c4-ficha aria-live="polite" hidden></div>
+    </div>
+  </aside>
+</section>
+</div>
+<section class="secao branca">
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Sol em cada apartamento</span><h2>Nascente, poente, norte ou sul</h2>
+    <p>Os blocos 6, 9, 10 e 11 têm apartamentos de sol nascente e de sol poente. Nos outros dez, as janelas olham para o norte ou para o sul.</p></div>
+    <div class="c4-cartoes">${ordem.map((k) => `<article style="--c:${FACES[k].cor}"><h3>${FACES[k].nome}</h3><p>${resumo[k]}</p><ul>${onde(k)}</ul><p class="c4-total">${total(k)} apartamentos</p></article>`).join('')}</div>
+    <div class="c4-rolagem"><table class="c4-tabela"><caption>Posição do sol por bloco. O final vale para os quatro pavimentos: final 05 é o 105, 205, 305 e 405.</caption>
+      <thead><tr><th scope="col">Bloco</th><th scope="col">Módulo</th><th scope="col">Finais 01 a 04</th><th scope="col">Finais 05 a 08</th></tr></thead>
+      <tbody>${BLOCOS.map((b) => `<tr><th scope="row"><a href="#bloco-${b.n}">Bloco ${b.n}</a></th><td>${modulo(b.n)}</td><td>${selo(face(b.n, 1))}</td><td>${selo(face(b.n, 5))}</td></tr>`).join('')}</tbody></table></div>
+    <p class="c4-nota">Horários calculados para Lucas do Rio Verde, considerando só a direção da fachada. A sombra de prédios vizinhos, árvores e beirais pode mudar o resultado.</p>
+  </div>
+</section>
+<section class="secao">
+  <div class="faixa c4-info">
+    <div><span class="sobre">O condomínio</span><h2>448 apartamentos em 14 blocos</h2>
+      <dl><div><dt>Valor</dt><dd>R$ 210.000,00 em qualquer andar</dd></div>
+      <div data-ate="2026-12-31"><dt>Entrada</dt><dd>Sinal zero até 31/12/2026</dd></div>
+      <div><dt>Funcionário MBRF</dt><dd>Desconto exclusivo de R$ 5.000,00 para registrados</dd></div>
+      <div><dt>Módulo 1</dt><dd>Blocos 1, 2, 3, 4, 5, 6 e 9</dd></div><div><dt>Módulo 2</dt><dd>Blocos 7, 8, 10, 11, 12, 13 e 14</dd></div>
+      <div><dt>Lazer</dt><dd>7 playgrounds, 5 quiosques e 2 salões de festa</dd></div><div><dt>Acesso</dt><dd>Portaria individualizada</dd></div></dl>
+      <p class="c4-acoes"><a class="botao primario" href="/aguas-do-cerrado/#simulador">Simular a compra</a><a class="botao whats" href="${zap('Olá, Anderson! Vi a maquete do Condomínio 4 do Águas do Cerrado e quero saber mais.')}" target="_blank" rel="noopener">Falar com a Vitrya</a></p>
+      <p class="c4-nota">Valores e condições podem mudar sem aviso. Consulte a disponibilidade da unidade.</p></div>
+    <figure><a href="/assets/img/cond4-planta.webp" target="_blank" rel="noopener"><img src="/assets/img/cond4-planta.webp" alt="Implantação do Condomínio 4 com os 14 blocos, garagens e áreas de lazer" width="2400" height="2088" loading="lazy"></a><figcaption>Implantação da Construtora Ilha. Toque para ampliar e ver as vagas. A maquete é ilustrativa e não mostra os prédios dos outros condomínios.</figcaption></figure>
+  </div>
+</section>
+<script type="module">document.querySelectorAll('[data-ate]').forEach((e) => { if (new Date() > new Date(e.dataset.ate + 'T23:59:59-04:00')) e.remove(); });</script>
+<script type="module" src="/assets/js/cond4.js"></script>
+${rodape()}`;
+}
+
 // ── Escrita ───────────────────────────────────────────────────────────────
 function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
@@ -1038,6 +1138,7 @@ function gravar(caminho, conteudo) {
 
 gravar('index.html', inicio);
 for (const e of EMP) gravar(`${e.slug}/index.html`, paginaEmp(e));
+gravar('aguas-do-cerrado/condominio-4/index.html', paginaCond4());
 gravar('privacidade/index.html', privacidade);
 gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
 gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
@@ -1048,7 +1149,7 @@ gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /gerar-mo/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...EMP.map((e) => `/${e.slug}/`), '/quem-somos/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
+${['/', ...EMP.map((e) => `/${e.slug}/`), COND4, '/quem-somos/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 // Cabeçalhos de cache para hospedagens que leem _headers (Cloudflare Pages, Netlify).
