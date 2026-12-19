@@ -21,7 +21,7 @@
 <link rel="icon" href="/assets/img/icone-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=840b2ad7">
 
 </head>
 <body>
@@ -83,6 +83,8 @@
   <div class="c4-palco" data-c4-palco>
     <div class="c4-rotulos" data-c4-rotulos></div>
     <div class="c4-cab"><h1>Condomínio 4</h1><p>Residencial Águas do Cerrado</p></div>
+    <div class="c4-modos" data-c4-modos role="group" aria-label="Cores da maquete" hidden><button type="button" data-modo="sol" aria-pressed="true">Posição do sol</button><button type="button" data-modo="disp" aria-pressed="false">Disponibilidade</button></div>
+    <p class="c4-legenda"><span>Disponível</span><span class="ind">Indisponível</span></p>
     <p class="c4-carrega">Montando a maquete…</p>
     <p class="c4-aviso3d">Este aparelho não abriu a maquete 3D. Escolha o bloco e o apartamento no painel: as informações do sol são as mesmas.</p>
     <p class="c4-mini" data-c4-mini hidden></p>
@@ -100,7 +102,7 @@
     <div class="c4-dias" role="group" aria-label="Época do ano"><button type="button" data-dia="hoje" aria-pressed="true">Hoje</button><button type="button" data-dia="12-21" aria-pressed="false">Verão</button><button type="button" data-dia="03-20" aria-pressed="false">Outono</button><button type="button" data-dia="06-21" aria-pressed="false">Inverno</button><input type="date" data-c4-data aria-label="Escolher data"><label><input type="checkbox" data-c4-cores checked> Cores do sol</label></div>
   </div>
   <aside class="c4-painel" aria-label="Escolher apartamento">
-    <div class="c4-situacao" data-c4-situacao hidden><strong data-c4-livres></strong><span data-c4-quando></span><span class="c4-leg">Em cinza: indisponível</span><span>Muda todo dia. Confirme com o corretor antes de reservar.</span></div>
+    <div class="c4-situacao" data-c4-situacao hidden><strong data-c4-livres></strong><span data-c4-quando></span><span class="c4-leg">Indisponíveis</span><div class="c4-lista" data-c4-lista></div><span>Muda todo dia. Confirme com o corretor antes de reservar. <a href="#mapa">Ver o mapa completo</a></span></div>
     <h2>Posição do sol</h2>
     <div class="c4-filtros"><button type="button" data-filtro="nascente" aria-pressed="false" style="--c:#f4b82e"><b>Nascente</b><small>64 aptos</small><i aria-hidden="true"></i></button><button type="button" data-filtro="poente" aria-pressed="false" style="--c:#e2552b"><b>Poente</b><small>64 aptos</small><i aria-hidden="true"></i></button><button type="button" data-filtro="norte" aria-pressed="false" style="--c:#4aa58c"><b>Norte</b><small>160 aptos</small><i aria-hidden="true"></i></button><button type="button" data-filtro="sul" aria-pressed="false" style="--c:#4c86c6"><b>Sul</b><small>160 aptos</small><i aria-hidden="true"></i></button></div>
     <h2>Bloco</h2>
@@ -115,6 +117,13 @@
   </aside>
 </section>
 </div>
+<section class="secao" id="mapa" data-c4-secmapa hidden>
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Mapa de disponibilidade</span><h2>Veja o que ainda está livre</h2>
+    <p>Conferido em <span data-c4-quando2></span>. Toque em um apartamento para ver na maquete.</p><p class="c4-legenda fixa"><span>Disponível</span><span class="ind">Indisponível</span></p></div>
+    <div class="c4-mapa" data-c4-mapa></div>
+  </div>
+</section>
 <section class="secao branca">
   <div class="faixa">
     <div class="cabecalho"><span class="sobre">Sol em cada apartamento</span><h2>Nascente, poente, norte ou sul</h2>
@@ -140,7 +149,7 @@
   </div>
 </section>
 <script type="module">document.querySelectorAll('[data-ate]').forEach((e) => { if (new Date() > new Date(e.dataset.ate + 'T23:59:59-04:00')) e.remove(); });</script>
-<script type="module" src="/assets/js/cond4.js"></script>
+<script type="module" src="/assets/js/cond4.js?v=47038876"></script>
 </main>
 <footer class="rodape">
   <div class="faixa">

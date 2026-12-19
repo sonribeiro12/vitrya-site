@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 // Gera as páginas estáticas em public/. Sem dependências: `node scripts/build.mjs`.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -1067,6 +1068,8 @@ function paginaCond4() {
   <div class="c4-palco" data-c4-palco>
     <div class="c4-rotulos" data-c4-rotulos></div>
     <div class="c4-cab"><h1>Condomínio 4</h1><p>Residencial Águas do Cerrado</p></div>
+    <div class="c4-modos" data-c4-modos role="group" aria-label="Cores da maquete" hidden><button type="button" data-modo="sol" aria-pressed="true">Posição do sol</button><button type="button" data-modo="disp" aria-pressed="false">Disponibilidade</button></div>
+    <p class="c4-legenda"><span>Disponível</span><span class="ind">Indisponível</span></p>
     <p class="c4-carrega">Montando a maquete…</p>
     <p class="c4-aviso3d">Este aparelho não abriu a maquete 3D. Escolha o bloco e o apartamento no painel: as informações do sol são as mesmas.</p>
     <p class="c4-mini" data-c4-mini hidden></p>
@@ -1084,7 +1087,7 @@ function paginaCond4() {
     <div class="c4-dias" role="group" aria-label="Época do ano"><button type="button" data-dia="hoje" aria-pressed="true">Hoje</button><button type="button" data-dia="12-21" aria-pressed="false">Verão</button><button type="button" data-dia="03-20" aria-pressed="false">Outono</button><button type="button" data-dia="06-21" aria-pressed="false">Inverno</button><input type="date" data-c4-data aria-label="Escolher data"><label><input type="checkbox" data-c4-cores checked> Cores do sol</label></div>
   </div>
   <aside class="c4-painel" aria-label="Escolher apartamento">
-    <div class="c4-situacao" data-c4-situacao hidden><strong data-c4-livres></strong><span data-c4-quando></span><span class="c4-leg">Em cinza: indisponível</span><span>Muda todo dia. Confirme com o corretor antes de reservar.</span></div>
+    <div class="c4-situacao" data-c4-situacao hidden><strong data-c4-livres></strong><span data-c4-quando></span><span class="c4-leg">Indisponíveis</span><div class="c4-lista" data-c4-lista></div><span>Muda todo dia. Confirme com o corretor antes de reservar. <a href="#mapa">Ver o mapa completo</a></span></div>
     <h2>Posição do sol</h2>
     <div class="c4-filtros">${ordem.map((k) => `<button type="button" data-filtro="${k}" aria-pressed="false" style="--c:${FACES[k].cor}"><b>${FACES[k].curto}</b><small>${total(k)} aptos</small><i aria-hidden="true"></i></button>`).join('')}</div>
     <h2>Bloco</h2>
@@ -1099,6 +1102,13 @@ function paginaCond4() {
   </aside>
 </section>
 </div>
+<section class="secao" id="mapa" data-c4-secmapa hidden>
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Mapa de disponibilidade</span><h2>Veja o que ainda está livre</h2>
+    <p>Conferido em <span data-c4-quando2></span>. Toque em um apartamento para ver na maquete.</p><p class="c4-legenda fixa"><span>Disponível</span><span class="ind">Indisponível</span></p></div>
+    <div class="c4-mapa" data-c4-mapa></div>
+  </div>
+</section>
 <section class="secao branca">
   <div class="faixa">
     <div class="cabecalho"><span class="sobre">Sol em cada apartamento</span><h2>Nascente, poente, norte ou sul</h2>
@@ -1133,6 +1143,7 @@ function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
   mkdirSync(dirname(destino), { recursive: true });
   if (BASE && caminho.endsWith('.html')) conteudo = conteudo.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`);
+  if (caminho.endsWith('.html')) conteudo = conteudo.replace(/(\/assets\/(?:css\/site\.css|js\/cond4\.js))"/g, (_, a) => `${a}?v=${createHash('sha1').update(readFileSync(join(PUBLIC, a))).digest('hex').slice(0, 8)}"`);
   writeFileSync(destino, conteudo);
   console.log('ok', caminho, `${(Buffer.byteLength(conteudo) / 1024).toFixed(1)} kB`);
 }

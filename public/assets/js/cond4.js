@@ -5,7 +5,7 @@ import { BLOCOS, FACES, GIRO, face, apto, modulo, sol, bateSol, horarios, nasceP
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = $('[data-c4]'), palco = $('[data-c4-palco]'), TH = GIRO * Math.PI / 180;
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, leve = matchMedia('(max-width: 900px)').matches;
-const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: true, tocando: false };
+const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: true, modo: 'sol', tocando: false };
 
 // Espelho do mapa de disponibilidade. Sem o arquivo, a página não afirma nada sobre disponibilidade.
 let situ = null;
@@ -18,9 +18,18 @@ async function buscarSituacao() {
     const x = await fetch(`/assets/cond4-situacao.json?v=${Date.now()}`, { cache: 'no-store' }); if (!x.ok) return; const j = await x.json(); if (!j.indisponiveis || !j.atualizado) return; situ = j;
     const n = livres(() => true); $('[data-c4-situacao]').hidden = false; $('[data-c4-livres]').textContent = `${n} de 448 disponíveis`; $('[data-c4-quando]').textContent = `Conferido em ${conferido()}`;
     $$('[data-filtro]').forEach((b) => { $('small', b).textContent = `${livres((bl, f) => face(bl, f) === b.dataset.filtro)} disponíveis`; });
-    painel(); cena?.pintar();
+    const lista = BLOCOS.flatMap((b) => (situ.indisponiveis[b.n] || []).map((u) => [b.n, +u])).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    $('[data-c4-modos]').hidden = false;
+    $('[data-c4-lista]').innerHTML = lista.map(([b, u]) => `<button type="button" data-apto="${b}-${u}" aria-label="Bloco ${b}, apartamento ${u}, indisponível">Bl. ${b} · ${u}</button>`).join('');
+    $$('[data-bloco]').forEach((b) => { const q = situ.indisponiveis[b.dataset.bloco]?.length || 0; if (q) { b.insertAdjacentHTML('beforeend', `<i aria-hidden="true">${q}</i>`); b.setAttribute('aria-label', `Bloco ${b.dataset.bloco}, ${q} ${q > 1 ? 'indisponíveis' : 'indisponível'}`); } });
+    $('[data-c4-mapa]').innerHTML = BLOCOS.map((b) => `<article><h3>Bloco ${b.n}<small>${livres((x) => x === b.n)} de 32 disponíveis</small></h3><div class="c4-grade">${[4, 3, 2, 1].flatMap((a) => [1, 2, 3, 4, 5, 6, 7, 8].map((f) => { const ind = fora(b.n, a, f), n = apto(a, f); return `<button type="button" data-apto="${b.n}-${n}"${ind ? ' class="ind"' : ''} aria-label="Bloco ${b.n}, apartamento ${n}, ${ind ? 'indisponível' : 'disponível'}">${n}</button>`; })).join('')}</div></article>`).join('');
+    $('[data-c4-secmapa]').hidden = false; $('[data-c4-quando2]').textContent = conferido();
+    cena?.marcar(lista); painel(); cena?.pintar();
+    if (location.hash === '#disponibilidade') modo('disp');
   } catch { /* sem conexão: segue sem a situação */ }
 }
+
+function modo(m) { est.modo = m; $$('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === m))); palco.classList.toggle('disp', m === 'disp'); painel(); cena?.pintar(); }
 
 // ── Painel (funciona mesmo sem 3D) ────────────────────────────────────────
 const nomeApto = () => `Bloco ${est.bloco}, apartamento ${apto(est.andar, est.final)}`;
@@ -39,7 +48,7 @@ function planta() {
   if (!b) { caixa.innerHTML = ''; return; }
   const cel = (f) => {
     const k = face(b, f), n = apto(est.andar, f), ind = fora(b, est.andar, f), apaga = est.filtro !== 'todos' && est.filtro !== k;
-    return `<button type="button" class="c4-ap${apaga ? ' fora' : ''}${ind ? ' ind' : ''}" data-final="${f}" style="--c:${FACES[k].cor}" aria-pressed="${est.final === f}" aria-label="Apartamento ${n}, ${FACES[k].nome}${ind ? ', indisponível' : ''}"><b>${n}</b><small>${ind ? 'Indisponível' : FACES[k].curto}</small></button>`;
+    return `<button type="button" class="c4-ap${apaga ? ' fora' : ''}${ind ? ' ind' : ''}" data-final="${f}" style="--c:${est.modo === 'disp' ? '#2f9e62' : FACES[k].cor}" aria-pressed="${est.final === f}" aria-label="Apartamento ${n}, ${FACES[k].nome}${ind ? ', indisponível' : ''}"><b>${n}</b><small>${ind ? 'Indisponível' : est.modo === 'disp' ? 'Disponível' : FACES[k].curto}</small></button>`;
   };
   const kf = face(b, 1), kt = face(b, 5);
   caixa.innerHTML = `<p class="c4-lado">Fundos: olha para o ${FACES[kt].olha}</p>
@@ -216,17 +225,18 @@ function montar() {
 
   const api = {
     pintar() {
-      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), claro = new T.Color(0xefece5), branco = new T.Color(0xfbfaf6), oliva = new T.Color(0x66702f), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), cinzaC = new T.Color(0x9aa0a9);
+      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), claro = new T.Color(0xefece5), branco = new T.Color(0xfbfaf6), oliva = new T.Color(0x66702f), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), cinzaC = new T.Color(0x9aa0a9), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62), verdeC = new T.Color(0x9fdcb9);
       ids.forEach((l, t) => { l.forEach((u, i) => {
         const k = face(u.bloco, u.final), casa = est.filtro === 'todos' || est.filtro === k, esc = u.bloco === est.bloco && u.andar === est.andar && u.final === est.final, ind = fora(u.bloco, u.andar, u.final);
         c.set(FACES[k].cor);
-        malhas[t].quarto.setColorAt(i, esc ? sel : ind ? cinza : !casa ? neutro : est.cores ? c : oliva);
-        malhas[t].sala.setColorAt(i, esc ? sel : ind ? cinzaC : !casa ? claro : est.cores ? c.clone().lerp(branco, 0.62) : branco); });
+        malhas[t].quarto.setColorAt(i, esc ? (ind ? selInd : sel) : ind ? cinza : !casa ? neutro : disp ? verde : est.cores ? c : oliva);
+        malhas[t].sala.setColorAt(i, esc ? (ind ? selInd : sel) : ind ? cinzaC : !casa ? claro : disp ? verdeC : est.cores ? c.clone().lerp(branco, 0.62) : branco); });
       malhas[t].quarto.instanceColor.needsUpdate = malhas[t].sala.instanceColor.needsUpdate = true; });
       rot.forEach((o) => o.bloco && o.e.classList.toggle('ativo', o.bloco === est.bloco));
-      alvoR.e.hidden = !est.final; if (est.final) { alvoR.v.copy(ponto(est.bloco, est.final, est.andar)); alvoR.e.textContent = `Apto ${apto(est.andar, est.final)}`; }
+      alvoR.e.hidden = !est.final; if (est.final) { alvoR.v.copy(ponto(est.bloco, est.final, est.andar)); const i = fora(est.bloco, est.andar, est.final); alvoR.e.textContent = `Apto ${apto(est.andar, est.final)}${i ? ' · Indisponível' : ''}`; alvoR.e.classList.toggle('ind', i); }
       pedir();
     },
+    marcar(lista) { for (const [b, u] of lista) { const a = Math.floor(u / 100), f = u % 100, [dx, dz] = PE[face(b, f)]; const o = rotulo(String(u), ponto(b, f, a).addScaledVector(mundo(dx, 0, dz), 2), 'indis', () => escolher({ bloco: b, andar: a, final: f })); o.e.setAttribute('aria-label', `Bloco ${b}, apartamento ${u}, indisponível`); } },
     irBloco() {
       const B = BLOCOS.find((x) => x.n === est.bloco), k = est.final ? face(est.bloco, est.final) : est.filtro !== 'todos' && [face(est.bloco, 1), face(est.bloco, 5)].includes(est.filtro) ? est.filtro : face(est.bloco, 1);
       const [dx, dz] = PE[k], d = 66 * aspecto(); limpar(); voar(mundo(B.c[0] + dx * d + dz * 24, 40 * aspecto(), B.c[1] + dz * d - dx * 24), mundo(B.c[0], 5, B.c[1]));
@@ -284,6 +294,7 @@ raiz.addEventListener('click', async (e) => {
   else if (d.andar) escolher({ andar: +d.andar, final: est.final }, !!est.final);
   else if (d.final) { escolher({ final: +d.final }); if (leve) $('[data-c4-ficha]').scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' }); }
   else if (d.ir) { const [bl, f] = d.ir.split('-').map(Number); escolher({ bloco: bl, final: f }); }
+  else if (d.modo) { modo(d.modo); }
   else if (d.vista) { cena?.vista(d.vista); }
   else if (d.zoom) cena?.zoom(+d.zoom);
   else if ('c4Janela' in d) { cena?.janela(); if (leve) palco.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' }); }
@@ -296,6 +307,10 @@ raiz.addEventListener('click', async (e) => {
 $('[data-c4-range]').addEventListener('input', (e) => { est.h = +e.target.value; if (est.tocando) $('[data-c4-tocar]').click(); tempo(); });
 $('[data-c4-data]').addEventListener('change', (e) => { if (!e.target.value) return; const [a, m, d] = e.target.value.split('-').map(Number); marcaDia(null); dia(new Date(a, m - 1, d)); });
 $('[data-c4-cores]').addEventListener('change', (e) => { est.cores = e.target.checked; cena?.pintar(); });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-apto]'); if (!b) return; const [bl, n] = b.dataset.apto.split('-').map(Number);
+  escolher({ bloco: bl, andar: Math.floor(n / 100), final: n % 100 }); if (leve || b.closest('[data-c4-mapa]')) raiz.scrollIntoView({ block: 'start', behavior: calmo ? 'auto' : 'smooth' });
+});
 function doEndereco() {
   const m = location.hash.match(/^#bloco-(\d+)(?:-apto-(\d)0([1-8]))?$/); if (!m || +m[1] < 1 || +m[1] > 14 || (m[2] && (+m[2] < 1 || +m[2] > 4))) return false;
   escolher({ bloco: +m[1], andar: m[2] ? +m[2] : 1, final: m[3] ? +m[3] : null }); return true;
