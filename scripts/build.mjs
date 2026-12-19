@@ -1084,13 +1084,14 @@ function paginaCond4() {
     <div class="c4-dias" role="group" aria-label="Época do ano"><button type="button" data-dia="hoje" aria-pressed="true">Hoje</button><button type="button" data-dia="12-21" aria-pressed="false">Verão</button><button type="button" data-dia="03-20" aria-pressed="false">Outono</button><button type="button" data-dia="06-21" aria-pressed="false">Inverno</button><input type="date" data-c4-data aria-label="Escolher data"><label><input type="checkbox" data-c4-cores checked> Cores do sol</label></div>
   </div>
   <aside class="c4-painel" aria-label="Escolher apartamento">
+    <div class="c4-situacao" data-c4-situacao hidden><strong data-c4-livres></strong><span data-c4-quando></span><span class="c4-leg">Em cinza: indisponível</span><span>Muda todo dia. Confirme com o corretor antes de reservar.</span></div>
     <h2>Posição do sol</h2>
     <div class="c4-filtros">${ordem.map((k) => `<button type="button" data-filtro="${k}" aria-pressed="false" style="--c:${FACES[k].cor}"><b>${FACES[k].curto}</b><small>${total(k)} aptos</small><i aria-hidden="true"></i></button>`).join('')}</div>
     <h2>Bloco</h2>
     <div class="c4-blocos">${BLOCOS.map((b) => `<button type="button" data-bloco="${b.n}" aria-pressed="false" aria-label="Bloco ${b.n}">${b.n}</button>`).join('')}</div>
     <p class="c4-dica" data-c4-dica>Toque em um bloco aqui ou direto na maquete para ver os apartamentos.</p>
     <div data-c4-bloco hidden>
-      <div class="c4-topo-bloco"><h2 data-c4-titulo></h2><button type="button" data-c4-voltar>Ver todos</button></div>
+      <div class="c4-topo-bloco"><div><h2 data-c4-titulo></h2><p class="c4-resto" data-c4-resto></p></div><button type="button" data-c4-voltar>Ver todos</button></div>
       <div class="c4-andares" role="group" aria-label="Pavimento">${[1, 2, 3, 4].map((a) => `<button type="button" data-andar="${a}" aria-pressed="${a === 1}">${a}º</button>`).join('')}</div>
       <div class="c4-planta" data-c4-planta></div>
       <div class="c4-ficha" data-c4-ficha aria-live="polite" hidden></div>

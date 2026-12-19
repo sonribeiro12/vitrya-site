@@ -17,3 +17,16 @@ test('sol nasce a leste, se põe a oeste e o verão tem dia mais longo', () => {
   const dur = (t) => { const [a, b] = nascePoe(t); return b - a; }; assert.ok(dur(v) > dur(i) + 60);
 });
 test('módulos da Ilha', () => { assert.equal(BLOCOS.filter((b) => modulo(b.n) === 1).length, 7); assert.equal(modulo(9), 1); assert.equal(modulo(7), 2); });
+
+import { readFileSync } from 'node:fs'; import { conferir } from '../scripts/situacao-cond4.mjs';
+const mapa = (troca = {}) => Array.from({ length: 14 }, (_, i) => troca[i + 1] ?? `${i + 1}|32|32,0,0|`).join('\n');
+test('leitura do mapa: aceita a correta e recusa a incompleta ou que não fecha', () => {
+  assert.deepEqual(conferir(mapa({ 2: '2|32|30,2,0|208,305' })), { 2: ['208', '305'] });
+  assert.deepEqual(conferir(mapa({ 4: '4|32|31,1,0|4' })), { 4: ['408'] });
+  for (const ruim of [{ 2: '2|31|32,0,0|' }, { 2: '2|32|30,2,0|208' }, { 2: '2|32|31,1,0|999' }, { 2: '1|32|32,0,0|' }]) assert.throws(() => conferir(mapa(ruim)));
+  assert.throws(() => conferir('1|32|32,0,0|'));
+});
+test('situação publicada só tem unidades que existem', () => {
+  const j = JSON.parse(readFileSync(new URL('../public/assets/cond4-situacao.json', import.meta.url), 'utf8')); assert.ok(!Number.isNaN(Date.parse(j.atualizado)));
+  for (const [b, us] of Object.entries(j.indisponiveis)) { assert.ok(BLOCOS.some((x) => x.n === +b)); for (const u of us) assert.match(u, /^[1-4]0[1-8]$/); }
+});

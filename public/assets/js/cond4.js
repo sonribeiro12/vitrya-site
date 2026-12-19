@@ -7,6 +7,21 @@ const raiz = $('[data-c4]'), palco = $('[data-c4-palco]'), TH = GIRO * Math.PI /
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, leve = matchMedia('(max-width: 900px)').matches;
 const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: true, tocando: false };
 
+// Espelho do mapa de disponibilidade. Sem o arquivo, a página não afirma nada sobre disponibilidade.
+let situ = null;
+const fora = (b, a, f) => !!situ?.indisponiveis[b]?.includes(String(apto(a, f)));
+const conferido = () => { const d = new Date(situ.atualizado), o = { timeZone: 'America/Cuiaba' }; return `${d.toLocaleDateString('pt-BR', o)} às ${d.toLocaleTimeString('pt-BR', { ...o, hour: '2-digit', minute: '2-digit' })}`; };
+const livres = (teste) => { let n = 0; for (const b of BLOCOS) for (let a = 1; a < 5; a++) for (let f = 1; f < 9; f++) if (teste(b.n, f, a) && !fora(b.n, a, f)) n++; return n; };
+const parecidos = () => { const k = face(est.bloco, est.final), l = []; for (const b of BLOCOS) for (let f = 1; f < 9; f++) if (face(b.n, f) === k && !fora(b.n, est.andar, f)) l.push({ b: b.n, f, p: (b.n === est.bloco ? 0 : 10) + Math.abs(f - est.final) }); return l.sort((x, y) => x.p - y.p).slice(0, 3); };
+async function buscarSituacao() {
+  try {
+    const x = await fetch(`/assets/cond4-situacao.json?v=${Date.now()}`, { cache: 'no-store' }); if (!x.ok) return; const j = await x.json(); if (!j.indisponiveis || !j.atualizado) return; situ = j;
+    const n = livres(() => true); $('[data-c4-situacao]').hidden = false; $('[data-c4-livres]').textContent = `${n} de 448 disponíveis`; $('[data-c4-quando]').textContent = `Conferido em ${conferido()}`;
+    $$('[data-filtro]').forEach((b) => { $('small', b).textContent = `${livres((bl, f) => face(bl, f) === b.dataset.filtro)} disponíveis`; });
+    painel(); cena?.pintar();
+  } catch { /* sem conexão: segue sem a situação */ }
+}
+
 // ── Painel (funciona mesmo sem 3D) ────────────────────────────────────────
 const nomeApto = () => `Bloco ${est.bloco}, apartamento ${apto(est.andar, est.final)}`;
 const linkApto = () => `${location.origin}${location.pathname}#bloco-${est.bloco}-apto-${apto(est.andar, est.final)}`;
@@ -23,8 +38,8 @@ function planta() {
   const b = est.bloco, caixa = $('[data-c4-planta]');
   if (!b) { caixa.innerHTML = ''; return; }
   const cel = (f) => {
-    const k = face(b, f), n = apto(est.andar, f), fora = est.filtro !== 'todos' && est.filtro !== k;
-    return `<button type="button" class="c4-ap${fora ? ' fora' : ''}" data-final="${f}" style="--c:${FACES[k].cor}" aria-pressed="${est.final === f}" aria-label="Apartamento ${n}, ${FACES[k].nome}"><b>${n}</b><small>${FACES[k].curto}</small></button>`;
+    const k = face(b, f), n = apto(est.andar, f), ind = fora(b, est.andar, f), apaga = est.filtro !== 'todos' && est.filtro !== k;
+    return `<button type="button" class="c4-ap${apaga ? ' fora' : ''}${ind ? ' ind' : ''}" data-final="${f}" style="--c:${FACES[k].cor}" aria-pressed="${est.final === f}" aria-label="Apartamento ${n}, ${FACES[k].nome}${ind ? ', indisponível' : ''}"><b>${n}</b><small>${ind ? 'Indisponível' : FACES[k].curto}</small></button>`;
   };
   const kf = face(b, 1), kt = face(b, 5);
   caixa.innerHTML = `<p class="c4-lado">Fundos: olha para o ${FACES[kt].olha}</p>
@@ -37,16 +52,16 @@ function ficha() {
   const cx = $('[data-c4-ficha]');
   if (!est.final) { cx.hidden = true; return; }
   const k = face(est.bloco, est.final), F = FACES[k], n = apto(est.andar, est.final);
-  const area = n === 101 ? '53,24 m², planta acessível' : est.final > 1 ? '48,95 m² na planta tipo' : '';
+  const area = n === 101 ? '53,24 m², planta acessível' : '48,95 m²', ind = fora(est.bloco, est.andar, est.final);
   cx.hidden = false; cx.style.setProperty('--c', F.cor);
-  cx.innerHTML = `<p class="c4-sel">${F.nome}</p><h3>Bloco ${est.bloco} · Apto ${n}</h3>
+  cx.innerHTML = `<p class="c4-selos"><span class="c4-sel">${F.nome}</span>${situ ? `<span class="c4-disp${ind ? ' ind' : ''}">${ind ? 'Indisponível' : 'Disponível'}</span>` : ''}</p><h3>Bloco ${est.bloco} · Apto ${n}</h3>
     <p class="c4-meta">${est.andar}º pavimento · Módulo ${modulo(est.bloco)}${area ? ' · ' + area : ''}</p><p>${TEXTO[k]}</p>
     <table><caption>Sol direto na fachada</caption><tbody>${ESTACOES.map(([nm, m, d]) => {
       const l = faixas(k, m, d);
       return `<tr><th scope="row">${nm}</th><td>${l.length ? l.map(([a, z]) => `${hora(a)} às ${hora(z)}`).join('<br>') : 'Sombra'}</td></tr>`; }).join('')}</tbody></table>
-    <div class="c4-acoes"><button type="button" class="botao azul" data-c4-janela>Ver da janela</button><a class="botao whats" data-c4-zap target="_blank" rel="noopener">Enviar no WhatsApp</a><button type="button" class="c4-copiar" data-c4-copiar>Copiar link deste apartamento</button></div>`;
+    <div class="c4-acoes"><button type="button" class="botao azul" data-c4-janela>Ver da janela</button>${ind ? `<div class="c4-parecidos"><p>Disponíveis com o mesmo sol e andar:</p>${parecidos().map((x) => `<button type="button" data-ir="${x.b}-${x.f}">Bloco ${x.b} · ${apto(est.andar, x.f)}</button>`).join('')}</div>` : '<a class="botao whats" data-c4-zap target="_blank" rel="noopener">Enviar no WhatsApp</a>'}<button type="button" class="c4-copiar" data-c4-copiar>Copiar link deste apartamento</button></div>`;
   const ver = faixas(k, 11, 21), inv = faixas(k, 5, 21), tx = (l) => (l.length ? l.map(([a, z]) => `${hora(a)} às ${hora(z)}`).join(' e ') : 'sombra');
-  $('[data-c4-zap]').href = `https://wa.me/?text=${encodeURIComponent(`*Condomínio 4, Águas do Cerrado*\n${nomeApto()} (${est.andar}º pavimento)\n${F.nome}\n\n${TEXTO[k]}\nSol direto no verão: ${tx(ver)}\nSol direto no inverno: ${tx(inv)}\n\nVeja na maquete: ${linkApto()}`)}`;
+  if (!ind) $('[data-c4-zap]').href = `https://wa.me/?text=${encodeURIComponent(`*Condomínio 4, Águas do Cerrado*\n${nomeApto()} (${est.andar}º pavimento)\n${F.nome}\n\n${TEXTO[k]}\nSol direto no verão: ${tx(ver)}\nSol direto no inverno: ${tx(inv)}\n${situ ? `Disponível na conferência de ${conferido()}\n` : ''}\nVeja na maquete: ${linkApto()}`)}`;
   if (!cena) $('[data-c4-janela]').hidden = true;
 }
 function painel() {
@@ -56,7 +71,7 @@ function painel() {
     b.classList.toggle('fora', est.filtro !== 'todos' && face(n, 1) !== est.filtro && face(n, 5) !== est.filtro);
   });
   $('[data-c4-bloco]').hidden = !est.bloco; $('[data-c4-dica]').hidden = !!est.bloco;
-  if (est.bloco) $('[data-c4-titulo]').textContent = `Bloco ${est.bloco}`;
+  if (est.bloco) { $('[data-c4-titulo]').textContent = `Bloco ${est.bloco}`; $('[data-c4-resto]').textContent = situ ? `${livres((b) => b === est.bloco)} de 32 disponíveis` : ''; }
   $$('[data-andar]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.andar === est.andar)));
   planta(); ficha();
 }
@@ -201,12 +216,12 @@ function montar() {
 
   const api = {
     pintar() {
-      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), claro = new T.Color(0xefece5), branco = new T.Color(0xfbfaf6), oliva = new T.Color(0x66702f), sel = new T.Color(0x0b428a);
+      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), claro = new T.Color(0xefece5), branco = new T.Color(0xfbfaf6), oliva = new T.Color(0x66702f), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), cinzaC = new T.Color(0x9aa0a9);
       ids.forEach((l, t) => { l.forEach((u, i) => {
-        const k = face(u.bloco, u.final), casa = est.filtro === 'todos' || est.filtro === k, esc = u.bloco === est.bloco && u.andar === est.andar && u.final === est.final;
+        const k = face(u.bloco, u.final), casa = est.filtro === 'todos' || est.filtro === k, esc = u.bloco === est.bloco && u.andar === est.andar && u.final === est.final, ind = fora(u.bloco, u.andar, u.final);
         c.set(FACES[k].cor);
-        malhas[t].quarto.setColorAt(i, esc ? sel : !casa ? neutro : est.cores ? c : oliva);
-        malhas[t].sala.setColorAt(i, esc ? sel : !casa ? claro : est.cores ? c.clone().lerp(branco, 0.62) : branco); });
+        malhas[t].quarto.setColorAt(i, esc ? sel : ind ? cinza : !casa ? neutro : est.cores ? c : oliva);
+        malhas[t].sala.setColorAt(i, esc ? sel : ind ? cinzaC : !casa ? claro : est.cores ? c.clone().lerp(branco, 0.62) : branco); });
       malhas[t].quarto.instanceColor.needsUpdate = malhas[t].sala.instanceColor.needsUpdate = true; });
       rot.forEach((o) => o.bloco && o.e.classList.toggle('ativo', o.bloco === est.bloco));
       alvoR.e.hidden = !est.final; if (est.final) { alvoR.v.copy(ponto(est.bloco, est.final, est.andar)); alvoR.e.textContent = `Apto ${apto(est.andar, est.final)}`; }
@@ -237,7 +252,7 @@ function montar() {
   const achar = (e) => { const r = R.domElement.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(pt, cam); const h = ray.intersectObjects(alvos, false)[0]; return h ? ids[malhas.findIndex((m) => m.quarto === h.object || m.sala === h.object)][h.instanceId] : null; };
   R.domElement.addEventListener('pointerdown', (e) => { ini = [e.clientX, e.clientY]; });
   R.domElement.addEventListener('pointerup', (e) => { if (!ini || Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 6) return; const u = achar(e); if (u) { escolher(u, u.bloco !== est.bloco); } });
-  let ult = 0; R.domElement.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons || performance.now() - ult < 40) return; ult = performance.now(); const u = achar(e); R.domElement.style.cursor = u ? 'pointer' : 'grab'; dica.hidden = !u; if (u) { const r = palco.getBoundingClientRect(), k = face(u.bloco, u.final); dica.textContent = `Bloco ${u.bloco} · Apto ${apto(u.andar, u.final)} · ${FACES[k].curto}`; dica.style.transform = `translate(${Math.min(e.clientX - r.left + 14, r.width - 230)}px, ${e.clientY - r.top + 14}px)`; } });
+  let ult = 0; R.domElement.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons || performance.now() - ult < 40) return; ult = performance.now(); const u = achar(e); R.domElement.style.cursor = u ? 'pointer' : 'grab'; dica.hidden = !u; if (u) { const r = palco.getBoundingClientRect(), k = face(u.bloco, u.final); dica.textContent = `Bloco ${u.bloco} · Apto ${apto(u.andar, u.final)} · ${fora(u.bloco, u.andar, u.final) ? 'Indisponível' : FACES[k].curto}`; dica.style.transform = `translate(${Math.min(e.clientX - r.left + 14, r.width - 230)}px, ${e.clientY - r.top + 14}px)`; } });
   R.domElement.addEventListener('pointerleave', () => { dica.hidden = true; });
 
   const tam = () => { const w = palco.clientWidth, h = palco.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pedir(); };
@@ -268,6 +283,7 @@ raiz.addEventListener('click', async (e) => {
   else if (d.bloco) escolher({ bloco: +d.bloco, final: null });
   else if (d.andar) escolher({ andar: +d.andar, final: est.final }, !!est.final);
   else if (d.final) { escolher({ final: +d.final }); if (leve) $('[data-c4-ficha]').scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' }); }
+  else if (d.ir) { const [bl, f] = d.ir.split('-').map(Number); escolher({ bloco: bl, final: f }); }
   else if (d.vista) { cena?.vista(d.vista); }
   else if (d.zoom) cena?.zoom(+d.zoom);
   else if ('c4Janela' in d) { cena?.janela(); if (leve) palco.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' }); }
@@ -286,4 +302,4 @@ function doEndereco() {
 }
 addEventListener('hashchange', () => { if (doEndereco()) raiz.scrollIntoView({ block: 'start', behavior: calmo ? 'auto' : 'smooth' }); });
 try { cena = montar(); } catch (erro) { console.warn('Maquete 3D indisponível neste aparelho', erro); palco.classList.add('sem3d'); }
-if (cena) cena.pintar(); painel(); dia(new Date()); doEndereco();
+if (cena) cena.pintar(); painel(); dia(new Date()); doEndereco(); buscarSituacao();
