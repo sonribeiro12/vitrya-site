@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrya | Tutoriais do gerador</title>
+<meta name="description" content="Passo a passo: como simular, gerar o fluxo de pagamento e fazer o pré-cadastro do Residencial Águas do Cerrado.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://vitryaimoveis.com/fluxo-aguas-do-cerrado/tutoriais/">
+<meta name="theme-color" content="#0b428a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Vitrya Imóveis">
+<meta property="og:title" content="Vitrya | Tutoriais do gerador">
+<meta property="og:description" content="Passo a passo: como simular, gerar o fluxo de pagamento e fazer o pré-cadastro do Residencial Águas do Cerrado.">
+<meta property="og:url" content="https://vitryaimoveis.com/fluxo-aguas-do-cerrado/tutoriais/">
+<meta property="og:image" content="https://vitryaimoveis.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="geo.region" content="BR-MT">
+<meta name="geo.placename" content="Lucas do Rio Verde">
+<link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="48x48">
+<link rel="icon" href="/assets/img/icone-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=840b2ad7">
+
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="topo">
+  <div class="faixa">
+    <a href="/" aria-label="Vitrya Imóveis, página inicial"><img src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis" width="640" height="213"></a>
+    <button class="mn-abrir" type="button" data-menu-abrir aria-expanded="false" aria-controls="menu-principal"><span class="mn-hamb" aria-hidden="true"></span><span>Menu</span></button>
+    <nav class="mn" id="menu-principal" aria-label="Principal" data-menu>
+      <ul class="mn-lista">
+        <li class="mn-item">
+          <button type="button" class="mn-gatilho" data-sub aria-expanded="false" aria-controls="sub-emp">Empreendimentos <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="mn-painel mn-largo" id="sub-emp">
+          <p class="mn-titulo">Destaques em Lucas do Rio Verde</p>
+          <div class="mn-destaques">
+          <a class="mn-destaque" href="/aguas-do-cerrado/">
+            <img src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">448 unidades liberadas para 2027</span>
+            <strong>Águas do Cerrado</strong><small>Apartamentos pelo Minha Casa Minha Vida para sair do aluguel.</small>
+          </a>
+          <a class="mn-destaque" href="/parque-primavera/">
+            <img src="/assets/img/parque-primavera.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">Condomínio-clube com 2 quartos</span>
+            <strong>Parque Primavera</strong><small>Condomínio-clube com apartamentos de 2 quartos.</small>
+          </a>
+          <a class="mn-destaque" href="/sao-miguel/">
+            <img src="/assets/img/sao-miguel.webp" alt="" width="960" height="540" loading="lazy">
+            <span class="mn-selo">Suíte e sacada para viver bem</span>
+            <strong>São Miguel Residence</strong><small>Apartamentos com opções de suíte e sacada.</small>
+          </a>
+          </div>
+          <a class="mn-cond4" href="/aguas-do-cerrado/condominio-4/"><strong>Condomínio 4 em 3D</strong><small>Veja os blocos, os apartamentos e a posição do sol</small></a>
+          </div>
+        </li>
+        <li><a href="https://vitryaimoveis.com.br/" target="_blank" rel="noopener">Imóveis</a></li>
+        <li><a href="/quem-somos/">Quem somos</a></li>
+        <li><a href="/#noticias">Notícias</a></li>
+        <li><a href="/#parcerias">Parcerias</a></li>
+      </ul>
+      <div class="mn-acoes">
+        <div class="mn-item">
+          <button type="button" class="mn-gatilho mn-ferr" data-sub aria-expanded="false" aria-controls="sub-ferr">Ferramentas do corretor <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="mn-painel mn-direita" id="sub-ferr">
+          <a href="/aguas-do-cerrado/condominio-4/"><strong>Maquete do Condomínio 4</strong><small>Mostre ao cliente o sol de cada apartamento</small></a>
+          <a href="/cadastro-ilha/" data-ir-cadastro><strong>Cadastro Ilha</strong><small>Lê os documentos e monta o pré-cadastro</small></a>
+          <a href="/gerar-mo/"><strong>Gerar MO</strong><small>Autorização de pesquisa com nome e CPF</small></a>
+          <a href="/fluxo-aguas-do-cerrado/" data-ir-fluxo><strong>Gerar fluxo</strong><small>Condição de pagamento do cliente aprovado</small></a>
+          <a href="/fluxo-aguas-do-cerrado/tutoriais/"><strong>Tutoriais</strong><small>Vídeos curtos de cada ferramenta</small></a>
+          </div>
+        </div>
+        <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="conteudo">
+<nav class="abas" aria-label="Ferramentas"><div class="faixa"><a href="/cadastro-ilha/">Cadastro Ilha</a><a href="/gerar-mo/">Gerar MO</a><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo</a><a href="/fluxo-aguas-do-cerrado/tutoriais/" aria-current="page">Tutoriais</a></div></nav>
+<div class="miolo fluxo tutoriais">
+  <span class="sobre">Ferramentas do corretor</span>
+  <h1>Tutoriais em vídeo</h1>
+  <p class="guia">Seis vídeos curtos, mostrando na tela como simular, gerar o fluxo de pagamento, fazer o pré-cadastro da Ilha e gerar o MO. Os exemplos usam <strong>dados fictícios</strong>.</p>
+  <p><a class="botao primario" href="/fluxo-aguas-do-cerrado/">Gerar fluxo: enviar o print</a></p>
+  <div class="videos">
+    <figure class="video" id="video-1">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-1.jpg" aria-label="Tutorial 1: Como simular no site">
+        <source src="/assets/video/tutorial-1.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>1. Como simular no site</b><span>Simulação · 42 segundos</span></figcaption>
+    </figure>
+    <figure class="video" id="video-2">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-2.jpg" aria-label="Tutorial 2: Gerar o fluxo a partir do print">
+        <source src="/assets/video/tutorial-2.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>2. Gerar o fluxo a partir do print</b><span>Fluxo de pagamento · 45 segundos</span></figcaption>
+    </figure>
+    <figure class="video" id="video-3">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-3.jpg" aria-label="Tutorial 3: Conferir os valores e o MT PAR">
+        <source src="/assets/video/tutorial-3.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>3. Conferir os valores e o MT PAR</b><span>Fluxo de pagamento · 52 segundos</span></figcaption>
+    </figure>
+    <figure class="video" id="video-4">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-4.jpg" aria-label="Tutorial 4: Forma de pagamento e envio">
+        <source src="/assets/video/tutorial-4.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>4. Forma de pagamento e envio</b><span>Fluxo de pagamento · 51 segundos</span></figcaption>
+    </figure>
+    <figure class="video" id="video-5">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-5.jpg" aria-label="Tutorial 5: Cadastro Ilha: dos documentos ao MO">
+        <source src="/assets/video/tutorial-5.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>5. Cadastro Ilha: dos documentos ao MO</b><span>Pré-cadastro · 1 minuto e 20</span></figcaption>
+    </figure>
+    <figure class="video" id="video-6">
+      <video controls preload="none" playsinline poster="/assets/video/tutorial-6.jpg" aria-label="Tutorial 6: Gerar MO só com nome e CPF">
+        <source src="/assets/video/tutorial-6.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>6. Gerar MO só com nome e CPF</b><span>MO · 1 minuto</span></figcaption>
+    </figure>
+  </div>
+  <h2 class="escrito">Passo a passo por escrito</h2>
+  <p class="guia">O mesmo conteúdo dos vídeos 2 a 4, para consultar na hora do atendimento.</p>
+  <nav class="indice" aria-label="Tutoriais">
+    <a href="#print">1. Enviar o print</a>
+    <a href="#conferir">2. Conferir os valores</a>
+    <a href="#mtpar">3. MT PAR pela renda</a>
+    <a href="#plano">4. Escolher a forma de pagamento</a>
+    <a href="#enviar">5. Enviar ao cliente</a>
+    <a href="#problemas">Se algo não der certo</a>
+  </nav>
+  <p><a class="botao primario" href="/fluxo-aguas-do-cerrado/">Abrir o gerador de fluxo</a></p>
+
+  <section class="aula" id="print">
+    <header><b>1</b><div><h2>Enviar o print do pré-cadastro</h2><span>1 minuto</span></div></header>
+    
+    <ol class="etapas">
+      <li>No sistema, abra o <strong>pré-cadastro do cliente aprovado</strong> e tire um print da tela inteira dos valores: valor aprovado, prestação, subsídios, renda e os campos adicionais (MT PAR e terreno).</li>
+      <li>No gerador, toque em <strong>Enviar print do pré-cadastro</strong>. No computador também dá para arrastar a imagem ou colar com <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+      <li>Quer o nome preenchido sozinho? Envie junto o print da tela <strong>Dados do cliente</strong>. Se preferir, digite o nome depois.</li>
+      <li>Aguarde a mensagem <em>Lendo o print…</em> terminar. Na primeira vez demora um pouco mais.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo da área de envio">
+      <div class="zona"><strong>Enviar print do pré-cadastro</strong><span>Toque para escolher, arraste a imagem ou cole com Ctrl+V. Pode enviar os dois prints (Pré-cadastro e Dados do Cliente).</span></div>
+    </div>
+    <p class="dica"><strong>O print fica no seu aparelho.</strong> A leitura acontece no navegador e nenhum dado do cliente é enviado ao site.</p>
+  </section>
+
+  <section class="aula" id="conferir">
+    <header><b>2</b><div><h2>Conferir os valores lidos</h2><span>1 minuto</span></div></header>
+    
+    <ol class="etapas">
+      <li>Os campos que o gerador conseguiu ler ficam com a <strong>borda verde</strong>. O aviso acima deles diz quantos foram lidos.</li>
+      <li>Compare <strong>cada valor com o print</strong>, um por um. A leitura de imagem pode errar um número; o responsável pela conferência é você.</li>
+      <li>Corrija o que estiver diferente e preencha o que ficou em branco.</li>
+      <li><strong>Valor do imóvel</strong> (R$ 210.000,00) e <strong>Documentação e taxas</strong> (R$ 6.000,00) já vêm preenchidos com o padrão do empreendimento. Só altere se a condição do cliente for outra.</li>
+      <li>O <strong>FGTS</strong> é só informativo: ele aparece na conta do banco e não gera abatimento extra na entrada.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo dos campos preenchidos">
+      <p class="estado" data-tipo="ok">Li 8 campos: nome, valor aprovado, parcela, prazo, renda, subsídio federal, MT PAR e terreno. Confira com o print.</p>
+      <div class="campos">
+        <div class="campo"><label>Valor aprovado pelo banco (R$)</label><input type="text" class="lido" value="165.000,00" readonly tabindex="-1"></div>
+        <div class="campo"><label>Parcela do financiamento (R$)</label><input type="text" class="lido" value="895,40" readonly tabindex="-1"></div>
+        <div class="campo"><label>Renda familiar bruta (R$)</label><input type="text" class="lido" value="3.100,00" readonly tabindex="-1"></div>
+        <div class="campo"><label>Subsídio federal (R$)</label><input type="text" class="lido" value="5.200,00" readonly tabindex="-1"></div>
+        <div class="campo"><label>MT PAR (R$), pela faixa de renda</label><input type="text" class="lido" value="25.000,00" readonly tabindex="-1"></div>
+        <div class="campo"><label>Subsídio municipal, terreno (R$)</label><input type="text" class="lido" value="7.500,00" readonly tabindex="-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aula" id="mtpar">
+    <header><b>3</b><div><h2>MT PAR: vale a faixa de renda</h2><span>1 minuto</span></div></header>
+    
+    <p>O gerador <strong>não copia</strong> o campo MT PAR do sistema. Ele lê a <strong>renda familiar bruta</strong> e aplica a faixa:</p>
+    <table class="faixas">
+      <thead><tr><th>Faixa</th><th>Renda familiar bruta</th><th>MT PAR</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>até R$ 3.200,00</td><td>R$ 25.000,00</td></tr>
+        <tr><td>2</td><td>até R$ 5.000,00</td><td>R$ 20.000,00</td></tr>
+        <tr><td>3</td><td>até R$ 9.600,00</td><td>R$ 10.000,00</td></tr>
+        <tr><td>4</td><td>até R$ 13.000,00</td><td>R$ 8.000,00</td></tr>
+      </tbody>
+    </table>
+    <ol class="etapas">
+      <li>Se você corrigir a renda, o MT PAR <strong>muda junto</strong>.</li>
+      <li>Aviso amarelo dizendo que o sistema mostra outro valor? Vale a faixa de renda. Avise o responsável para acertar o cadastro.</li>
+      <li>Renda acima de R$ 13.000,00: o gerador não preenche o MT PAR. Confirme com o comercial antes de enviar.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo de aviso">
+      <p class="estado" data-tipo="aviso">MT PAR definido pela renda: Faixa 1, R$ 25.000,00. O sistema mostra R$ 20.000,00; vale a faixa de renda.</p>
+    </div>
+  </section>
+
+  <section class="aula" id="plano">
+    <header><b>4</b><div><h2>Escolher a forma de pagamento da entrada</h2><span>1 minuto</span></div></header>
+    
+    <ol class="etapas">
+      <li><strong>Sinal de R$ 1.000 + até 60 parcelas</strong>: a opção padrão.</li>
+      <li><strong>Sem sinal, em até 18 parcelas</strong>: tudo pago durante a obra.</li>
+      <li><strong>Sem sinal, em até 60 parcelas</strong>: 18 durante a obra e até 42 depois.</li>
+      <li><strong>Mostrar as três opções</strong>: o texto sai com as três, para o cliente escolher.</li>
+    </ol>
+    <p>A parcela da entrada nunca fica abaixo de <strong>R$ 350,00</strong>. Por isso o número de parcelas pode sair menor que o máximo: o gerador calcula sozinho.</p>
+    <p class="dica"><strong>Fiador e INCC + 1%:</strong> marque a caixa somente se essas regras valerem para este cliente. Desmarcada, o texto não fala em fiador.</p>
+  </section>
+
+  <section class="aula" id="enviar">
+    <header><b>5</b><div><h2>Gerar e enviar ao cliente</h2><span>1 minuto</span></div></header>
+    
+    <ol class="etapas">
+      <li>Toque em <strong>Gerar fluxo de pagamento</strong>. Aparecem o resumo em números e o texto pronto.</li>
+      <li>Leia o texto inteiro antes de enviar.</li>
+      <li><strong>Enviar no WhatsApp</strong> abre o seu WhatsApp com o texto já escrito: você escolhe o contato e envia.</li>
+      <li><strong>Copiar texto</strong> serve para colar em outro lugar.</li>
+      <li><strong>Gerar PDF da condição</strong> monta a folha com a marca da Vitrya e do Águas do Cerrado, para salvar ou imprimir.</li>
+    </ol>
+    <div class="exemplo" aria-label="Exemplo do resultado">
+      <dl class="numeros"><div><dt>Valor aprovado pelo banco</dt><dd>R$ 165.000,00</dd></div><div><dt>Total de subsídios</dt><dd>R$ 37.700,00</dd></div><div><dt>Total da entrada</dt><dd>R$ 13.300,00</dd></div><div><dt>Entrada após subsídios</dt><dd>R$ 7.300,00</dd></div></dl>
+      <pre class="mensagem">🏡 *CONDIÇÃO DE PAGAMENTO APROVADA – ÁGUAS DO CERRADO* ✅
+
+Oi, Maria! Tudo bem? 😊
+Sua condição de compra no *Residencial Águas do Cerrado* já está *APROVADA*. Segue o resumo:
+
+💰 *Valor do imóvel:* R$ 210.000,00
+💰 *Valor aprovado pelo banco:* R$ 165.000,00
+
+🎁 *Benefícios concedidos:*
+• Subsídio federal: R$ 5.200,00
+• Subsídio estadual MT PAR: R$ 25.000,00
+• Subsídio municipal (terreno): R$ 7.500,00
+➡️ *Total de subsídios:* R$ 37.700,00
+
+📊 *Resumo da entrada:*
+• Entrada bruta: R$ 45.000,00
+• Entrada final após subsídios: R$ 7.300,00
+• Documentação e taxas: R$ 6.000,00
+➡️ *Total da entrada:* R$ 13.300,00
+
+🧾 *Forma de pagamento da entrada:*
+• Sinal: R$ 1.000,00
+• 35 parcelas mensais de R$ 351,42 (18 durante a obra e 17 após)
+  (ajuste de centavos: 30 das parcelas de R$ 351,43)
+
+📌 *Condições da entrada (boleto ou PIX):*
+• Até *18 parcelas* durante a obra e até *42* após, no máximo 60 mensais
+
+🏦 *Financiamento pela Caixa:*
+• Valor financiado: R$ 165.000,00
+• Parcela mensal: R$ 895,40
+• Quantidade de parcelas: 420
+• Tabela: PRICE
+
+✅ O próximo passo é *a escolha da unidade*, conforme a disponibilidade do condomínio, e a assinatura da documentação.
+Me avise para avançarmos e garantir o seu apartamento 🏠✨</pre>
+    </div>
+  </section>
+
+  <section class="aula" id="problemas">
+    <header><b>?</b><div><h2>Se algo não der certo</h2><span>consulta rápida</span></div></header>
+    
+    <dl class="socorro">
+      <dt>O gerador não leu o print, ou leu poucos campos</dt>
+      <dd>Tire o print com a tela inteira, sem cortar os títulos dos campos e sem zoom baixo demais. Foto da tela do computador tirada com o celular costuma falhar: prefira a captura de tela.</dd>
+      <dt>Continua sem ler</dt>
+      <dd>Abra <em>Prefere colar o texto copiado do sistema?</em>, cole o texto da tela e toque em <strong>Ler dados do texto</strong>. Ou digite os valores direto nos campos.</dd>
+      <dt>Apareceu um aviso laranja ao gerar</dt>
+      <dd>Falta um valor obrigatório ou a conta não fecha. O aviso diz qual campo conferir.</dd>
+      <dt>O selo mostra "Confirmar" no lugar de "Aprovado"</dt>
+      <dd>Algum ponto precisa de confirmação com o responsável comercial antes do envio, como um saldo abaixo da parcela mínima.</dd>
+      <dt>Preciso começar outro cliente</dt>
+      <dd>Toque em <strong>Limpar</strong>. Nada fica guardado do cliente anterior.</dd>
+    </dl>
+  </section>
+  <p><a class="botao primario" href="/fluxo-aguas-do-cerrado/">Abrir o gerador de fluxo</a></p>
+  <p class="nota">Use somente com aprovação comprovada. Os nomes e valores desta página são exemplos fictícios.</p>
+</div>
+</main>
+<footer class="rodape">
+  <div class="faixa">
+    <div class="colunas">
+      <div>
+        <img src="/assets/img/vitrya-branco.png" alt="Vitrya Imóveis" width="640" height="229" loading="lazy">
+        <p style="margin-top:10px">Imóveis e Minha Casa Minha Vida em Lucas do Rio Verde, MT.</p>
+      </div>
+      <div>
+        <h3>Empreendimentos</h3>
+        <ul><li><a href="/aguas-do-cerrado/">Águas do Cerrado</a></li><li><a href="/parque-primavera/">Parque Primavera</a></li><li><a href="/sao-miguel/">São Miguel Residence</a></li><li><a href="https://vitryaimoveis.com.br/" target="_blank" rel="noopener">Imóveis para venda e aluguel</a></li></ul>
+      </div>
+      <div>
+        <h3>Contato</h3>
+        <ul>
+          <li><a href="https://wa.me/5565992655583?text=Ol%C3%A1%2C%20Anderson!%20Vim%20pelo%20site%20da%20Vitrya." rel="noopener">WhatsApp (65) 99265-5583</a></li>
+          <li><a href="https://www.instagram.com/ribeiroimoveislrv/" rel="noopener">Instagram @ribeiroimoveislrv</a></li>
+          <li>Lucas do Rio Verde, MT</li>
+          <li><a href="/aguas-do-cerrado/condominio-4/">Condomínio 4 em 3D</a></li>
+          <li><a href="/fluxo-aguas-do-cerrado/">Gerar fluxo de pagamento</a></li>
+          <li><a href="/cadastro-ilha/">Cadastro Ilha: ler documentos</a></li>
+          <li><a href="/gerar-mo/">Gerar MO</a></li>
+          <li><a href="/fluxo-aguas-do-cerrado/tutoriais/">Tutoriais em vídeo</a></li>
+          <li><a href="/quem-somos/">Quem somos</a></li>
+          <li><a href="/privacidade/">Privacidade</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fino">As simulações deste site são estimativas comerciais e não representam aprovação de crédito. Valores, subsídios e prazos dependem da análise da Caixa e das condições vigentes de cada construtora. Imagens artísticas ilustrativas.</p>
+  </div>
+</footer>
+<script type="module" src="/assets/js/menu.js"></script>
+<script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>
