@@ -941,3 +941,12 @@ body { font-size: 1.0625rem; line-height: 1.65; }
 .c4-grade { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; } .c4-grade button { font: inherit; font-weight: 800; font-size: 0.82rem; min-height: 40px; padding: 0; border: 0; border-radius: 7px; background: #23804d; color: #fff; cursor: pointer; font-variant-numeric: tabular-nums; } .c4-grade button:hover { background: #17623a; } .c4-grade .ind { background: #d3d6dc; color: #4b515b; text-decoration: line-through; box-shadow: inset 0 0 0 2px #6f757f; } .c4-grade .ind:hover { background: #c5c9d1; }
 @media (max-width: 899px) { .c4-mapa { grid-template-columns: 1fr; } .c4-modos { top: 84px; } .c4-palco.disp .c4-legenda { top: 142px; } [data-c4] .c4-modos button { padding: 0 11px; font-size: 0.88rem; } }
 .c4-grade .ind, .c4-grade .ind:hover { background: #4b515b; color: #fff; box-shadow: none; }
+
+/* Parque Primavera: maquete 3D (mesma base do Condomínio 4) */
+.pp .c4-fila.pp-fila { grid-template-columns: 1fr 1fr; }
+.pp-grade.c4-grade { grid-template-columns: repeat(4, 1fr); }
+.pp .c4-blocos i { background: #23804d; }
+[data-c4].pp .c4-blocos .lotado { opacity: 0.55; }
+.pp .c4-leg.livre::before { background: #23804d; }
+.c4-rot.livre { display: none; } .c4-palco.disp .c4-rot.livre { display: block; pointer-events: auto; min-width: 40px; padding: 5px 8px; border: 2px solid #fff; border-radius: 8px; background: #23804d; color: #fff; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
+.pp .c4-lista button { background: #e6f4ec; color: #17633a; }

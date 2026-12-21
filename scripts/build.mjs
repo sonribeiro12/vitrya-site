@@ -26,6 +26,7 @@ const SITE = {
 };
 
 import { BLOCOS, FACES, face, modulo } from '../public/assets/js/cond4-dados.js';
+import * as PPD from '../public/assets/js/pp-dados.js';
 const PORTAL = 'https://vitryaimoveis.com.br/';
 const EMP = [
   {
@@ -66,11 +67,13 @@ const PERGUNTAS = [
 ];
 
 const COND4 = '/aguas-do-cerrado/condominio-4/';
+const PP = '/parque-primavera/maquete/';
 
 // ── Menu principal ────────────────────────────────────────────────────────
 const DESTAQUE = { aguas: '448 unidades liberadas para 2027', primavera: 'Condomínio-clube com 2 quartos', saomiguel: 'Suíte e sacada para viver bem' };
 const FERRAMENTAS = [
   ['/aguas-do-cerrado/condominio-4/', 'Maquete do Condomínio 4', 'Mostre ao cliente o sol de cada apartamento', ''],
+  ['/parque-primavera/maquete/', 'Maquete do Parque Primavera', 'Sol da manhã ou da tarde em cada apartamento', ''],
   ['/cadastro-ilha/', 'Cadastro Ilha', 'Lê os documentos e monta o pré-cadastro', ' data-ir-cadastro'],
   ['/gerar-mo/', 'Gerar MO', 'Autorização de pesquisa com nome e CPF', ''],
   ['/fluxo-aguas-do-cerrado/', 'Gerar fluxo', 'Condição de pagamento do cliente aprovado', ' data-ir-fluxo'],
@@ -95,6 +98,7 @@ function menu() {
           ${destaques}
           </div>
           <a class="mn-cond4" href="${COND4}"><strong>Condomínio 4 em 3D</strong><small>Veja os blocos, os apartamentos e a posição do sol</small></a>
+          <a class="mn-cond4" href="${PP}"><strong>Parque Primavera em 3D</strong><small>Sol da manhã ou da tarde em cada apartamento</small></a>
           </div>
         </li>
         <li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a></li>
@@ -425,6 +429,18 @@ function vitrine() {
 </section>`;
 }
 
+function chamadaPP() {
+  return `<section class="c4-chamada">
+  <div class="faixa"><a href="${PP}">
+    <img src="/assets/img/pp-capa.webp" alt="Maquete 3D do Parque Primavera com os apartamentos coloridos pelo sol da manhã e da tarde" width="1200" height="675" loading="lazy">
+    <span class="c4-ch-txt"><span class="sobre">Parque Primavera · ViaSul</span>
+    <strong>Sol da manhã ou sol da tarde?</strong>
+    <span>Gire a maquete dos 28 blocos, escolha o apartamento e veja a que horas o sol bate na janela.</span>
+    <span class="botao primario">Abrir a maquete 3D</span></span>
+  </a></div>
+</section>`;
+}
+
 function chamadaCond4(home) {
   return `<section class="c4-chamada${home ? ' na-home' : ''}">
   <div class="faixa"><a href="${COND4}">
@@ -506,7 +522,8 @@ function paginaEmp(e) {
     <span class="sobre">${e.local}, ${SITE.uf}</span>
     <h1>${e.nome}</h1>
     <p>${e.chamada}</p>${e.id === 'aguas' ? `
-    <p class="c4-btn-capa"><a class="botao primario" href="${COND4}">Ver o Condomínio 4 em 3D</a></p>` : ''}
+    <p class="c4-btn-capa"><a class="botao primario" href="${COND4}">Ver o Condomínio 4 em 3D</a></p>` : e.id === 'primavera' ? `
+    <p class="c4-btn-capa"><a class="botao primario" href="${PP}">Ver o Parque Primavera em 3D</a></p>` : ''}
   </div>
 </section>
 <div class="faixa">
@@ -526,7 +543,7 @@ function paginaEmp(e) {
     ${simulador(e.id)}
   </div>
 </div>
-${e.id === 'aguas' ? chamadaCond4(false) : ''}
+${e.id === 'aguas' ? chamadaCond4(false) : e.id === 'primavera' ? chamadaPP() : ''}
 ${parceiro()}
 ${proposta(e)}
 ${rodape()}`;
@@ -1138,12 +1155,97 @@ function paginaCond4() {
 ${rodape()}`;
 }
 
+
+// ── Parque Primavera: maquete 3D ──────────────────────────────────────────
+function paginaPP() {
+  const { BLOCOS: PB, FACES: PF, face: pface, fase } = PPD;
+  const ordem = ['manha', 'tarde'], lista = (ns) => ns.length > 1 ? `${ns.slice(0, -1).join(', ')} e ${ns.at(-1)}` : String(ns[0]);
+  const finais = (lado, k) => [1, 2, 3, 4].filter((f) => PPD.POS[lado][f][1] === (k === 'tarde' ? 0 : 1)).map((f) => '0' + f).join(' e ');
+  const esq = PB.filter((b) => b.lado !== 'dir').map((b) => b.n), dir = PB.filter((b) => b.lado === 'dir').map((b) => b.n);
+  const resumo = { manha: 'Sol da manhã e sombra à tarde, o período mais quente do dia.', tarde: 'Manhã na sombra e sol do meio-dia ao fim da tarde. No inverno, o sol entra já no meio da manhã.' };
+  const onde = (k) => `<li><b>Blocos ${lista(esq)}</b><span>finais ${finais('esq', k)}</span></li><li><b>Blocos ${lista(dir)}</b><span>finais ${finais('dir', k)}</span></li>`;
+  const selo = (k) => `<span class="c4-face" style="--c:${PF[k].cor}">${PF[k].curto}</span>`;
+  const descricao = 'Maquete 3D do Parque Primavera, da ViaSul, em Lucas do Rio Verde: gire, escolha o bloco e veja se o apartamento tem sol da manhã ou sol da tarde.';
+  return `${cabeca({ titulo: 'Vitrya | Parque Primavera em 3D: sol da manhã ou da tarde', descricao, caminho: PP, imagem: '/assets/img/pp-capa.webp' })}
+<div data-c4 class="pp">
+<section class="c4-visor" data-c4-visor aria-label="Maquete interativa">
+  <div class="c4-palco" data-c4-palco>
+    <div class="c4-rotulos" data-c4-rotulos></div>
+    <div class="c4-cab"><h1>Parque Primavera</h1><p>ViaSul · Lucas do Rio Verde</p></div>
+    <div class="c4-modos" data-c4-modos role="group" aria-label="Cores da maquete" hidden><button type="button" data-modo="sol" aria-pressed="true">Posição do sol</button><button type="button" data-modo="disp" aria-pressed="false">Disponibilidade</button></div>
+    <p class="c4-legenda"><span>Disponível</span><span class="ind">Indisponível</span></p>
+    <p class="c4-carrega">Montando a maquete…</p>
+    <p class="c4-aviso3d">Este aparelho não abriu a maquete 3D. Escolha o bloco e o apartamento no painel: as informações do sol são as mesmas.</p>
+    <p class="c4-mini" data-c4-mini hidden></p>
+    <div class="c4-lateral">
+      <span class="c4-bussola" role="img" aria-label="Bússola"><svg data-c4-agulha viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7l6 17H18z" fill="#f45d1c"/><path d="M24 41l6-17H18z" fill="#9fb0cb"/><text x="24" y="22" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">N</text></svg></span>
+      <button type="button" data-zoom="0.75" aria-label="Aproximar">+</button>
+      <button type="button" data-zoom="1.33" aria-label="Afastar">−</button>
+      <button type="button" data-c4-cheia aria-label="Tela cheia"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <div class="c4-vistas" role="group" aria-label="Pontos de vista"><button type="button" data-vista="aerea">Aérea</button><button type="button" data-vista="planta">De cima</button><button type="button" data-vista="entrada">Guarita</button><button type="button" data-vista="praca">Lazer</button></div>
+  </div>
+  <div class="c4-tempo">
+    <div class="c4-linha"><output class="c4-hora" data-c4-hora>08:30</output><input type="range" data-c4-range min="4.5" max="19.5" step="0.05" value="8.5" aria-label="Hora do dia"><button type="button" class="c4-play" data-c4-tocar aria-pressed="false">Passar o dia</button></div>
+    <p class="c4-frase" data-c4-frase></p>
+    <div class="c4-dias" role="group" aria-label="Época do ano"><button type="button" data-dia="hoje" aria-pressed="true">Hoje</button><button type="button" data-dia="12-21" aria-pressed="false">Verão</button><button type="button" data-dia="03-20" aria-pressed="false">Outono</button><button type="button" data-dia="06-21" aria-pressed="false">Inverno</button><input type="date" data-c4-data aria-label="Escolher data"><label><input type="checkbox" data-c4-cores checked> Cores do sol</label></div>
+  </div>
+  <aside class="c4-painel" aria-label="Escolher apartamento">
+    <div class="c4-situacao" data-c4-situacao hidden><strong data-c4-livres></strong><span data-c4-quando></span><span class="c4-leg livre">Disponíveis</span><div class="c4-lista" data-c4-lista></div><span>Muda todo dia. Confirme no espelho de vendas antes de reservar. <a href="#mapa">Ver o mapa completo</a></span></div>
+    <h2>Posição do sol</h2>
+    <div class="c4-filtros">${ordem.map((k) => `<button type="button" data-filtro="${k}" aria-pressed="false" style="--c:${PF[k].cor}"><b>${PF[k].nome}</b><small>224 aptos</small><i aria-hidden="true"></i></button>`).join('')}</div>
+    <h2>Bloco</h2>
+    <div class="c4-blocos">${PB.map((b) => `<button type="button" data-bloco="${b.n}" aria-pressed="false" aria-label="Bloco ${b.n}">${b.n}</button>`).join('')}</div>
+    <p class="c4-dica" data-c4-dica>Toque em um bloco aqui ou direto na maquete para ver os apartamentos.</p>
+    <div data-c4-bloco hidden>
+      <div class="c4-topo-bloco"><div><h2 data-c4-titulo></h2><p class="c4-resto" data-c4-resto></p></div><button type="button" data-c4-voltar>Ver todos</button></div>
+      <div class="c4-andares" role="group" aria-label="Pavimento">${[1, 2, 3, 4].map((a) => `<button type="button" data-andar="${a}" aria-pressed="${a === 1}">${a === 1 ? 'Térreo' : a + 'º'}</button>`).join('')}</div>
+      <div class="c4-planta" data-c4-planta></div>
+      <div class="c4-ficha" data-c4-ficha aria-live="polite" hidden></div>
+    </div>
+  </aside>
+</section>
+</div>
+<section class="secao" id="mapa" data-c4-secmapa hidden>
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Espelho de vendas</span><h2>Veja o que ainda está livre</h2>
+    <p>Conferido em <span data-c4-quando2></span> no espelho da ViaSul. Toque em um apartamento para ver na maquete.</p><p class="c4-legenda fixa"><span>Disponível</span><span class="ind">Indisponível</span></p></div>
+    <div class="c4-mapa pp-mapa" data-c4-mapa></div>
+  </div>
+</section>
+<section class="secao branca">
+  <div class="faixa">
+    <div class="cabecalho"><span class="sobre">Sol em cada apartamento</span><h2>Manhã ou tarde</h2>
+    <p>Os prédios ficam em fileiras de frente para o noroeste e para o sudeste. Em cada andar, dois apartamentos pegam o sol da manhã e dois pegam o sol da tarde.</p></div>
+    <div class="c4-cartoes">${ordem.map((k) => `<article style="--c:${PF[k].cor}"><h3>${PF[k].nome}</h3><p>${resumo[k]}</p><ul>${onde(k)}</ul><p class="c4-total">224 apartamentos, janelas para o ${PF[k].olha}</p></article>`).join('')}</div>
+    <div class="c4-rolagem"><table class="c4-tabela"><caption>Posição do sol por bloco. O final vale para os quatro pavimentos: final 02 é o 102, 202, 302 e 402.</caption>
+      <thead><tr><th scope="col">Bloco</th><th scope="col">Fase</th>${[1, 2, 3, 4].map((f) => `<th scope="col">Final 0${f}</th>`).join('')}</tr></thead>
+      <tbody>${PB.map((b) => `<tr><th scope="row"><a href="#bloco-${b.n}">Bloco ${b.n}</a></th><td>${fase(b.n)}ª</td>${[1, 2, 3, 4].map((f) => `<td>${selo(pface(b.n, f))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="c4-nota">Horários calculados para Lucas do Rio Verde, considerando só a direção da fachada. A sombra de prédios vizinhos, árvores e beirais pode mudar o resultado. Posição dos apartamentos conforme a implantação do book da ViaSul.</p>
+  </div>
+</section>
+<section class="secao">
+  <div class="faixa c4-info">
+    <div><span class="sobre">O condomínio</span><h2>448 apartamentos em 28 blocos</h2>
+      <dl><div><dt>Apartamentos</dt><dd>2 quartos, planta tipo com 50,06 m² de área privativa</dd></div>
+      <div><dt>Prédios</dt><dd>Térreo e 3 pavimentos, 4 apartamentos por andar</dd></div>
+      <div><dt>1ª fase</dt><dd>Blocos 1 ao 11</dd></div><div><dt>2ª fase</dt><dd>Blocos 12 ao 20</dd></div><div><dt>3ª fase</dt><dd>Blocos 21 ao 28</dd></div>
+      <div><dt>Lazer</dt><dd>Piscinas, quadra, área gourmet com churrasqueira, playground, espaço pet e espaço zen</dd></div><div><dt>Endereço</dt><dd>Avenida Chile, Parque dos Buritis</dd></div></dl>
+      <p class="c4-acoes"><a class="botao primario" href="/parque-primavera/#simulador">Simular a compra</a><a class="botao whats" href="${zap('Olá, Anderson! Vi a maquete do Parque Primavera e quero saber mais.')}" target="_blank" rel="noopener">Falar com a Vitrya</a></p>
+      <p class="c4-nota">Valores e condições podem mudar sem aviso. Consulte a disponibilidade da unidade.</p></div>
+    <figure><a href="/assets/img/pp-implantacao.webp" target="_blank" rel="noopener"><img src="/assets/img/pp-implantacao.webp" alt="Implantação do Parque Primavera com os 28 blocos, vagas e áreas de lazer" width="874" height="1240" loading="lazy"></a><figcaption>Implantação do book da ViaSul. Toque para ampliar. A maquete é ilustrativa.</figcaption></figure>
+  </div>
+</section>
+<script type="module" src="/assets/js/pp3d.js"></script>
+${rodape()}`;
+}
+
 // ── Escrita ───────────────────────────────────────────────────────────────
 function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
   mkdirSync(dirname(destino), { recursive: true });
   if (BASE && caminho.endsWith('.html')) conteudo = conteudo.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`);
-  if (caminho.endsWith('.html')) conteudo = conteudo.replace(/(\/assets\/(?:css\/site\.css|js\/cond4\.js))"/g, (_, a) => `${a}?v=${createHash('sha1').update(readFileSync(join(PUBLIC, a))).digest('hex').slice(0, 8)}"`);
+  if (caminho.endsWith('.html')) conteudo = conteudo.replace(/(\/assets\/(?:css\/site\.css|js\/(?:cond4|pp3d)\.js))"/g, (_, a) => `${a}?v=${createHash('sha1').update(readFileSync(join(PUBLIC, a))).digest('hex').slice(0, 8)}"`);
   writeFileSync(destino, conteudo);
   console.log('ok', caminho, `${(Buffer.byteLength(conteudo) / 1024).toFixed(1)} kB`);
 }
@@ -1151,6 +1253,7 @@ function gravar(caminho, conteudo) {
 gravar('index.html', inicio);
 for (const e of EMP) gravar(`${e.slug}/index.html`, paginaEmp(e));
 gravar('aguas-do-cerrado/condominio-4/index.html', paginaCond4());
+gravar('parque-primavera/maquete/index.html', paginaPP());
 gravar('privacidade/index.html', privacidade);
 gravar('fluxo-aguas-do-cerrado/index.html', paginaFluxo());
 gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
@@ -1161,7 +1264,7 @@ gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /gerar-mo/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...EMP.map((e) => `/${e.slug}/`), COND4, '/quem-somos/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
+${['/', ...EMP.map((e) => `/${e.slug}/`), COND4, PP, '/quem-somos/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 // Cabeçalhos de cache para hospedagens que leem _headers (Cloudflare Pages, Netlify).
