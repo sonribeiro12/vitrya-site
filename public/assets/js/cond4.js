@@ -5,7 +5,7 @@ import { BLOCOS, FACES, GIRO, face, apto, modulo, sol, bateSol, horarios, nasceP
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = $('[data-c4]'), palco = $('[data-c4-palco]'), TH = GIRO * Math.PI / 180;
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, leve = matchMedia('(max-width: 900px)').matches;
-const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: false, modo: 'sol', tocando: false };
+const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: true, modo: 'sol', tocando: false };
 
 // Espelho do mapa de disponibilidade. Sem o arquivo, a página não afirma nada sobre disponibilidade.
 let situ = null;
@@ -110,16 +110,6 @@ function tempo() {
 function dia(d) { est.data = d; $('[data-c4-data]').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; tempo(); if (cena) cena.arco(); }
 const marcaDia = (b) => $$('[data-dia]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
 
-// Chão: a implantação da Ilha só dentro do muro; fora dele, a foto de satélite.
-const MURO = [[1186, 1048], [1447, 1048], [1447, 90], [1136, 90], [1085, 174], [948, 187], [926, 223], [781, 344], [663, 372], [578, 431], [476, 450], [349, 511], [271, 491], [245, 497], [214, 536], [214, 1165], [443, 1165], [661, 1035], [671, 1025], [705, 992], [763, 970], [820, 990], [850, 1033], [867, 1048], [1118, 1048]];
-function recorte(img) {
-  const c = document.createElement('canvas'), k = Math.min(1, 2600 / img.width); c.width = img.width * k; c.height = img.height * k;
-  const g = c.getContext('2d'), sx = c.width / 1410, sy = c.height / 1200; g.beginPath(); MURO.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - 150) * sx, (y - 40) * sy)); g.closePath(); g.clip();
-  g.drawImage(img, 0, 0, c.width, c.height); return c;
-}
-// centro x, z na planta (m) e lado da foto (m); encaixe: canto sudeste do muro no muro oeste do condomínio já construído.
-const SAT = [-205.2, -138.2, 2084.6];
-
 // ── 3D ────────────────────────────────────────────────────────────────────
 let cena = null;
 function montar() {
@@ -136,12 +126,10 @@ function montar() {
 
   // chão
   const ET = 4.303, W = 1410 / ET, H = 1200 / ET, cx = (150 + 705 - 842) / ET, cz = (40 + 600 - 611) / ET;
-  const campo = new T.Mesh(new T.PlaneGeometry(4000, 4000), lam(0x7d8a55)); campo.rotation.x = -Math.PI / 2; campo.position.y = -0.6; campo.receiveShadow = true; sc.add(campo);
-  // Foto de satélite real (Esri World Imagery, 14/06/2025), virada para o norte verdadeiro.
-  { const m = lam(0xffffff), g = new T.Group(), q = new T.Mesh(new T.PlaneGeometry(SAT[2], SAT[2]), m); q.rotation.x = -Math.PI / 2; q.receiveShadow = true; g.add(q); g.rotation.y = -TH; g.position.set(SAT[0], -0.2, SAT[1]); P.add(g);
-    new T.TextureLoader().load('/assets/img/cond4-sat.webp', (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); m.map = t; m.needsUpdate = true; pedir(); }); }
-  const chaoM = lam(0xffffff, { transparent: true, alphaTest: 0.5 }), chao = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, 0, cz); chao.receiveShadow = true; P.add(chao);
-  const img = new Image(); img.onload = () => new T.TextureLoader().load(recorte(img).toDataURL('image/png'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); }); img.src = `/assets/img/cond4-chao${leve ? '-m' : ''}.webp`;
+  const campo = new T.Mesh(new T.PlaneGeometry(2600, 2600), lam(0xa5c57c)); campo.rotation.x = -Math.PI / 2; campo.position.y = -0.25; campo.receiveShadow = true; sc.add(campo);
+  const chaoM = lam(0xffffff), chao = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, 0, cz); chao.receiveShadow = true; P.add(chao);
+  new T.TextureLoader().load(`/assets/img/cond4-chao${leve ? '-m' : ''}.webp`, (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); });
+  const av = new T.Mesh(new T.PlaneGeometry(900, 46 / ET), lam(0x8b9097)); av.rotation.x = -Math.PI / 2; av.position.set(cx + W / 2 + 450, -0.02, (1085 - 611) / ET); P.add(av);
 
   // prédios: cada apartamento é um volume clicável
   const HP = 2.78, LG = 11.87, MEIO = 25.55, FR = 7.175, FD = Math.round;
@@ -192,6 +180,7 @@ function montar() {
   let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
   const ARV = [[1014, 229], [557, 512], [539, 564], [1226, 659], [1257, 667], [1370, 673], [291, 930], [404, 925], [435, 914], [545, 1015], [970, 1001], [1035, 987], [1075, 987], [740, 717], [731, 749], [725, 861], [655, 415], [625, 470], [520, 540], [600, 560], [1110, 180], [1125, 940], [1100, 955], [760, 760], [705, 720], [520, 960], [610, 960], [224, 900], [224, 985], [1440, 700], [1440, 590], [1205, 640], [1260, 636], [1370, 645], [280, 905], [430, 892], [340, 898], [265, 945], [450, 940], [300, 520], [400, 500], [700, 380], [840, 320], [870, 290], [690, 440], [1090, 340], [1200, 180], [1310, 178], [1400, 180], [1200, 1042], [1250, 1042], [1300, 1042], [1350, 1042], [1400, 1042], [880, 600], [885, 560]].map(([x, y]) => [...px(x, y), 0.7 + rnd() * 0.5]);
   const borda = [[120, 520], [214, 520], [271, 478], [349, 498], [476, 437], [578, 418], [663, 359], [781, 331], [926, 208], [948, 172], [1085, 160], [1130, 80]];
+  for (let i = 0, N = leve ? 420 : 900; i < N; i++) { const j = Math.floor(rnd() * (borda.length - 1)), t = rnd(), x = borda[j][0] + (borda[j + 1][0] - borda[j][0]) * t, y = borda[j][1] + (borda[j + 1][1] - borda[j][1]) * t, d = 12 + rnd() * rnd() * 420; ARV.push([...px(x - d * 0.55, y - d), 1 + rnd() * 0.8]); }
   const tron = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.34, 1, 5).translate(0, 0.5, 0), lam(0x7a6148), ARV.length), copa = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), lam(0xffffff), ARV.length);
   const verdes = [0x4d7a35, 0x5c8c3e, 0x3f6b30, 0x6b9a48].map((c) => new T.Color(c)), m4 = new T.Matrix4(), q0 = new T.Quaternion();
   ARV.forEach(([x, z, s], i) => { tron.setMatrixAt(i, m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(s, 2.6 * s, s))); copa.setMatrixAt(i, m4.compose(new T.Vector3(x, 4.2 * s, z), q0, new T.Vector3(2.5 * s, 2.4 * s, 2.5 * s))); copa.setColorAt(i, verdes[i % 4]); });
@@ -200,6 +189,10 @@ function montar() {
   const cc = new T.InstancedMesh(new T.BoxGeometry(1.75, 0.8, 4.1).translate(0, 0.5, 0), lam(0xffffff), VAG.length), cv = new T.InstancedMesh(new T.BoxGeometry(1.5, 0.6, 2.1).translate(0, 1.15, -0.1), lam(0x3b4a58), VAG.length), cores = [0xf4f4f2, 0xc9ced3, 0x2f3439, 0x9b1f24, 0x1d3f73, 0xf4f4f2].map((c) => new T.Color(c));
   VAG.forEach(([x, z], i) => { m4.makeTranslation(x, 0, z); cc.setMatrixAt(i, m4); cv.setMatrixAt(i, m4); cc.setColorAt(i, cores[FD(rnd() * 5)]); }); for (const m of [cc, cv]) { m.castShadow = true; m.frustumCulled = false; P.add(m); }
 
+  // bairro em frente, do outro lado da avenida
+  const CAS = []; for (let y = 1140; y < 1460; y += 33) for (let x = 690; x < 1960; x += 24) if (rnd() < 0.88 && (x - 690) % 168 > 12) CAS.push([...px(x + rnd() * 5, y + rnd() * 5), 0.85 + rnd() * 0.3]);
+  const casa = new T.InstancedMesh(new T.BoxGeometry(4.4, 3, 5.4).translate(0, 1.5, 0), lam(0xf1ece1), CAS.length), telha = new T.InstancedMesh(new T.ConeGeometry(3.9, 1.5, 4).rotateY(Math.PI / 4).translate(0, 3.75, 0), lam(0xffffff), CAS.length), tons = [0xb86a45, 0xa65a3a, 0xc98461, 0x9c8f82].map((c) => new T.Color(c));
+  CAS.forEach(([x, z, e], i) => { m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(e, e, e)); casa.setMatrixAt(i, m4); telha.setMatrixAt(i, m4); telha.setColorAt(i, tons[i % 4]); }); for (const m of [casa, telha]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
 
   // sol e caminho do dia
   const RA = 178, bola = new T.Mesh(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xffc531, fog: false })); sc.add(bola);
