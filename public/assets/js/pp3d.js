@@ -138,9 +138,13 @@ function montar() {
 
   // chão
   const W = CORTE[2] * ESC, H = CORTE[3] * ESC, [cx, cz] = px(CORTE[0] + CORTE[2] / 2, CORTE[1] + CORTE[3] / 2);
-  // Foto de satélite real (Esri World Imagery, 02/05/2025), virada para o norte verdadeiro e presa à Avenida Chile.
-  const foto = (arq, w, h, x, z, y) => { const m = lam(0xffffff), g = new T.Group(), q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.rotation.x = -Math.PI / 2; q.receiveShadow = true; g.add(q); g.rotation.y = -Math.PI / 4; g.position.set(x, y, z); P.add(g); new T.TextureLoader().load(arq, (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); m.map = t; m.needsUpdate = true; pedir(); }); };
-  foto('/assets/img/pp-sat17.webp', 2680.2, 2680.2, -6.06, -195.03, -0.4); foto('/assets/img/pp-sat18.webp', 1340.1, 1042.3, 99.23, -195.03, -0.2);
+  const campo = new T.Mesh(new T.PlaneGeometry(2600, 2600), lam(0xb4cc8c)); campo.rotation.x = -Math.PI / 2; campo.position.y = -0.25; campo.receiveShadow = true; sc.add(campo);
+  // ruas e lotes do entorno, desenhados na planta (x, y da implantação)
+  const faixa = (x0, y0, x1, y1, c, h) => { const [a, b] = px(x0, y0), [e, d] = px(x1, y1), m = new T.Mesh(new T.PlaneGeometry(e - a, d - b), lam(c)); m.rotation.x = -Math.PI / 2; m.position.set((a + e) / 2, h, (b + d) / 2); m.receiveShadow = true; P.add(m); };
+  faixa(86, -1400, 192, 2400, 0xdedbd2, -0.12); faixa(95, -1400, 183, 2400, 0x70757c, -0.1); faixa(133, -1400, 145, 2400, 0x93b56c, -0.08);
+  faixa(186, -318, 1500, -268, 0xdedbd2, -0.12); faixa(186, -312, 1500, -274, 0x70757c, -0.1);
+  faixa(700, 156, 1500, 196, 0xdedbd2, -0.12); faixa(700, 160, 1500, 192, 0x70757c, -0.1);
+  faixa(780, -262, 1110, 150, 0xc9cfb6, -0.15); faixa(790, 204, 1120, 640, 0xc9cfb6, -0.15);
   const chaoM = lam(0xffffff, { transparent: true, alphaTest: 0.5 }), piso = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); piso.rotation.x = -Math.PI / 2; piso.position.set(cx, 0, cz); piso.receiveShadow = true; P.add(piso);
   const img = new Image(); img.onload = () => new T.TextureLoader().load(chao(img).toDataURL('image/png'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); }); img.src = '/assets/img/pp-implantacao.webp';
   
@@ -167,7 +171,7 @@ function montar() {
     const lx = b.lado === 'esq' ? x + UW - 1.6 : b.lado === 'dir' ? x - UW + 1.6 : x; topo.push(cx3(lx - 1.7, lx + 1.7, HT + 0.35, HT + 2.6, z - 1.7, z + 1.7));
   }
   const poe = (g, c, o = {}) => { const m = new T.Mesh(g, lam(c, o)); m.castShadow = m.receiveShadow = true; P.add(m); return m; };
-  poe(T.mergeGeometries(nucleo), 0xd6d8db); poe(T.mergeGeometries(laje), 0xb9bcc1); poe(T.mergeGeometries(topo), 0xc4c7cb);
+  poe(T.mergeGeometries(nucleo), 0xc2c3ce); poe(T.mergeGeometries(laje), 0xa3a5b1); poe(T.mergeGeometries(topo), 0xb5b7c2);
 
   // entorno: muro, guarita, espaço gourmet, playground e árvores
   const LIM = [[186, 67], [476, 69], [748, 626], [186, 626], [186, 67]].map(([x, y]) => px(x, y)), muro = [], pil = [];
@@ -187,6 +191,20 @@ function montar() {
   const verdes = [0x4d7a35, 0x5c8c3e, 0x3f6b30, 0x6b9a48].map((c) => new T.Color(c)), m4 = new T.Matrix4(), q0 = new T.Quaternion();
   ARV.forEach(([x, z, s], i) => { tron.setMatrixAt(i, m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(s, 2.6 * s, s))); copa.setMatrixAt(i, m4.compose(new T.Vector3(x, 4.2 * s, z), q0, new T.Vector3(2.5 * s, 2.4 * s, 2.5 * s))); copa.setColorAt(i, verdes[i % 4]); });
   for (const m of [tron, copa]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
+
+  // vizinhos: os dois condomínios ao lado (volumes simples, sem detalhe) e o bairro do outro lado da Avenida Chile
+  const viz = (x0, y0, x1, y1, nx, ny) => { const g = [], t = [], mu = [], [a, b] = px(x0, y0), [e, d] = px(x1, y1), w = (e - a) / nx, l = (d - b) / ny;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = a + w * (i + 0.5), z = b + l * (j + 0.5), bw = Math.min(w * 0.62, 34), bl = Math.min(l * 0.42, 13); g.push(cx3(x - bw / 2, x + bw / 2, 0, 12, z - bl / 2, z + bl / 2)); t.push(cx3(x - bw / 2 - 0.15, x + bw / 2 + 0.15, 12, 12.4, z - bl / 2 - 0.15, z + bl / 2 + 0.15)); }
+    for (const [p, q] of [[[a, b], [e, b]], [[e, b], [e, d]], [[e, d], [a, d]], [[a, d], [a, b]]]) mu.push(cx3(Math.min(p[0], q[0]) - 0.1, Math.max(p[0], q[0]) + 0.1, 0, 2.2, Math.min(p[1], q[1]) - 0.1, Math.max(p[1], q[1]) + 0.1));
+    poe(T.mergeGeometries(g), 0xe2dfd8); poe(T.mergeGeometries(t), 0xc2beb5); poe(T.mergeGeometries(mu), 0xd6d2c8); };
+  viz(790, -252, 1100, 140, 2, 5); viz(800, 214, 1110, 630, 2, 5);
+  const RUA = []; for (let y = -1300; y < 2300; y += 34) RUA.push([...px(139, y), 0.75 + rnd() * 0.25]); for (let x = 220; x < 1480; x += 40) RUA.push([...px(x, -322), 0.7 + rnd() * 0.25], [...px(x, -264), 0.7 + rnd() * 0.25]);
+  const tr2 = new T.InstancedMesh(tron.geometry, tron.material, RUA.length), cp2 = new T.InstancedMesh(copa.geometry, copa.material, RUA.length);
+  RUA.forEach(([x, z, s], i) => { tr2.setMatrixAt(i, m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(s, 2.6 * s, s))); cp2.setMatrixAt(i, m4.compose(new T.Vector3(x, 4.2 * s, z), q0, new T.Vector3(2.5 * s, 2.4 * s, 2.5 * s))); cp2.setColorAt(i, verdes[(i * 7) % 4]); });
+  for (const m of [tr2, cp2]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
+  const CAS = []; for (let x = 70; x > -720; x -= 15) for (let y = -320; y < 1000; y += 21) if ((70 - x) % 120 > 14 && (y + 320) % 168 > 12 && rnd() < 0.82) CAS.push([...px(x + rnd() * 3, y + rnd() * 3), 0.85 + rnd() * 0.3]);
+  const casa = new T.InstancedMesh(new T.BoxGeometry(5.4, 3, 4.4).translate(0, 1.5, 0), lam(0xf1ece1), CAS.length), telha = new T.InstancedMesh(new T.ConeGeometry(3.9, 1.5, 4).rotateY(Math.PI / 4).translate(0, 3.75, 0), lam(0xffffff), CAS.length), tons = [0xb86a45, 0xa65a3a, 0xc98461, 0x9c8f82].map((c) => new T.Color(c));
+  CAS.forEach(([x, z, e], i) => { m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(e, e, e)); casa.setMatrixAt(i, m4); telha.setMatrixAt(i, m4); telha.setColorAt(i, tons[i % 4]); }); for (const m of [casa, telha]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
 
   // sol e caminho do dia
   const RA = 235, bola = new T.Mesh(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xffc531, fog: false })); sc.add(bola);
@@ -219,7 +237,7 @@ function montar() {
 
   const api = {
     pintar() {
-      const c = new T.Color(), neutro = new T.Color(0xcfd2d6), branco = new T.Color(0xfbfaf6), parede = new T.Color(0xe9eaec), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62);
+      const c = new T.Color(), neutro = new T.Color(0xb8bac5), branco = new T.Color(0xfbfaf6), parede = new T.Color(0xcbccd6), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62);
       ids.forEach((u, i) => {
         const k = face(u.bloco, u.final), casa = est.filtro === 'todos' || est.filtro === k, esc = u.bloco === est.bloco && u.andar === est.andar && u.final === est.final, ind = fora(u.bloco, u.andar, u.final);
         c.set(FACES[k].cor);

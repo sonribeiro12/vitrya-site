@@ -5,7 +5,7 @@ import { BLOCOS, FACES, GIRO, face, apto, modulo, sol, bateSol, horarios, nasceP
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = $('[data-c4]'), palco = $('[data-c4-palco]'), TH = GIRO * Math.PI / 180;
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, leve = matchMedia('(max-width: 900px)').matches;
-const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: true, modo: 'sol', tocando: false };
+const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: false, modo: 'sol', tocando: false };
 
 // Espelho do mapa de disponibilidade. Sem o arquivo, a página não afirma nada sobre disponibilidade.
 let situ = null;
