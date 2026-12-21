@@ -30,3 +30,12 @@ test('Parque Primavera: espelho com 448 unidades possíveis e só finais 01 a 04
   const j = JSON.parse(readFileSync(new URL('../public/assets/pp-situacao.json', import.meta.url)));
   for (const [b, l] of Object.entries(j.disponiveis)) { assert.ok(+b >= 1 && +b <= 28); for (const u of l) assert.match(u, /^[1-4]0[1-4]$/); }
 });
+
+test('Parque Primavera: conferência da leitura do espelho', async () => {
+  const { conferir } = await import('../scripts/situacao-pp.mjs');
+  const linhas = Array.from({ length: 28 }, (_, i) => `${i + 1}|16|${i === 0 ? 'DDRDDDDDDDDDIDRI' : 'RRRRRRRRRRRRRRRR'}`).join('\n');
+  assert.deepEqual(conferir(linhas)['1'], ['102', '201', '202', '203', '204', '301', '302', '303', '304', '401', '402', '404'].sort((a, b) => a - b));
+  assert.throws(() => conferir(linhas.replace('2|16|', '2|15|')));
+  assert.throws(() => conferir(linhas.replace('28|16|RRRRRRRRRRRRRRRR', '28|16|RRRRRRRRRRRRRRR?')));
+  assert.throws(() => conferir(linhas.split('\n').slice(0, 27).join('\n')));
+});
