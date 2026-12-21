@@ -225,18 +225,18 @@ function montar() {
 
   const api = {
     pintar() {
-      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), claro = new T.Color(0xefece5), branco = new T.Color(0xfbfaf6), oliva = new T.Color(0x66702f), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), cinzaC = new T.Color(0x9aa0a9), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62), verdeC = new T.Color(0x9fdcb9);
+      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), claro = new T.Color(0xefece5), branco = new T.Color(0xfbfaf6), oliva = new T.Color(0x66702f), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), cinzaC = new T.Color(0x9aa0a9), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62), verdeC = new T.Color(0x9fdcb9), tijolo = new T.Color(0xc0392b), tijoloC = new T.Color(0xe9a093);
       ids.forEach((l, t) => { l.forEach((u, i) => {
         const k = face(u.bloco, u.final), casa = est.filtro === 'todos' || est.filtro === k, esc = u.bloco === est.bloco && u.andar === est.andar && u.final === est.final, ind = fora(u.bloco, u.andar, u.final);
         c.set(FACES[k].cor);
-        malhas[t].quarto.setColorAt(i, esc ? (ind ? selInd : sel) : ind ? cinza : !casa ? neutro : disp ? verde : est.cores ? c : oliva);
-        malhas[t].sala.setColorAt(i, esc ? (ind ? selInd : sel) : ind ? cinzaC : !casa ? claro : disp ? verdeC : est.cores ? c.clone().lerp(branco, 0.62) : branco); });
+        malhas[t].quarto.setColorAt(i, esc ? (ind ? selInd : sel) : ind ? (disp ? tijolo : cinza) : !casa ? neutro : disp ? verde : est.cores ? c : oliva);
+        malhas[t].sala.setColorAt(i, esc ? (ind ? selInd : sel) : ind ? (disp ? tijoloC : cinzaC) : !casa ? claro : disp ? verdeC : est.cores ? c.clone().lerp(branco, 0.62) : branco); });
       malhas[t].quarto.instanceColor.needsUpdate = malhas[t].sala.instanceColor.needsUpdate = true; });
       rot.forEach((o) => o.bloco && o.e.classList.toggle('ativo', o.bloco === est.bloco));
       alvoR.e.hidden = !est.final; if (est.final) { alvoR.v.copy(ponto(est.bloco, est.final, est.andar)); const i = fora(est.bloco, est.andar, est.final); alvoR.e.textContent = `Apto ${apto(est.andar, est.final)}${i ? ' · Indisponível' : ''}`; alvoR.e.classList.toggle('ind', i); }
       pedir();
     },
-    marcar(lista) { for (const [b, u] of lista) { const a = Math.floor(u / 100), f = u % 100, [dx, dz] = PE[face(b, f)]; const o = rotulo(String(u), ponto(b, f, a).addScaledVector(mundo(dx, 0, dz), 2), 'indis', () => escolher({ bloco: b, andar: a, final: f })); o.e.setAttribute('aria-label', `Bloco ${b}, apartamento ${u}, indisponível`); } },
+    marcar(lista) { for (const [b, u] of lista) { const a = Math.floor(u / 100), f = u % 100, [dx, dz] = PE[face(b, f)]; const o = rotulo(String(u), ponto(b, f, a).addScaledVector(mundo(dx, 0, dz), 2), 'indis', () => escolher({ bloco: b, andar: a, final: f })); o.n = mundo(dx, 0, dz); o.e.setAttribute('aria-label', `Bloco ${b}, apartamento ${u}, indisponível`); } },
     irBloco() {
       const B = BLOCOS.find((x) => x.n === est.bloco), k = est.final ? face(est.bloco, est.final) : est.filtro !== 'todos' && [face(est.bloco, 1), face(est.bloco, 5)].includes(est.filtro) ? est.filtro : face(est.bloco, 1);
       const [dx, dz] = PE[k], d = 66 * aspecto(); limpar(); voar(mundo(B.c[0] + dx * d + dz * 24, 40 * aspecto(), B.c[1] + dz * d - dx * 24), mundo(B.c[0], 5, B.c[1]));
@@ -267,10 +267,10 @@ function montar() {
 
   const tam = () => { const w = palco.clientWidth, h = palco.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pedir(); };
   new ResizeObserver(tam).observe(palco); tam();
-  const v3 = new T.Vector3(), agulha = $('[data-c4-agulha]');
+  const v3 = new T.Vector3(), v4 = new T.Vector3(), agulha = $('[data-c4-agulha]');
   function rotulos() {
     const w = palco.clientWidth, h = palco.clientHeight, dist = cam.position.distanceTo(ctl.target);
-    for (const o of rot) { if (o.e.hidden) continue; v3.copy(o.v).project(cam); const lugar = o.e.classList.contains('lugar'), num = o.e.classList.contains('num'), pto = o.e.classList.contains('ponto'); if (pto && w > 700 && Math.abs(v3.x) < 1.3 && Math.abs(v3.y) < 1.2) { const mx = 1 - 140 / w, my = 1 - 34 / h; v3.x = Math.max(-mx, Math.min(mx, v3.x)); v3.y = Math.max(-my, Math.min(my, v3.y)); } const vis = v3.z < 1 && Math.abs(v3.x) < 1.02 && Math.abs(v3.y) < 1.02 && (!lugar || dist < 135) && !(num && dist < 20) && !(pto && dist > 25 && dist < 190); o.e.style.visibility = vis ? 'visible' : 'hidden'; if (vis) o.e.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`; }
+    for (const o of rot) { if (o.e.hidden) continue; v3.copy(o.v).project(cam); const lugar = o.e.classList.contains('lugar'), num = o.e.classList.contains('num'), pto = o.e.classList.contains('ponto'); if (pto && w > 700 && Math.abs(v3.x) < 1.3 && Math.abs(v3.y) < 1.2) { const mx = 1 - 140 / w, my = 1 - 34 / h; v3.x = Math.max(-mx, Math.min(mx, v3.x)); v3.y = Math.max(-my, Math.min(my, v3.y)); } const vis = (!o.n || v4.copy(cam.position).sub(o.v).dot(o.n) > 0) && v3.z < 1 && Math.abs(v3.x) < 1.02 && Math.abs(v3.y) < 1.02 && (!lugar || dist < 135) && !(num && dist < 20) && !(pto && dist > 25 && dist < 190); o.e.style.visibility = vis ? 'visible' : 'hidden'; if (vis) o.e.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`; }
     agulha.style.transform = `rotate(${ctl.getAzimuthalAngle()}rad)`;
   }
   let visivel = true, antes = 0; new IntersectionObserver(([e]) => { visivel = e.isIntersecting; pedir(); }).observe(palco);

@@ -6,7 +6,7 @@ import { BLOCOS, FACES, GIRO, POS, UW, UD, MEIO, ESC, X0, Y0, px, face, ponta, a
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const raiz = $('[data-c4]'), palco = $('[data-c4-palco]'), TH = GIRO * Math.PI / 180;
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, leve = matchMedia('(max-width: 900px)').matches;
-const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: true, modo: 'sol', tocando: false };
+const est = { filtro: 'todos', bloco: null, andar: 1, final: null, data: new Date(), h: 8.5, cores: false, modo: 'sol', tocando: false };
 const TOTAL = BLOCOS.length * 16, ORDEM = ['manha', 'tarde'];
 
 // Espelho de vendas da ViaSul. Sem o arquivo, a página não afirma nada sobre disponibilidade.
@@ -115,8 +115,7 @@ const CORTE = [90, 30, 680, 620]; // x, y, largura e altura na página do book
 function chao(img) {
   const k = 2, c = document.createElement('canvas'); c.width = CORTE[2] * k; c.height = CORTE[3] * k;
   const g = c.getContext('2d'), q = (x, y) => [(x - CORTE[0]) * k, (y - CORTE[1]) * k];
-  g.fillStyle = '#a5c57c'; g.fillRect(0, 0, c.width, c.height);
-  g.save(); g.beginPath(); [[93, 30], [480, 30], [480, 66], [749, 628], [93, 628]].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...q(x, y))); g.closePath(); g.clip();
+    g.save(); g.beginPath(); [[186, 67], [476, 69], [748, 626], [186, 626]].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](...q(x, y))); g.closePath(); g.clip();
   g.drawImage(img, CORTE[0], CORTE[1], CORTE[2], CORTE[3], 0, 0, c.width, c.height); g.restore();
   const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
   for (let i = 0; i < p.length; i += 4) if (p[i + 2] > 150 && p[i + 2] > p[i] * 2.2 && p[i + 2] > p[i + 1] * 2.2) { p[i] = 0xa5; p[i + 1] = 0xc5; p[i + 2] = 0x7c; }
@@ -139,11 +138,12 @@ function montar() {
 
   // chão
   const W = CORTE[2] * ESC, H = CORTE[3] * ESC, [cx, cz] = px(CORTE[0] + CORTE[2] / 2, CORTE[1] + CORTE[3] / 2);
-  const campo = new T.Mesh(new T.PlaneGeometry(2600, 2600), lam(0xa5c57c)); campo.rotation.x = -Math.PI / 2; campo.position.y = -0.25; campo.receiveShadow = true; sc.add(campo);
-  const chaoM = lam(0xffffff), piso = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); piso.rotation.x = -Math.PI / 2; piso.position.set(cx, 0, cz); piso.receiveShadow = true; P.add(piso);
-  const img = new Image(); img.onload = () => new T.TextureLoader().load(chao(img).toDataURL('image/jpeg', 0.92), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); }); img.src = '/assets/img/pp-implantacao.webp';
-  const [avx] = px(139, 0); const av = new T.Mesh(new T.PlaneGeometry(92 * ESC, 1400), lam(0x8b9097)); av.rotation.x = -Math.PI / 2; av.position.set(avx, -0.05, 0); P.add(av);
-
+  // Foto de satélite real (Esri World Imagery, 02/05/2025), virada para o norte verdadeiro e presa à Avenida Chile.
+  const foto = (arq, w, h, x, z, y) => { const m = lam(0xffffff), g = new T.Group(), q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.rotation.x = -Math.PI / 2; q.receiveShadow = true; g.add(q); g.rotation.y = -Math.PI / 4; g.position.set(x, y, z); P.add(g); new T.TextureLoader().load(arq, (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); m.map = t; m.needsUpdate = true; pedir(); }); };
+  foto('/assets/img/pp-sat17.webp', 2680.2, 2680.2, -6.06, -195.03, -0.4); foto('/assets/img/pp-sat18.webp', 1340.1, 1042.3, 99.23, -195.03, -0.2);
+  const chaoM = lam(0xffffff, { transparent: true, alphaTest: 0.5 }), piso = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); piso.rotation.x = -Math.PI / 2; piso.position.set(cx, 0, cz); piso.receiveShadow = true; P.add(piso);
+  const img = new Image(); img.onload = () => new T.TextureLoader().load(chao(img).toDataURL('image/png'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); }); img.src = '/assets/img/pp-implantacao.webp';
+  
   // prédios: cada apartamento é um volume clicável
   const HP = 2.8, HT = 4 * HP + 0.12, ZR = MEIO / 2 + UD / 2;
   const cx3 = (x0, x1, y0, y1, z0, z1) => new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -151,7 +151,7 @@ function montar() {
   const corpoG = cx3(-UW / 2 + 0.06, UW / 2 - 0.06, 0, HP - 0.06, -UD / 2, UD / 2);
   const vidroG = T.mergeGeometries([-1, 1].map((s) => cx3(s * UW * 0.22 - 0.85, s * UW * 0.22 + 0.85, 0.95, 2.15, UD / 2 - 0.02, UD / 2 + 0.09)));
   const molduraG = T.mergeGeometries([cx3(-UW / 2, UW / 2, -0.07, 0.07, UD / 2 - 0.02, UD / 2 + 0.12), ...[-1, 1].map((s) => cx3(s * UW * 0.22 - 0.97, s * UW * 0.22 + 0.97, 0.83, 0.95, UD / 2, UD / 2 + 0.22))]);
-  const MAT = { corpo: lam(0xffffff), vidro: lam(0x4d6f8c, { emissive: 0x000000 }), moldura: lam(0xf6f4ee) };
+  const MAT = { corpo: lam(0xffffff), vidro: lam(0x3b4652, { emissive: 0x000000 }), moldura: lam(0x2e3338) };
   const N = BLOCOS.length * 16, malhas = Object.fromEntries([['corpo', corpoG], ['vidro', vidroG], ['moldura', molduraG]].map(([k, g]) => { const m = new T.InstancedMesh(g, MAT[k], N); m.castShadow = k === 'corpo'; m.receiveShadow = true; m.frustumCulled = false; P.add(m); return [k, m]; }));
   const ids = [], giro180 = new T.Matrix4().makeRotationY(Math.PI);
   for (const b of BLOCOS) for (let a = 1; a <= 4; a++) for (let f = 1; f <= 4; f++) {
@@ -167,7 +167,7 @@ function montar() {
     const lx = b.lado === 'esq' ? x + UW - 1.6 : b.lado === 'dir' ? x - UW + 1.6 : x; topo.push(cx3(lx - 1.7, lx + 1.7, HT + 0.35, HT + 2.6, z - 1.7, z + 1.7));
   }
   const poe = (g, c, o = {}) => { const m = new T.Mesh(g, lam(c, o)); m.castShadow = m.receiveShadow = true; P.add(m); return m; };
-  poe(T.mergeGeometries(nucleo), 0xe7e2d8); poe(T.mergeGeometries(laje), 0xf3f1ea); poe(T.mergeGeometries(topo), 0xd9d3c6);
+  poe(T.mergeGeometries(nucleo), 0xd6d8db); poe(T.mergeGeometries(laje), 0xb9bcc1); poe(T.mergeGeometries(topo), 0xc4c7cb);
 
   // entorno: muro, guarita, espaço gourmet, playground e árvores
   const LIM = [[186, 67], [476, 69], [748, 626], [186, 626], [186, 67]].map(([x, y]) => px(x, y)), muro = [], pil = [];
@@ -183,20 +183,13 @@ function montar() {
   const LIVRE = [[246, 77, 302, 165], [316, 74, 374, 172], [420, 70, 492, 132], [252, 180, 288, 228], [186, 186, 260, 240]];
   const ARV = [];
   for (let i = 0; ARV.length < (leve ? 70 : 110) && i < 4000; i++) { const x = 190 + rnd() * 300, y = 72 + rnd() * 120; if (y < 70 + (x - 476) * 2.03 && x > 476) continue; if (LIVRE.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)) continue; ARV.push([...px(x, y), 0.7 + rnd() * 0.5]); }
-  for (let y = 250; y < 620; y += 26) ARV.push([...px(190, y), 0.8 + rnd() * 0.3]);
-  for (let i = 0, M = leve ? 380 : 800; i < M; i++) { const t = rnd(), x = 476 + (748 - 476) * t, y = 69 + (626 - 69) * t, d = 14 + rnd() * rnd() * 700; ARV.push([...px(x + d * 0.9, y - d * 0.45), 1 + rnd() * 0.8]); }
   const tron = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.34, 1, 5).translate(0, 0.5, 0), lam(0x7a6148), ARV.length), copa = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), lam(0xffffff), ARV.length);
   const verdes = [0x4d7a35, 0x5c8c3e, 0x3f6b30, 0x6b9a48].map((c) => new T.Color(c)), m4 = new T.Matrix4(), q0 = new T.Quaternion();
   ARV.forEach(([x, z, s], i) => { tron.setMatrixAt(i, m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(s, 2.6 * s, s))); copa.setMatrixAt(i, m4.compose(new T.Vector3(x, 4.2 * s, z), q0, new T.Vector3(2.5 * s, 2.4 * s, 2.5 * s))); copa.setColorAt(i, verdes[i % 4]); });
   for (const m of [tron, copa]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
 
-  // bairro do outro lado da Avenida Chile (Parque dos Buritis)
-  const CAS = []; for (let x = 70; x > -720; x -= 15) for (let y = -320; y < 1000; y += 21) if ((70 - x) % 120 > 14 && (y + 320) % 168 > 12 && rnd() < 0.82) CAS.push([...px(x + rnd() * 3, y + rnd() * 3), 0.85 + rnd() * 0.3]);
-  const casa = new T.InstancedMesh(new T.BoxGeometry(5.4, 3, 4.4).translate(0, 1.5, 0), lam(0xf1ece1), CAS.length), telha = new T.InstancedMesh(new T.ConeGeometry(3.9, 1.5, 4).rotateY(Math.PI / 4).translate(0, 3.75, 0), lam(0xffffff), CAS.length), tons = [0xb86a45, 0xa65a3a, 0xc98461, 0x9c8f82].map((c) => new T.Color(c));
-  CAS.forEach(([x, z, e], i) => { m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(e, e, e)); casa.setMatrixAt(i, m4); telha.setMatrixAt(i, m4); telha.setColorAt(i, tons[i % 4]); }); for (const m of [casa, telha]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
-
   // sol e caminho do dia
-  const RA = 178, bola = new T.Mesh(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xffc531, fog: false })); sc.add(bola);
+  const RA = 235, bola = new T.Mesh(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xffc531, fog: false })); sc.add(bola);
   const linha = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xff9d1e, fog: false })); sc.add(linha);
   const noCeu = (s, r = RA) => new T.Vector3(s.e * r, s.u * r, -s.n * r);
 
@@ -226,18 +219,18 @@ function montar() {
 
   const api = {
     pintar() {
-      const c = new T.Color(), neutro = new T.Color(0xd9d5cb), branco = new T.Color(0xfbfaf6), roxo = new T.Color(0x8a7fc4), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62);
+      const c = new T.Color(), neutro = new T.Color(0xcfd2d6), branco = new T.Color(0xfbfaf6), parede = new T.Color(0xe9eaec), sel = new T.Color(0x0b428a), cinza = new T.Color(0x6f757f), selInd = new T.Color(0x23272e), disp = est.modo === 'disp', verde = new T.Color(0x2f9e62);
       ids.forEach((u, i) => {
         const k = face(u.bloco, u.final), casa = est.filtro === 'todos' || est.filtro === k, esc = u.bloco === est.bloco && u.andar === est.andar && u.final === est.final, ind = fora(u.bloco, u.andar, u.final);
         c.set(FACES[k].cor);
-        malhas.corpo.setColorAt(i, esc ? (ind ? selInd : sel) : disp ? (ind ? cinza : verde) : !casa ? neutro : est.cores ? c.clone().lerp(branco, 0.18) : (u.andar === 1 ? roxo : branco));
+        malhas.corpo.setColorAt(i, esc ? (ind ? selInd : sel) : disp ? (ind ? cinza : verde) : !casa ? neutro : est.cores ? c.clone().lerp(branco, 0.18) : parede);
       });
       malhas.corpo.instanceColor.needsUpdate = true;
       rot.forEach((o) => o.bloco && o.e.classList.toggle('ativo', o.bloco === est.bloco));
       alvoR.e.hidden = !est.final; if (est.final) { alvoR.v.copy(ponto(est.bloco, est.final, est.andar)); const i = fora(est.bloco, est.andar, est.final); alvoR.e.textContent = `Apto ${apto(est.andar, est.final)}${i ? ' · Indisponível' : ''}`; alvoR.e.classList.toggle('ind', i); }
       pedir();
     },
-    marcar(lista) { for (const [b, u] of lista) { const a = Math.floor(u / 100), f = u % 100, [dx, dz] = PE[face(b, f)]; const o = rotulo(String(u), ponto(b, f, a).add(mundo(dx * 2, 0, dz * 2)), 'livre', () => escolher({ bloco: b, andar: a, final: f })); o.e.setAttribute('aria-label', `Bloco ${b}, apartamento ${u}, disponível`); } },
+    marcar(lista) { for (const [b, u] of lista) { const a = Math.floor(u / 100), f = u % 100, [dx, dz] = PE[face(b, f)]; const o = rotulo(String(u), ponto(b, f, a).add(mundo(dx * 2, 0, dz * 2)), 'livre', () => escolher({ bloco: b, andar: a, final: f })); o.n = mundo(dx, 0, dz); o.e.setAttribute('aria-label', `Bloco ${b}, apartamento ${u}, disponível`); } },
     irBloco() {
       const B = BLOCOS.find((x) => x.n === est.bloco), k = est.final ? face(est.bloco, est.final) : est.filtro !== 'todos' ? est.filtro : 'manha';
       const [dx, dz] = PE[k], d = 52 * aspecto(); voar(mundo(B.c[0] + dx * d + dz * 22, 32 * aspecto(), B.c[1] + dz * d - dx * 22), mundo(B.c[0], 5, B.c[1]));
@@ -268,10 +261,10 @@ function montar() {
 
   const tam = () => { const w = palco.clientWidth, h = palco.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pedir(); };
   new ResizeObserver(tam).observe(palco); tam();
-  const v3 = new T.Vector3(), agulha = $('[data-c4-agulha]');
+  const v3 = new T.Vector3(), v4 = new T.Vector3(), agulha = $('[data-c4-agulha]');
   function rotulos() {
     const w = palco.clientWidth, h = palco.clientHeight, dist = cam.position.distanceTo(ctl.target);
-    for (const o of rot) { if (o.e.hidden) continue; v3.copy(o.v).project(cam); const lugar = o.e.classList.contains('lugar') || o.e.classList.contains('livre'), num = o.e.classList.contains('num'), pto = o.e.classList.contains('ponto'); if (pto && w > 700 && Math.abs(v3.x) < 1.3 && Math.abs(v3.y) < 1.2) { const mx2 = 1 - 140 / w, my = 1 - 34 / h; v3.x = Math.max(-mx2, Math.min(mx2, v3.x)); v3.y = Math.max(-my, Math.min(my, v3.y)); } const vis = v3.z < 1 && Math.abs(v3.x) < 1.02 && Math.abs(v3.y) < 1.02 && (!lugar || dist < 150) && !(num && dist < 20) && !(pto && dist > 25 && dist < 190); o.e.style.visibility = vis ? 'visible' : 'hidden'; if (vis) o.e.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`; }
+    for (const o of rot) { if (o.e.hidden) continue; v3.copy(o.v).project(cam); const lugar = o.e.classList.contains('lugar') || o.e.classList.contains('livre'), num = o.e.classList.contains('num'), pto = o.e.classList.contains('ponto'); if (pto && w > 700 && Math.abs(v3.x) < 1.3 && Math.abs(v3.y) < 1.2) { const mx2 = 1 - 140 / w, my = 1 - 34 / h; v3.x = Math.max(-mx2, Math.min(mx2, v3.x)); v3.y = Math.max(-my, Math.min(my, v3.y)); } const vis = (!o.n || v4.copy(cam.position).sub(o.v).dot(o.n) > 0) && v3.z < 1 && Math.abs(v3.x) < 1.02 && Math.abs(v3.y) < 1.02 && (!lugar || dist < 150) && !(num && dist < 20) && !(pto && dist > 25 && dist < 190); o.e.style.visibility = vis ? 'visible' : 'hidden'; if (vis) o.e.style.transform = `translate(-50%,-50%) translate(${((v3.x + 1) / 2) * w}px,${((1 - v3.y) / 2) * h}px)`; }
     agulha.style.transform = `rotate(${ctl.getAzimuthalAngle()}rad)`;
   }
   let visivel = true, antes = 0; new IntersectionObserver(([e]) => { visivel = e.isIntersecting; pedir(); }).observe(palco);

@@ -950,3 +950,7 @@ body { font-size: 1.0625rem; line-height: 1.65; }
 .pp .c4-leg.livre::before { background: #23804d; }
 .c4-rot.livre { display: none; } .c4-palco.disp .c4-rot.livre { display: block; pointer-events: auto; min-width: 40px; padding: 5px 8px; border: 2px solid #fff; border-radius: 8px; background: #23804d; color: #fff; font-weight: 800; font-size: 0.74rem; cursor: pointer; }
 .pp .c4-lista button { background: #e6f4ec; color: #17633a; }
+
+/* Águas: indisponível em destaque (vermelho) no modo disponibilidade */
+[data-c4]:not(.pp) .c4-legenda .ind::before { background: #c0392b; }
+[data-c4]:not(.pp) .c4-palco.disp .c4-rot.indis { background: #c0392b; }
