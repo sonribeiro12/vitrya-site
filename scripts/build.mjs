@@ -26,6 +26,7 @@ const SITE = {
 };
 
 import { BLOCOS, FACES, face, modulo } from '../public/assets/js/cond4-dados.js';
+import { EU_TABELA, EU_PLANTAS } from '../public/assets/js/sim.js';
 import * as PPD from '../public/assets/js/pp-dados.js';
 const PORTAL = 'https://vitryaimoveis.com.br/';
 const EMP = [
@@ -56,11 +57,19 @@ const EMP = [
     cartao: ['Valor de referência R$ 350 mil', 'Renda de referência a partir de R$ 6.500'],
     img: 'sao-miguel', img2: 'sao-miguel-2',
   },
+  {
+    id: 'europa', slug: 'residencial-europa', nome: 'Residencial Europa II', local: 'Lucas do Rio Verde',
+    chamada: 'Apartamentos com elevador e piscina no Jardim Europa.',
+    resumo: 'Seis blocos ao lado do Residencial Europa I, perto da Prefeitura e das avenidas Brasil e Dall Alba. Os apartamentos do térreo têm jardim privativo e o decorado está aberto para visita.',
+    fatos: [['Plantas', '2 quartos com 61,32 m² ou 58,59 m², e 1 quarto adaptado (PCD) com 50,88 m²'], ['Valor', '2 quartos a partir de R$ 364.000,00'], ['Renda familiar', 'Acima de R$ 5.000'], ['Programa', 'Minha Casa Minha Vida Faixa 3 e Classe Média, ou SBPE'], ['Lazer', 'Piscina, beach tennis, playground e salão de festas'], ['Prédio', '6 blocos de 6 pavimentos, com elevador, portaria e vagas cobertas'], ['Construtora', 'BDR']],
+    pontos: ['Financiamento de até 80% do valor do imóvel', 'Prazo e parcela variam conforme a idade do comprador', 'Aceita FGTS e valor à vista para reduzir a entrada', `Valores da tabela de ${EU_TABELA}, que mudam conforme o andar`],
+    img: 'europa', img2: 'europa-2',
+  },
 ];
 
 const PERGUNTAS = [
   ['A simulação vale como aprovação de crédito?', 'Não. O resultado é uma estimativa comercial. A aprovação, os subsídios e os valores finais dependem da análise de crédito da Caixa e das condições vigentes de cada construtora.'],
-  ['Quais dados eu preciso para simular?', 'Nome do cliente, idade ou data de nascimento e renda bruta familiar. No Parque Primavera e no São Miguel, também se é o primeiro imóvel. Não pedimos CPF nem documentos para simular.'],
+  ['Quais dados eu preciso para simular?', 'Nome do cliente, idade ou data de nascimento e renda bruta familiar. No Parque Primavera, no São Miguel e no Europa II, também se é o primeiro imóvel. Não pedimos CPF nem documentos para simular.'],
   ['O site guarda os dados do meu cliente?', 'Não. O cálculo acontece no seu celular ou computador. Nada do que você digita no simulador é enviado ou armazenado pela Vitrya.'],
   ['Como envio a simulação para o cliente?', 'Toque em "Enviar no WhatsApp", escolha o contato e envie. Se preferir, copie o texto e cole onde quiser.'],
   ['Sou de outra imobiliária. Posso usar o simulador?', 'Pode. O simulador é aberto para corretores e imobiliárias. O site não pede nem guarda nome, telefone ou qualquer dado do seu cliente: o atendimento continua sendo seu.'],
@@ -70,7 +79,7 @@ const COND4 = '/aguas-do-cerrado/condominio-4/';
 const PP = '/parque-primavera/maquete/';
 
 // ── Menu principal ────────────────────────────────────────────────────────
-const DESTAQUE = { aguas: '448 unidades liberadas para 2027', primavera: 'Condomínio-clube com 2 quartos', saomiguel: 'Suíte e sacada para viver bem' };
+const DESTAQUE = { aguas: '448 unidades liberadas para 2027', primavera: 'Condomínio-clube com 2 quartos', saomiguel: 'Suíte e sacada para viver bem', europa: 'Decorado aberto para visita' };
 const FERRAMENTAS = [
   ['/aguas-do-cerrado/condominio-4/', 'Maquete do Condomínio 4', 'Mostre ao cliente o sol de cada apartamento', ''],
   ['/parque-primavera/maquete/', 'Maquete do Parque Primavera', 'Sol da manhã ou da tarde em cada apartamento', ''],
@@ -232,12 +241,18 @@ function simulador(inicial, nivel = 'h2') {
         <label><input type="radio" name="primeiro" id="sim-primeiro-nao" value="nao"><span>Não</span></label>
       </div>
     </div>
+    ${inicial === 'europa' ? `<div class="campo largo" data-campo="planta">
+      <span class="rotulo" id="rot-planta">Qual planta?</span>
+      <div class="simnao plantas" role="radiogroup" aria-labelledby="rot-planta">
+        ${[['t2', '2 quartos', '58,59 m²'], ['t1', '2 quartos', '61,32 m²'], ['t3', '1 quarto PCD', '50,88 m²']].map(([k, a, b], i) => `<label><input type="radio" name="planta" value="${k}"${i ? '' : ' checked'}><span>${a}<small>${b}<br>desde R$&nbsp;${(EU_PLANTAS[k].valor / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}&nbsp;mil</small></span></label>`).join('\n        ')}
+      </div>
+    </div>` : ''}
     <details class="extras" data-campo="extras" hidden>
-      <summary>Tem FGTS, valor à vista ou outro sinal?</summary>
+      <summary>${inicial === 'europa' ? 'Tem FGTS ou valor à vista?' : 'Tem FGTS, valor à vista ou outro sinal?'}</summary>
       <div class="campos">
         <div class="campo"><label for="sim-fgts">FGTS (R$)</label><input type="text" id="sim-fgts" inputmode="decimal" autocomplete="off"></div>
         <div class="campo"><label for="sim-avista">À vista (R$)</label><input type="text" id="sim-avista" inputmode="decimal" autocomplete="off"></div>
-        <div class="campo largo"><label for="sim-sinal">Sinal desejado (R$)</label><input type="text" id="sim-sinal" inputmode="decimal" autocomplete="off"><span class="dica">Em branco, usa o sinal padrão do empreendimento.</span></div>
+        <div class="campo largo" data-campo="sinal"><label for="sim-sinal">Sinal desejado (R$)</label><input type="text" id="sim-sinal" inputmode="decimal" autocomplete="off"><span class="dica">Em branco, usa o sinal padrão do empreendimento.</span></div>
       </div>
     </details>
   </div>
@@ -259,8 +274,8 @@ function simulador(inicial, nivel = 'h2') {
 }
 
 // Proposta para imprimir ou salvar em PDF (duas páginas A4). O app.js preenche os campos data-p.
-const LOGO = { aguas: 'aguas-logo', primavera: 'primavera-logo', saomiguel: 'saomiguel-logo' };
-const CAPA = { aguas: 'b-aguas', primavera: 'b-primavera', saomiguel: 'b-saomiguel' };
+const LOGO = { aguas: 'aguas-logo', primavera: 'primavera-logo', saomiguel: 'saomiguel-logo', europa: 'europa-logo' };
+const CAPA = { aguas: 'b-aguas', primavera: 'b-primavera', saomiguel: 'b-saomiguel', europa: 'b-europa' };
 function proposta(e) {
   const marcas = `<img class="p-vitrya" src="/assets/img/vitrya-oficial.png" alt="Vitrya Imóveis">`;
   const projeto = `<img class="p-projeto" src="/assets/img/${LOGO[e.id]}.png" alt="${e.nome}">`;
@@ -399,6 +414,7 @@ const HOME = {
   aguas: { foto: 'b-aguas', preco: ['Valor de referência', 'R$ 210 mil'], renda: 'até R$ 9.600', faixa: [0, 9600], frase: 'Bairro planejado, com ruas internas, praça e paisagismo.' },
   primavera: { foto: 'b-primavera', preco: ['Venda', 'R$ 279.713,77'], renda: 'a partir de R$ 5.000', faixa: [5000, 1e9], frase: 'Condomínio-clube com piscinas e 2 quartos.' },
   saomiguel: { foto: 'b-saomiguel', preco: ['Valor de referência', 'R$ 350 mil'], renda: 'a partir de R$ 6.500', faixa: [6500, 1e9], frase: 'Opções com suíte e sacada.' },
+  europa: { foto: 'b-europa', preco: ['2 quartos', 'desde R$ 364 mil'], renda: 'acima de R$ 5.000', faixa: [5001, 1e9], frase: 'Elevador, piscina e jardim privativo no térreo.' },
 };
 const SETA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -421,7 +437,7 @@ function heroHome() {
       </div>
       <div class="hm-opcoes">
         ${EMP.map((e) => `<a href="/${e.slug}/#simulador" target="_blank" rel="noopener" data-op="${e.id}" data-de="${HOME[e.id].faixa[0]}" data-ate="${HOME[e.id].faixa[1]}">
-          <span><strong>${e.nome.replace(' Residence', '')}</strong><small>${HOME[e.id].renda.replace(/^./, (l) => l.toUpperCase()).replace('$ ', () => '$\u00a0')}</small></span>
+          <span><strong>${e.nome.replace(' Residence', '').replace('Residencial ', '')}</strong><small>${HOME[e.id].renda.replace(/^./, (l) => l.toUpperCase()).replace('$ ', () => '$\u00a0')}</small></span>
           <b>Simular ${SETA}</b>
         </a>`).join('\n        ')}
       </div>
@@ -435,7 +451,7 @@ function enderecos() {
   const livres = livresHoje();
   return `<section class="hm-sec" id="empreendimentos">
   <div class="hm-larg">
-    <div class="hm-cab"><h2>Três endereços para morar em Lucas</h2><p>Abra um deles para ver as condições e simular.</p></div>
+    <div class="hm-cab"><h2>Quatro endereços para morar em Lucas</h2><p>Abra um deles para ver as condições e simular.</p></div>
     <div class="hm-grade">
       ${EMP.map((e) => { const h = HOME[e.id], l = livres[e.id]; return `<a class="hm-cartao" href="/${e.slug}/">
         <img src="/assets/img/${h.foto}.webp" alt="Imagem ilustrativa do ${e.nome}" width="1600" height="900" loading="lazy">
@@ -499,7 +515,7 @@ function duvidasHome() {
 
 const inicio = `${cabeca({
   titulo: 'Vitrya Imóveis',
-  descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde: Águas do Cerrado, Parque Primavera e São Miguel. Resultado pronto para o WhatsApp. Aberto para corretores e imobiliárias.',
+  descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde: Águas do Cerrado, Parque Primavera, São Miguel e Europa II. Resultado pronto para o WhatsApp. Aberto para corretores e imobiliárias.',
   caminho: '/', jsonld: [negocio, faq],
 }).replace('<link rel="stylesheet" href="/assets/css/site.css">', '<link rel="stylesheet" href="/assets/css/site.css">\n<link rel="stylesheet" href="/assets/css/home.css">')
   .replace('<body>', '<body class="home">')

@@ -4,6 +4,7 @@ const EXEMPLOS = {
   aguas: { nome: 'Maria', idade: '31', renda: '3.400' },
   primavera: { nome: 'Maria', idade: '31', renda: '6.000', primeiro: 'sim' },
   saomiguel: { nome: 'Maria', nascimento: '1991-06-01', renda: '7.500', primeiro: 'sim' },
+  europa: { nome: 'Maria', nascimento: '1991-06-01', renda: '8.000', primeiro: 'sim' },
   santoangelo: { nome: 'Maria', idade: '31', renda: '3.500' },
 };
 
@@ -46,6 +47,7 @@ function montar(form) {
       nascimento: $('#sim-nasc').value,
       renda: lerValor($('#sim-renda').value),
       primeiro: primeiro ? primeiro.value === 'sim' : null,
+      planta: form.querySelector('input[name="planta"]:checked')?.value,
       fgts: opcional('#sim-fgts') ?? 0,
       avista: opcional('#sim-avista') ?? 0,
       sinalDesejado: opcional('#sim-sinal'),

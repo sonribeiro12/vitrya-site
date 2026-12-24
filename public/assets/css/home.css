@@ -63,9 +63,8 @@
 .hm-dados { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .35); font-weight: 750; }
 .hm-dados small { display: block; font-weight: 500; font-size: .84rem; color: #d5dfee; }
 @media (min-width: 900px) {
-  .hm-grade { grid-template-columns: 7fr 6fr; grid-template-rows: 316px 316px; }
-  .hm-cartao { min-height: 0; } .hm-cartao:first-child { grid-row: span 2; } .hm-cartao:first-child .hm-info { padding: 32px; }
-  .hm-cartao:first-child .hm-info > strong { font-size: 2.7rem; }
+  .hm-grade { grid-template-columns: 7fr 6fr; grid-template-rows: 380px 380px; }
+  .hm-cartao { min-height: 0; }
 }
 .hm-outros { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 16px; padding: 22px 26px; border-radius: 16px; background: #f3f6fb; color: var(--tinta); text-decoration: none; font-size: 1.06rem; }
 .hm-outros:hover { background: #e7edf7; } .hm-outros strong { color: var(--azul-noite); }

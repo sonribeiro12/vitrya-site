@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aguas, primavera, saoMiguel, santoAngelo, lerValor } from '../public/assets/js/sim.js';
+import { aguas, primavera, saoMiguel, santoAngelo, europa, EU_PLANTAS, lerValor } from '../public/assets/js/sim.js';
 
 const perto = (a, b, tol = 0.011) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
 // sinal + parcelas uniformes = entrada final (tolerância: meio centavo por parcela)
@@ -131,4 +131,31 @@ test('Águas do Cerrado: subsídio municipal do terreno por faixa de renda', asy
   assert.doesNotMatch(t(7000), /municipal/);
   // o subsídio municipal não é abatido da entrada
   assert.equal(aguas({ nome: 'Ana', idade: 30, renda: 2850 }).entradaFinal, 42000 - 2529 - 25000);
+});
+
+test('Residencial Europa II', () => {
+  const hoje = new Date(2026, 11, 24);
+  const base = { nome: 'Rui', nascimento: '1991-06-01', primeiro: true, hoje };
+  const fator = (j, n) => { const i = j / 1200; return (1 - (1 + i) ** -n) / i; };
+  let r = europa({ ...base, renda: 8000 });
+  assert.equal(r.programa, 'Minha Casa Minha Vida'); assert.equal(r.prazo, 420);
+  perto(r.financiado, 291200); perto(r.entradaFinal, 72800); // 80% de 364.000
+  assert.ok(r.parcFin > 291200 / fator(7.66, 420) && r.parcFin < 291200 / fator(7.66, 420) * 1.06);
+  // toda planta, renda e idade: entrada + financiado = valor, teto de 80%, parcela dentro da renda
+  for (const planta of Object.keys(EU_PLANTAS)) for (const renda of [5001, 6000, 7500, 9600, 9601, 13000, 13001, 25000]) for (const ano of [2000, 1985, 1975, 1965, 1955]) for (const primeiro of [true, false]) {
+    const x = europa({ ...base, renda, planta, primeiro, nascimento: `${ano}-06-01` });
+    assert.equal(x.ok, true, `${planta} ${renda} ${ano} ${primeiro}: ${x.mensagem}`);
+    perto(x.financiado + x.entradaFinal, x.valor); assert.ok(x.financiado <= x.valor * 0.8 + 0.01);
+    assert.ok(x.parcFin <= renda * 0.31, `${x.parcFin} para ${renda}`);
+    assert.ok(2026.98 - (ano + 0.41) + x.prazo / 12 < 80.05);
+  }
+  assert.match(europa({ ...base, renda: 9601 }).programa, /Classe Média/);
+  assert.equal(europa({ ...base, renda: 9600 }).programa, 'Minha Casa Minha Vida');
+  assert.equal(europa({ ...base, renda: 8000, primeiro: false }).programa, 'SBPE');
+  assert.equal(europa({ ...base, renda: 5000 }).ok, false);
+  assert.equal(europa({ ...base, renda: 8000, nascimento: '' }).ok, false);
+  r = europa({ ...base, renda: 8000, fgts: 20000, avista: 10000 }); perto(r.entradaFinal, 42800);
+  assert.match(r.texto, /a combinar com a construtora/); assert.doesNotMatch(r.texto, /undefined|NaN/);
+  let antes = Infinity;
+  for (const renda of [5200, 6000, 7000, 8000]) { const x = europa({ ...base, renda }); assert.ok(x.entradaFinal <= antes); antes = x.entradaFinal; }
 });

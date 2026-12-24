@@ -226,13 +226,13 @@ const fatorPrice = (jurosAno, n) => { const i = jurosAno / 1200; return (1 - (1 
 // Fora das âncoras (perfil, regra 7, passo 5): parte do ponto mais próximo e mantém o mesmo
 // comprometimento de renda e os mesmos encargos dele; o valor financiado sai da tabela Price
 // na taxa do programa. Assim a parcela cai com a renda e a entrada sobe, nunca o contrário.
-function smAproximar(renda, juros, base, jurosBase = juros, prazo = base[1]) {
+function smAproximar(renda, juros, base, jurosBase = juros, prazo = base[1], teto = 280000, valor = 350000) {
   const [rb, nb, eb, pb] = base;
   const encargos = pb - (350000 - eb) / fatorPrice(jurosBase, nb);
   let parcela = (pb / rb) * renda;
   let fin = Math.floor(fatorPrice(juros, prazo) * (parcela - encargos) * 100) / 100;
-  if (fin >= 280000) { fin = 280000; parcela = 280000 / fatorPrice(juros, prazo) + encargos; }
-  return { prazo, fin, entrada: r2(350000 - fin), parcela: ceil2(parcela) };
+  if (fin >= teto) { fin = teto; parcela = teto / fatorPrice(juros, prazo) + encargos; }
+  return { prazo, fin, entrada: r2(valor - fin), parcela: ceil2(parcela) };
 }
 
 export function saoMiguel({ nome, nascimento, renda, primeiro, fgts = 0, avista = 0, sinalDesejado = null, hoje = new Date() }) {
@@ -410,9 +410,87 @@ export function santoAngelo({ nome, idade, renda }) {
   };
 }
 
+/* ───────────── Residencial Europa II ───────────── */
+// Menor preço de cada planta na tabela da construtora enviada aos corretores em 10/11/2026.
+export const EU_TABELA = '10/11/2026';
+export const EU_PLANTAS = {
+  t2: { nome: 'Tipo 2, 2 quartos, 58,59 m²', valor: 364000 },
+  t1: { nome: 'Tipo 1, 2 quartos, 61,32 m²', valor: 380640 },
+  t3: { nome: 'Tipo 3, 1 quarto adaptado (PCD), 50,88 m²', valor: 332800 },
+};
+// Não há simulações da Caixa deste empreendimento para calibrar. O cálculo usa a tabela Price com
+// as taxas, o comprometimento de renda e os encargos do perfil do São Miguel, e financia até 80%.
+// A forma de parcelar a entrada ainda não foi informada pela construtora: mostramos só o total.
+export function europa({ nome, nascimento, renda, primeiro, planta = 't2', fgts = 0, avista = 0, hoje = new Date() }) {
+  if (!nascimento) return recusa('Informe a data de nascimento do comprador mais velho.');
+  if (!(renda > 0)) return recusa('Informe a renda bruta familiar.');
+  if (primeiro !== true && primeiro !== false) return recusa('Informe se é o primeiro imóvel.');
+  const id = idadeEm(nascimento, hoje);
+  if (!(id.anos >= 18) || id.anos > 110) return recusa('Confira a data de nascimento. O comprador precisa ter 18 anos ou mais.');
+  if (primeiro && renda <= 5000) return recusa('Com renda até R$ 5.000 o valor do Europa II passa do limite do Minha Casa Minha Vida para essa faixa. Simule o Águas do Cerrado.');
+  const pl = EU_PLANTAS[planta] || EU_PLANTAS.t2;
+  const prog = !primeiro || renda > 13000 ? 'SBPE' : renda <= 9600 ? 'FGTS' : 'CM';
+  const faixa = id.anos <= 45 ? 'A' : id.anos <= 57 ? 'B' : 'C';
+  const teto = r2(pl.valor * 0.8);
+  const prazoMax = Math.ceil((80 - id.exata) * 12 - 1e-9) - 1;
+  if (prazoMax < 12) return recusa('Pela idade informada, o prazo do financiamento fica curto demais para a referência. É necessária uma simulação atual da Caixa.');
+  const cheio = prog === 'SBPE' ? 360 : 420;
+  const prazo = Math.min(cheio, prazoMax);
+  const propria = SM[prog][faixa];
+  const base = (propria || SM.CM[faixa])[0];
+  const est = smAproximar(renda, SM_JUROS[prog], base, propria ? SM_JUROS[prog] : SM_JUROS.CM, prazo, teto, pl.valor);
+  if (!(est.fin > 0)) return recusa('Pela referência, essa renda não alcança financiamento para este imóvel. É necessária uma simulação atual da Caixa.');
+  const fgtsUsado = Math.min(Math.max(0, fgts || 0), est.entrada);
+  const avistaUsado = Math.min(Math.max(0, avista || 0), r2(est.entrada - fgtsUsado));
+  const final = Math.max(0, r2(est.entrada - fgtsUsado - avistaUsado));
+  const temExtra = fgtsUsado > 0 || avistaUsado > 0;
+  const curto = prazo < cheio;
+  const linhas = [
+    `Perfeito, ${nome}! Pelo seu perfil, a simulação fica assim no *RESIDENCIAL EUROPA II*:`,
+    '',
+    '*SIMULAÇÃO – RESIDENCIAL EUROPA II (estimativa)*',
+    '',
+    `👤 *Nome:* ${nome}`,
+    `📅 *Idade:* ${id.anos} anos`,
+    `💰 *Renda familiar:* R$ ${brl(renda)}`,
+    `🏠 *Primeiro imóvel:* ${primeiro ? 'Sim' : 'Não'}`,
+    '',
+    `📐 *Planta:* ${pl.nome}`,
+    `🏡 *Valor a partir de:* R$ ${brl(pl.valor)} (tabela de ${EU_TABELA}; muda conforme o andar)`,
+    `📌 *Programa estimado:* ${SM_NOME[prog]}`,
+    '',
+    `💸 *Entrada estimada:* R$ ${brl(est.entrada)}`,
+    temExtra ? '' : null,
+    fgtsUsado > 0 ? `✅ *FGTS considerado:* R$ ${brl(fgtsUsado)}` : null,
+    avistaUsado > 0 ? `✅ *Valor à vista considerado:* R$ ${brl(avistaUsado)}` : null,
+    temExtra ? `➡️ *Entrada final a pagar:* R$ ${brl(final)}` : null,
+    final > 0 ? '🧾 *Forma de pagamento da entrada:* a combinar com a construtora' : null,
+    '',
+    '🏦 *Financiamento Caixa (referência):*',
+    `💰 *Valor financiado:* R$ ${brl(est.fin)}`,
+    `📆 *Prazo:* ${prazo} meses${curto ? ' (ajustado pela idade)' : ''}`,
+    `💸 *1ª parcela estimada:* R$ ${brl(est.parcela)} *(pode variar na análise final)*`,
+    '',
+    AVISO,
+    '📲 Se quiser, eu posso ajustar agora considerando *FGTS* ou uma *entrada maior* para te mostrar a melhor condição.',
+  ];
+  return {
+    ok: true, empreendimento: 'Residencial Europa II', programa: SM_NOME[prog], valor: pl.valor, prazo, financiado: est.fin,
+    entradaFinal: final, parcFin: est.parcela, avisos: [curto ? `Prazo ajustado pela idade: ${prazo} meses.` : null].filter(Boolean),
+    resumo: [
+      ['Entrada a pagar', final],
+      ['1ª parcela do financiamento', est.parcela],
+      ['Valor financiado', est.fin],
+      ['Valor do imóvel a partir de', pl.valor],
+    ],
+    texto: linhas.filter((l) => l !== null).join('\n'),
+  };
+}
+
 export const EMPREENDIMENTOS = {
   aguas: { nome: 'Águas do Cerrado', calc: aguas, campos: ['idade'] },
-  primavera: { nome: 'Parque Primavera', calc: primavera, campos: ['idade', 'primeiro', 'extras'] },
-  saomiguel: { nome: 'São Miguel Residence', calc: saoMiguel, campos: ['nascimento', 'primeiro', 'extras'] },
+  primavera: { nome: 'Parque Primavera', calc: primavera, campos: ['idade', 'primeiro', 'extras', 'sinal'] },
+  saomiguel: { nome: 'São Miguel Residence', calc: saoMiguel, campos: ['nascimento', 'primeiro', 'extras', 'sinal'] },
+  europa: { nome: 'Residencial Europa II', calc: europa, campos: ['nascimento', 'primeiro', 'planta', 'extras'] },
   santoangelo: { nome: 'Residencial Santo Ângelo', calc: santoAngelo, campos: ['idade'] },
 };

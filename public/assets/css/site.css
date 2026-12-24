@@ -954,3 +954,8 @@ body { font-size: 1.0625rem; line-height: 1.65; }
 /* Águas: indisponível em destaque (vermelho) no modo disponibilidade */
 [data-c4]:not(.pp) .c4-legenda .ind::before { background: #c0392b; }
 [data-c4]:not(.pp) .c4-palco.disp .c4-rot.indis { background: #c0392b; }
+
+.simnao.plantas { display: grid; grid-template-columns: repeat(3, 1fr); }
+.simnao.plantas span { flex-direction: column; height: 100%; padding: 10px 8px; text-align: center; line-height: 1.3; }
+.simnao.plantas small { font-weight: 500; font-size: .84rem; margin-top: 3px; }
+@media (max-width: 480px) { .simnao.plantas { grid-template-columns: 1fr; } .simnao.plantas span { padding: 9px 12px; } }
