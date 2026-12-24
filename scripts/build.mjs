@@ -295,37 +295,6 @@ function proposta(e) {
 </div>`;
 }
 
-function cartoes() {
-  return EMP.map((e) => `<article class="cartao">
-      <a class="foto" href="/${e.slug}/#simulador" target="_blank" rel="noopener" aria-label="Simular ${e.nome} (abre em outra aba)">
-        <img src="/assets/img/${e.img}.webp" alt="Imagem artística do ${e.nome}, em ${e.local}" width="960" height="540" loading="lazy">
-        <span class="local">${e.local}</span>
-        <span class="etiqueta">${e.cartao[0]}</span>
-      </a>
-      <div class="corpo">
-        <h3>${e.nome}</h3>
-        <p>${e.chamada}</p>
-        <p class="renda">${e.cartao[1]}</p>
-        <div class="links">
-          <a class="botao primario" href="/${e.slug}/#simulador" target="_blank" rel="noopener">Simular ${e.nome.replace(' Residence', '')} <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </article>`).join('\n    ');
-}
-
-function imoveis() {
-  return `<section class="portal" id="imoveis">
-  <div class="faixa">
-    <div>
-      <span class="sobre">Venda e aluguel</span>
-      <h2>Conheça nossos imóveis</h2>
-      <p>Imóveis para comprar ou alugar em ${SITE.cidade}, no site oficial da ${SITE.nome}.</p>
-    </div>
-    <a class="botao claro" href="${PORTAL}" target="_blank" rel="noopener">Ver imóveis em vitryaimoveis.com.br <span aria-hidden="true">↗</span></a>
-  </div>
-</section>`;
-}
-
 function parceiro() {
   return `<section class="secao parcerias" id="parcerias">
   <div class="faixa">
@@ -390,49 +359,10 @@ function noticias() {
 </section>`;
 }
 
-const QUADROS = [
-  { id: 'aguas', aba: 'Águas do Cerrado', arte: 'arte-aguas-v2', arteM: 'arte-aguas-m-v2', alt: 'Águas do Cerrado, Lucas do Rio Verde: 448 unidades liberadas para 2027. Seu novo endereço começa com planejamento.', ilha: true },
-  { id: 'primavera', aba: 'Parque Primavera', arte: 'arte-primavera-v2', arteM: 'arte-primavera-m-v2', alt: 'Parque Primavera, Lucas do Rio Verde: condomínio-clube com 2 quartos. Piscinas, espaço gourmet e lazer para a família.' },
-  { id: 'saomiguel', aba: 'São Miguel', arte: 'arte-saomiguel-v2', arteM: 'arte-saomiguel-m-v2', alt: 'São Miguel Residence, Lucas do Rio Verde: suíte e sacada para viver bem. Arquitetura contemporânea, paisagismo e lazer.' },
-].map((q) => ({ ...q, emp: EMP.find((e) => e.id === q.id) }));
-
-function vitrine() {
-  const link = (q) => `/${q.emp.slug}/#simulador`;
-  const quadros = QUADROS.map((q, i) => `<article class="quadro${i === 0 ? ' ativo' : ''}${q.arte ? ' arte' : ''}"${q.arte ? ` style="--fundo:url(/assets/img/${q.arte}.webp)"` : ''} data-quadro id="quadro-${i}" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${QUADROS.length}: ${q.aba}">
-      ${q.arte
-        ? `<a href="${link(q)}" target="_blank" rel="noopener"><picture><source media="(min-width: 720px)" srcset="/assets/img/${q.arte}.webp"><img class="fundo" src="/assets/img/${q.arteM || q.arte}.webp" alt="${q.alt}" width="2000" height="857" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}></picture></a>`
-        : `<picture><source media="(min-width: 720px)" srcset="/assets/img/${q.img}.webp"><img class="fundo" src="/assets/img/${q.img}-m.webp" alt="Imagem artística do ${q.emp.nome}" width="900" height="506" loading="lazy"></picture>
-      <div class="veu"></div>
-      <div class="letreiro">
-        <span class="trilho">${q.trilho}</span>
-        <p class="nome">${q.emp.nome}</p>
-        <p class="grito">${q.grito}</p>
-        <p class="apoio">${q.apoio}</p>
-      </div>`}
-    </article>`).join('\n    ');
-  const barras = QUADROS.map((q, i) => `<div class="barra" data-painel="${i}"${i ? ' hidden' : ''}>
-      <div><strong>${q.emp.nome}</strong><span>Simulação sem cadastro. Consulte a disponibilidade com a ${SITE.nome}.</span></div>
-      <a class="botao primario" href="${link(q)}" target="_blank" rel="noopener">Conhecer e simular <span aria-hidden="true">↗</span></a>
-    </div>`).join('\n    ');
-  return `<section class="vitrine" data-vitrine aria-roledescription="carrossel" aria-label="Destaques">
-  <div class="moldura">
-    <div class="palco">
-    ${quadros}
-      <button class="seta antes" type="button" data-anterior aria-label="Destaque anterior">‹</button>
-      <button class="seta depois" type="button" data-proximo aria-label="Próximo destaque">›</button>
-    </div>
-    ${barras}
-    <div class="abas" role="tablist" aria-label="Escolher destaque">
-      ${QUADROS.map((q, i) => `<button type="button" role="tab" data-aba aria-controls="quadro-${i}" aria-selected="${i === 0}">${q.aba}</button>`).join('\n      ')}
-    </div>
-  </div>
-</section>`;
-}
-
 function chamadaPP() {
   return `<section class="c4-chamada">
   <div class="faixa"><a href="${PP}">
-    <img src="/assets/img/pp-capa.webp" alt="Maquete 3D do Parque Primavera com os apartamentos coloridos pelo sol da manhã e da tarde" width="1200" height="675" loading="lazy">
+    <img src="/assets/img/pp-capa.webp" alt="Maquete 3D do Parque Primavera vista do alto" width="1200" height="675" loading="lazy">
     <span class="c4-ch-txt"><span class="sobre">Parque Primavera · ViaSul</span>
     <strong>Sol da manhã ou sol da tarde?</strong>
     <span>Gire a maquete dos 28 blocos, escolha o apartamento e veja a que horas o sol bate na janela.</span>
@@ -444,7 +374,7 @@ function chamadaPP() {
 function chamadaCond4(home) {
   return `<section class="c4-chamada${home ? ' na-home' : ''}">
   <div class="faixa"><a href="${COND4}">
-    <img src="/assets/img/cond4-capa.webp" alt="Maquete 3D do Condomínio 4 com os apartamentos coloridos pela posição do sol" width="1200" height="675" loading="lazy">
+    <img src="/assets/img/cond4-capa.webp" alt="Maquete 3D do Condomínio 4 vista do alto" width="1200" height="675" loading="lazy">
     <span class="c4-ch-txt"><span class="sobre">Águas do Cerrado · Condomínio 4</span>
     <strong>Ande pelo condomínio antes de ele existir</strong>
     <span>Gire a maquete, escolha o bloco e veja a que horas o sol bate em cada apartamento.</span>
@@ -453,55 +383,134 @@ function chamadaCond4(home) {
 </section>`;
 }
 
+// ── Página inicial ───────────────────────────────────────────────────────
+// Disponibilidade lida dos espelhos diários (Ilha e Dommus) na hora de montar o site.
+const lerSituacao = (arq) => { try { return JSON.parse(readFileSync(join(PUBLIC, 'assets', arq), 'utf8')); } catch { return null; } };
+const contar = (o) => Object.values(o || {}).reduce((n, l) => n + l.length, 0);
+function livresHoje() {
+  const c4 = lerSituacao('cond4-situacao.json'), pp = lerSituacao('pp-situacao.json');
+  const dia = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Cuiaba', day: '2-digit', month: '2-digit' });
+  return {
+    aguas: c4 && [`${448 - contar(c4.indisponiveis)} livres no Condomínio 4`, dia(c4.atualizado)],
+    primavera: pp && [`${contar(pp.disponiveis)} livres`, dia(pp.atualizado)],
+  };
+}
+const HOME = {
+  aguas: { foto: 'b-aguas', preco: ['Valor de referência', 'R$ 210 mil'], renda: 'até R$ 9.600', faixa: [0, 9600], frase: 'Bairro planejado, com ruas internas, praça e paisagismo.' },
+  primavera: { foto: 'b-primavera', preco: ['Venda', 'R$ 279.713,77'], renda: 'a partir de R$ 5.000', faixa: [5000, 1e9], frase: 'Condomínio-clube com piscinas e 2 quartos.' },
+  saomiguel: { foto: 'b-saomiguel', preco: ['Valor de referência', 'R$ 350 mil'], renda: 'a partir de R$ 6.500', faixa: [6500, 1e9], frase: 'Opções com suíte e sacada.' },
+};
+const SETA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function heroHome() {
+  return `<section class="hm-hero" data-renda>
+  <div class="hm-fotos" aria-hidden="true">
+    ${EMP.map((e, i) => `<picture data-foto="${e.id}"${i ? '' : ' class="on"'}><source media="(min-width: 720px)" srcset="/assets/img/${HOME[e.id].foto}.webp"><img src="/assets/img/${HOME[e.id].foto}-m.webp" alt="" width="1600" height="900" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>`).join('\n    ')}
+  </div>
+  <div class="hm-larg hm-titulo">
+    <h1>Encontre o apartamento que combina com a sua renda</h1>
+    <p>Minha Casa Minha Vida em ${SITE.cidade}, com entrada e parcela estimadas na hora.</p>
+  </div>
+  <div class="hm-larg">
+    <div class="hm-busca">
+      <div class="hm-renda">
+        <label for="hm-renda">Renda da família por mês</label>
+        <output for="hm-renda" data-valor>R$ 4.000</output>
+        <input id="hm-renda" type="range" min="1500" max="15000" step="100" value="4000">
+        <span class="hm-pontas"><span>R$ 1.500</span><span>R$ 15.000</span></span>
+      </div>
+      <div class="hm-opcoes">
+        ${EMP.map((e) => `<a href="/${e.slug}/#simulador" target="_blank" rel="noopener" data-op="${e.id}" data-de="${HOME[e.id].faixa[0]}" data-ate="${HOME[e.id].faixa[1]}">
+          <span><strong>${e.nome.replace(' Residence', '')}</strong><small>${HOME[e.id].renda.replace(/^./, (l) => l.toUpperCase()).replace('$ ', () => '$\u00a0')}</small></span>
+          <b>Simular ${SETA}</b>
+        </a>`).join('\n        ')}
+      </div>
+    </div>
+    <p class="hm-legal">Sem cadastro e sem CPF. Estimativa sujeita à análise de crédito. Imagens ilustrativas.</p>
+  </div>
+</section>`;
+}
+
+function enderecos() {
+  const livres = livresHoje();
+  return `<section class="hm-sec" id="empreendimentos">
+  <div class="hm-larg">
+    <div class="hm-cab"><h2>Três endereços para morar em Lucas</h2><p>Abra um deles para ver as condições e simular.</p></div>
+    <div class="hm-grade">
+      ${EMP.map((e) => { const h = HOME[e.id], l = livres[e.id]; return `<a class="hm-cartao" href="/${e.slug}/">
+        <img src="/assets/img/${h.foto}.webp" alt="Imagem ilustrativa do ${e.nome}" width="1600" height="900" loading="lazy">
+        ${l ? `<span class="hm-livres">${l[0]}<small>conferido em ${l[1]}</small></span>` : ''}
+        <span class="hm-info">
+          <strong>${e.nome}</strong><span>${h.frase}</span>
+          <span class="hm-dados"><span><small>${h.preco[0]}</small>${h.preco[1]}</span><span><small>Renda da família</small>${h.renda}</span></span>
+        </span>
+      </a>`; }).join('\n      ')}
+    </div>
+    <a class="hm-outros" id="imoveis" href="${PORTAL}" target="_blank" rel="noopener"><span><strong>Procura casa, terreno ou aluguel?</strong> Veja os outros imóveis da ${SITE.nome}.</span>${SETA}</a>
+  </div>
+</section>`;
+}
+
+function maquetesHome() {
+  return `<section class="hm-3d">
+  <div class="hm-larg">
+    <div class="hm-3d-txt">
+      <h2>Veja o sol entrar antes de escolher o apartamento</h2>
+      <p>Nas maquetes 3D você gira o condomínio, passa as horas do dia e descobre se o apartamento pega sol da manhã ou da tarde. Dá para ver também quais ainda estão livres.</p>
+    </div>
+    <div class="hm-tela">
+      <video data-sol muted loop playsinline preload="none" poster="/assets/img/cond4-dia.webp" width="1280" height="720" aria-label="Maquete do Condomínio 4 com o sol passando do amanhecer ao fim da tarde"><source src="/assets/video/cond4-dia.mp4" type="video/mp4"></video>
+      <span class="hm-hora" data-hora aria-hidden="true">08:00</span>
+      <button type="button" class="hm-pausa" data-pausa>Pausar</button>
+    </div>
+    <div class="hm-maq">
+      <a href="${COND4}"><span><strong>Condomínio 4, Águas do Cerrado</strong><small>14 blocos, 448 apartamentos</small></span><b>Abrir maquete ${SETA}</b></a>
+      <a href="${PP}"><span><strong>Parque Primavera</strong><small>28 blocos, 448 apartamentos</small></span><b>Abrir maquete ${SETA}</b></a>
+    </div>
+  </div>
+</section>`;
+}
+
+function corretores() {
+  return `<section class="hm-sec hm-claro" id="parcerias">
+  <div class="hm-larg hm-dois">
+    <div class="hm-lado">
+      <h2>Corretores e imobiliárias usam junto</h2>
+      <p>O simulador é aberto. O texto sai neutro, pronto para o seu WhatsApp, e o seu cliente continua sendo seu.</p>
+      <a class="hm-link" href="${zap('Olá, Anderson! Vi o simulador da Vitrya e quero conversar sobre parceria.')}" target="_blank" rel="noopener">Conversar sobre parceria ${SETA}</a>
+    </div>
+    <div class="hm-linhas">
+      ${FERRAMENTAS.slice(2).map(([h, n, d]) => `<a href="${h}"><strong>${n}</strong><span>${d}</span>${SETA}</a>`).join('\n      ')}
+    </div>
+  </div>
+</section>`;
+}
+
+function duvidasHome() {
+  return `<section class="hm-sec" id="duvidas">
+  <div class="hm-larg hm-dois">
+    <div class="hm-lado"><h2>Antes de simular</h2><p>O que mais perguntam sobre a estimativa.</p></div>
+    <div class="hm-faq">
+      ${PERGUNTAS.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ')}
+    </div>
+  </div>
+</section>`;
+}
+
 const inicio = `${cabeca({
   titulo: 'Vitrya Imóveis',
   descricao: 'Simule o Minha Casa Minha Vida em Lucas do Rio Verde: Águas do Cerrado, Parque Primavera e São Miguel. Resultado pronto para o WhatsApp. Aberto para corretores e imobiliárias.',
   caminho: '/', jsonld: [negocio, faq],
-})}
-${vitrine()}
-<section class="secao branca" id="empreendimentos">
-  <div class="faixa">
-    <div class="cabecalho">
-      <span class="sobre">Simulador Minha Casa Minha Vida</span>
-      <h1 class="como-h2">Escolha o empreendimento para simular</h1>
-      <p>O simulador abre em outra aba, já com as regras do empreendimento. O resultado sai em texto pronto para enviar no WhatsApp.</p>
-    </div>
-    <div class="grade tres">
-    ${cartoes()}
-    </div>
-  </div>
-</section>
-${chamadaCond4(true)}
-<div class="numeros-faixa">
-  <div class="faixa">
-    <p><strong>448</strong><span>unidades liberadas para 2027 no Águas do Cerrado</span></p>
-    <p><strong>3</strong><span>empreendimentos em ${SITE.cidade}</span></p>
-    <p><strong>1 min</strong><span>para ter a estimativa pronta</span></p>
-    <p><strong>0</strong><span>cadastro, CPF ou dado guardado</span></p>
-  </div>
-</div>
-<section class="passos" id="como-funciona">
-  <div class="faixa">
-    <div class="cabecalho"><span class="sobre">Como funciona</span><h2>Da renda do cliente à mensagem pronta</h2></div>
-    <ol>
-      <li><strong>Escolha o empreendimento</strong><span>Pela renda: abaixo de R$ 5.000, Águas do Cerrado. Acima, Parque Primavera ou São Miguel.</span></li>
-      <li><strong>Informe nome, idade e renda</strong><span>Sem CPF e sem documentos. FGTS e valor à vista entram como opcionais.</span></li>
-      <li><strong>Envie no WhatsApp</strong><span>O texto sai formatado, com entrada, sinal, parcelas e a primeira prestação estimada.</span></li>
-    </ol>
-  </div>
-</section>
-${imoveis()}
+}).replace('<link rel="stylesheet" href="/assets/css/site.css">', '<link rel="stylesheet" href="/assets/css/site.css">\n<link rel="stylesheet" href="/assets/css/home.css">')
+  .replace('<body>', '<body class="home">')
+  .replace(/(<a href="\/" aria-label="[^"]+">)(<img [^>]+>)/, `$1$2<img class="lg-branco" src="/assets/img/vitrya-branco.png" alt="" width="640" height="229">`)}
+${heroHome()}
+${enderecos()}
+${maquetesHome()}
+${corretores()}
+${duvidasHome()}
 ${noticias()}
-<section class="secao" id="duvidas">
-  <div class="faixa">
-    <div class="cabecalho"><span class="sobre">Dúvidas</span><h2>Sobre o simulador</h2></div>
-    <div class="perguntas">
-      ${PERGUNTAS.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ')}
-    </div>
-  </div>
-</section>
-${parceiro()}
-${rodape()}`;
+${rodape().replace('<script type="module" src="/assets/js/app.js"></script>', '<script type="module" src="/assets/js/home.js"></script>')}`;
 
 function paginaEmp(e) {
   const titulo = `Vitrya | ${e.nome} em ${e.local}`;
@@ -1245,7 +1254,7 @@ function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
   mkdirSync(dirname(destino), { recursive: true });
   if (BASE && caminho.endsWith('.html')) conteudo = conteudo.replace(/(href|src)="\/(?!\/)/g, `$1="${BASE}/`);
-  if (caminho.endsWith('.html')) conteudo = conteudo.replace(/(\/assets\/(?:css\/site\.css|js\/(?:cond4|pp3d)\.js))"/g, (_, a) => `${a}?v=${createHash('sha1').update(readFileSync(join(PUBLIC, a))).digest('hex').slice(0, 8)}"`);
+  if (caminho.endsWith('.html')) conteudo = conteudo.replace(/(\/assets\/(?:css\/(?:site|home)\.css|js\/(?:cond4|pp3d|home)\.js))"/g, (_, a) => `${a}?v=${createHash('sha1').update(readFileSync(join(PUBLIC, a))).digest('hex').slice(0, 8)}"`);
   writeFileSync(destino, conteudo);
   console.log('ok', caminho, `${(Buffer.byteLength(conteudo) / 1024).toFixed(1)} kB`);
 }

@@ -135,54 +135,12 @@ function montar(form) {
   if (inicial) inicial.checked = true;
   ajustarCampos();
   sugerir();
+  // Renda escolhida na página inicial: fica só neste aparelho e é apagada depois de usada.
+  try {
+    const renda = Number(localStorage.getItem('vitrya-renda'));
+    localStorage.removeItem('vitrya-renda');
+    if (renda > 0) $('#sim-renda').value = renda.toLocaleString('pt-BR');
+  } catch { /* sem armazenamento: a pessoa digita */ }
 }
 
 for (const f of document.querySelectorAll('form[data-simulador]')) montar(f);
-
-// Vitrine: destaques que giram no topo. Sem JS, o primeiro quadro fica visível.
-for (const v of document.querySelectorAll('[data-vitrine]')) {
-  const quadros = [...v.querySelectorAll('[data-quadro]')];
-  const abas = [...v.querySelectorAll('[data-aba]')];
-  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let atual = 0, relogio = null, pausado = false;
-
-  const mostrar = (n, rolarAba = true) => {
-    atual = (n + quadros.length) % quadros.length;
-    quadros.forEach((q, i) => {
-      q.classList.toggle('ativo', i === atual);
-      q.toggleAttribute('inert', i !== atual);
-      const img = q.querySelector('img[loading="lazy"]');
-      if (img && Math.abs(i - atual) <= 1) img.loading = 'eager';
-    });
-    abas.forEach((a, i) => a.setAttribute('aria-selected', String(i === atual)));
-    for (const el of v.querySelectorAll('[data-painel]')) el.hidden = Number(el.dataset.painel) !== atual;
-    if (rolarAba) {
-      const faixa = abas[atual].parentElement;
-      faixa.scrollTo({ left: abas[atual].offsetLeft - faixa.offsetLeft - 16, behavior: calmo ? 'auto' : 'smooth' });
-    }
-  };
-  const agendar = () => {
-    clearInterval(relogio);
-    if (!pausado) relogio = setInterval(() => mostrar(atual + 1), 6000);
-  };
-
-  abas.forEach((a, i) => a.addEventListener('click', () => { mostrar(i); agendar(); }));
-  v.querySelector('[data-anterior]').addEventListener('click', () => { mostrar(atual - 1); agendar(); });
-  v.querySelector('[data-proximo]').addEventListener('click', () => { mostrar(atual + 1); agendar(); });
-  // Só o foco do teclado pausa; o mouse parado em cima não segura o giro.
-  v.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { pausado = true; agendar(); } });
-  v.addEventListener('focusout', () => { pausado = false; agendar(); });
-  document.addEventListener('visibilitychange', () => { pausado = document.hidden; agendar(); });
-
-  let x0 = null;
-  v.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  v.addEventListener('touchend', (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 45) { mostrar(atual + (dx < 0 ? 1 : -1)); agendar(); }
-    x0 = null;
-  }, { passive: true });
-
-  mostrar(0, false);
-  agendar();
-}
