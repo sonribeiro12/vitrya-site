@@ -21,8 +21,8 @@
 <link rel="icon" href="/assets/img/icone-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=8894dc50">
-<link rel="stylesheet" href="/assets/css/home.css?v=cca62f2d">
+<link rel="stylesheet" href="/assets/css/site.css?v=76679191">
+<link rel="stylesheet" href="/assets/css/home.css?v=095db6c6">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://vitryaimoveis.com/#vitrya","name":"Vitrya Imóveis","url":"https://vitryaimoveis.com/","image":"https://vitryaimoveis.com/assets/img/og.jpg","logo":"https://vitryaimoveis.com/assets/img/vitrya-oficial.png","telephone":"+5565992655583","sameAs":["https://www.instagram.com/ribeiroimoveislrv/"],"address":{"@type":"PostalAddress","addressLocality":"Lucas do Rio Verde","addressRegion":"MT","addressCountry":"BR"},"areaServed":[{"@type":"City","name":"Lucas do Rio Verde"}],"description":"Imobiliária em Lucas do Rio Verde com simulador Minha Casa Minha Vida aberto para corretores e imobiliárias."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"A simulação vale como aprovação de crédito?","acceptedAnswer":{"@type":"Answer","text":"Não. O resultado é uma estimativa comercial. A aprovação, os subsídios e os valores finais dependem da análise de crédito da Caixa e das condições vigentes de cada construtora."}},{"@type":"Question","name":"Quais dados eu preciso para simular?","acceptedAnswer":{"@type":"Answer","text":"Nome do cliente, idade ou data de nascimento e renda bruta familiar. No Parque Primavera, no São Miguel e no Europa II, também se é o primeiro imóvel. Não pedimos CPF nem documentos para simular."}},{"@type":"Question","name":"O site guarda os dados do meu cliente?","acceptedAnswer":{"@type":"Answer","text":"Não. O cálculo acontece no seu celular ou computador. Nada do que você digita no simulador é enviado ou armazenado pela Vitrya."}},{"@type":"Question","name":"Como envio a simulação para o cliente?","acceptedAnswer":{"@type":"Answer","text":"Toque em \"Enviar no WhatsApp\", escolha o contato e envie. Se preferir, copie o texto e cole onde quiser."}},{"@type":"Question","name":"Sou de outra imobiliária. Posso usar o simulador?","acceptedAnswer":{"@type":"Answer","text":"Pode. O simulador é aberto para corretores e imobiliárias. O site não pede nem guarda nome, telefone ou qualquer dado do seu cliente: o atendimento continua sendo seu."}}]}</script>
 </head>
@@ -39,7 +39,7 @@
           <div class="mn-painel mn-largo" id="sub-emp">
           <p class="mn-titulo">Destaques em Lucas do Rio Verde</p>
           <div class="mn-destaques">
-          <a class="mn-destaque" href="/aguas-do-cerrado/">
+          <a class="mn-destaque mn-principal" href="/aguas-do-cerrado/">
             <img src="/assets/img/aguas-do-cerrado.webp" alt="" width="960" height="540" loading="lazy">
             <span class="mn-selo">448 unidades liberadas para 2027</span>
             <strong>Águas do Cerrado</strong><small>Apartamentos pelo Minha Casa Minha Vida para sair do aluguel.</small>
@@ -60,8 +60,10 @@
             <strong>Residencial Europa II</strong><small>Apartamentos com elevador e piscina no Jardim Europa.</small>
           </a>
           </div>
+          <div class="mn-maquetes">
           <a class="mn-cond4" href="/aguas-do-cerrado/condominio-4/"><strong>Condomínio 4 em 3D</strong><small>Veja os blocos, os apartamentos e a posição do sol</small></a>
           <a class="mn-cond4" href="/parque-primavera/maquete/"><strong>Parque Primavera em 3D</strong><small>Sol da manhã ou da tarde em cada apartamento</small></a>
+          </div>
           </div>
         </li>
         <li><a href="https://vitryaimoveis.com.br/" target="_blank" rel="noopener">Imóveis</a></li>
@@ -98,6 +100,15 @@
     <h1>Encontre o apartamento que combina com a sua renda</h1>
     <p>Minha Casa Minha Vida em Lucas do Rio Verde, com entrada e parcela estimadas na hora.</p>
   </div>
+  <div class="hm-larg hm-passa" role="group" aria-label="Empreendimentos na foto">
+    <div class="hm-nomes"><p data-nome="aguas"><strong>Águas do Cerrado</strong><span>Bairro planejado, com ruas internas, praça e paisagismo.</span></p><p data-nome="primavera" hidden><strong>Parque Primavera</strong><span>Condomínio-clube com piscinas e 2 quartos.</span></p><p data-nome="saomiguel" hidden><strong>São Miguel Residence</strong><span>Opções com suíte e sacada.</span></p><p data-nome="europa" hidden><strong>Residencial Europa II</strong><span>Elevador, piscina e jardim privativo no térreo.</span></p></div>
+    <div class="hm-setas">
+      <button type="button" data-passo="-1" aria-label="Empreendimento anterior"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="hm-ponto" data-ir="aguas" aria-label="Ver Águas do Cerrado" aria-current="true"></button><button type="button" class="hm-ponto" data-ir="primavera" aria-label="Ver Parque Primavera"></button><button type="button" class="hm-ponto" data-ir="saomiguel" aria-label="Ver São Miguel Residence"></button><button type="button" class="hm-ponto" data-ir="europa" aria-label="Ver Residencial Europa II"></button>
+      <button type="button" data-passo="1" aria-label="Próximo empreendimento"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="hm-parar" data-parar>Pausar</button>
+    </div>
+  </div>
   <div class="hm-larg">
     <div class="hm-busca">
       <div class="hm-renda">
@@ -107,19 +118,19 @@
         <span class="hm-pontas"><span>R$ 1.500</span><span>R$ 15.000</span></span>
       </div>
       <div class="hm-opcoes">
-        <a href="/aguas-do-cerrado/#simulador" target="_blank" rel="noopener" data-op="aguas" data-de="0" data-ate="9600">
-          <span><strong>Águas do Cerrado</strong><small>Até R$ 9.600</small></span>
+        <a class="hm-chefe" href="/aguas-do-cerrado/#simulador" target="_blank" rel="noopener" data-foco="6400" data-op="aguas" data-de="0" data-ate="9600">
+          <span><strong>Águas do Cerrado</strong><small>Até R$ 9.600<em>448 unidades liberadas para 2027</em></small></span>
           <b>Simular <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
         </a>
-        <a href="/parque-primavera/#simulador" target="_blank" rel="noopener" data-op="primavera" data-de="5000" data-ate="1000000000">
+        <a href="/parque-primavera/#simulador" target="_blank" rel="noopener" data-foco="9600" data-op="primavera" data-de="5000" data-ate="1000000000">
           <span><strong>Parque Primavera</strong><small>A partir de R$ 5.000</small></span>
           <b>Simular <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
         </a>
-        <a href="/sao-miguel/#simulador" target="_blank" rel="noopener" data-op="saomiguel" data-de="6500" data-ate="1000000000">
+        <a href="/sao-miguel/#simulador" target="_blank" rel="noopener" data-foco="12500" data-op="saomiguel" data-de="6500" data-ate="1000000000">
           <span><strong>São Miguel</strong><small>A partir de R$ 6.500</small></span>
           <b>Simular <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
         </a>
-        <a href="/residencial-europa/#simulador" target="_blank" rel="noopener" data-op="europa" data-de="5001" data-ate="1000000000">
+        <a href="/residencial-europa/#simulador" target="_blank" rel="noopener" data-foco="1000000000" data-op="europa" data-de="5001" data-ate="1000000000">
           <span><strong>Europa II</strong><small>Acima de R$ 5.000</small></span>
           <b>Simular <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></b>
         </a>
@@ -286,6 +297,6 @@
   </div>
 </footer>
 <script type="module" src="/assets/js/menu.js"></script>
-<script type="module" src="/assets/js/home.js?v=66bd362e"></script>
+<script type="module" src="/assets/js/home.js?v=eccc591d"></script>
 </body>
 </html>

@@ -90,7 +90,7 @@ const FERRAMENTAS = [
 ];
 function menu() {
   const seta = '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const destaques = EMP.map((e) => `<a class="mn-destaque" href="/${e.slug}/">
+  const destaques = EMP.map((e, i) => `<a class="mn-destaque${i ? '' : ' mn-principal'}" href="/${e.slug}/">
             <img src="/assets/img/${e.img}.webp" alt="" width="960" height="540" loading="lazy">
             <span class="mn-selo">${DESTAQUE[e.id]}</span>
             <strong>${e.nome}</strong><small>${e.chamada}</small>
@@ -106,8 +106,10 @@ function menu() {
           <div class="mn-destaques">
           ${destaques}
           </div>
+          <div class="mn-maquetes">
           <a class="mn-cond4" href="${COND4}"><strong>Condomínio 4 em 3D</strong><small>Veja os blocos, os apartamentos e a posição do sol</small></a>
           <a class="mn-cond4" href="${PP}"><strong>Parque Primavera em 3D</strong><small>Sol da manhã ou da tarde em cada apartamento</small></a>
+          </div>
           </div>
         </li>
         <li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a></li>
@@ -410,11 +412,12 @@ function livresHoje() {
     primavera: pp && [`${contar(pp.disponiveis)} livres`, dia(pp.atualizado)],
   };
 }
+// foco: até que renda a capa destaca cada um. O Águas é o carro-chefe e fica com a maior parte.
 const HOME = {
-  aguas: { foto: 'b-aguas', preco: ['Valor de referência', 'R$ 210 mil'], renda: 'até R$ 9.600', faixa: [0, 9600], frase: 'Bairro planejado, com ruas internas, praça e paisagismo.' },
-  primavera: { foto: 'b-primavera', preco: ['Venda', 'R$ 279.713,77'], renda: 'a partir de R$ 5.000', faixa: [5000, 1e9], frase: 'Condomínio-clube com piscinas e 2 quartos.' },
-  saomiguel: { foto: 'b-saomiguel', preco: ['Valor de referência', 'R$ 350 mil'], renda: 'a partir de R$ 6.500', faixa: [6500, 1e9], frase: 'Opções com suíte e sacada.' },
-  europa: { foto: 'b-europa', preco: ['2 quartos', 'desde R$ 364 mil'], renda: 'acima de R$ 5.000', faixa: [5001, 1e9], frase: 'Elevador, piscina e jardim privativo no térreo.' },
+  aguas: { foto: 'b-aguas', preco: ['Valor de referência', 'R$ 210 mil'], renda: 'até R$ 9.600', faixa: [0, 9600], foco: 6400, frase: 'Bairro planejado, com ruas internas, praça e paisagismo.' },
+  primavera: { foto: 'b-primavera', preco: ['Venda', 'R$ 279.713,77'], renda: 'a partir de R$ 5.000', faixa: [5000, 1e9], foco: 9600, frase: 'Condomínio-clube com piscinas e 2 quartos.' },
+  saomiguel: { foto: 'b-saomiguel', preco: ['Valor de referência', 'R$ 350 mil'], renda: 'a partir de R$ 6.500', faixa: [6500, 1e9], foco: 12500, frase: 'Opções com suíte e sacada.' },
+  europa: { foto: 'b-europa', preco: ['2 quartos', 'desde R$ 364 mil'], renda: 'acima de R$ 5.000', faixa: [5001, 1e9], foco: 1e9, frase: 'Elevador, piscina e jardim privativo no térreo.' },
 };
 const SETA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -427,6 +430,15 @@ function heroHome() {
     <h1>Encontre o apartamento que combina com a sua renda</h1>
     <p>Minha Casa Minha Vida em ${SITE.cidade}, com entrada e parcela estimadas na hora.</p>
   </div>
+  <div class="hm-larg hm-passa" role="group" aria-label="Empreendimentos na foto">
+    <div class="hm-nomes">${EMP.map((e, i) => `<p data-nome="${e.id}"${i ? ' hidden' : ''}><strong>${e.nome}</strong><span>${HOME[e.id].frase}</span></p>`).join('')}</div>
+    <div class="hm-setas">
+      <button type="button" data-passo="-1" aria-label="Empreendimento anterior">${SETA}</button>
+      ${EMP.map((e, i) => `<button type="button" class="hm-ponto" data-ir="${e.id}" aria-label="Ver ${e.nome}"${i ? '' : ' aria-current="true"'}></button>`).join('')}
+      <button type="button" data-passo="1" aria-label="Próximo empreendimento">${SETA}</button>
+      <button type="button" class="hm-parar" data-parar>Pausar</button>
+    </div>
+  </div>
   <div class="hm-larg">
     <div class="hm-busca">
       <div class="hm-renda">
@@ -436,8 +448,8 @@ function heroHome() {
         <span class="hm-pontas"><span>R$ 1.500</span><span>R$ 15.000</span></span>
       </div>
       <div class="hm-opcoes">
-        ${EMP.map((e) => `<a href="/${e.slug}/#simulador" target="_blank" rel="noopener" data-op="${e.id}" data-de="${HOME[e.id].faixa[0]}" data-ate="${HOME[e.id].faixa[1]}">
-          <span><strong>${e.nome.replace(' Residence', '').replace('Residencial ', '')}</strong><small>${HOME[e.id].renda.replace(/^./, (l) => l.toUpperCase()).replace('$ ', () => '$\u00a0')}</small></span>
+        ${EMP.map((e, i) => `<a${i ? '' : ' class="hm-chefe"'} href="/${e.slug}/#simulador" target="_blank" rel="noopener" data-foco="${HOME[e.id].foco}" data-op="${e.id}" data-de="${HOME[e.id].faixa[0]}" data-ate="${HOME[e.id].faixa[1]}">
+          <span><strong>${e.nome.replace(' Residence', '').replace('Residencial ', '')}</strong><small>${HOME[e.id].renda.replace(/^./, (l) => l.toUpperCase()).replace('$ ', () => '$\u00a0')}${i ? '' : `<em>${DESTAQUE[e.id]}</em>`}</small></span>
           <b>Simular ${SETA}</b>
         </a>`).join('\n        ')}
       </div>
