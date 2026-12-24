@@ -219,7 +219,21 @@ const SM = {
   SBPE: { A: [[13000, 360, 70000, 2686.77]] },
 };
 const SM_NOME = { FGTS: 'Minha Casa Minha Vida', CM: 'Minha Casa Minha Vida – Classe Média', SBPE: 'SBPE' };
-const SM_SEM_BASE = 'Ainda não temos referência calibrada do São Miguel para esse perfil. É necessária uma simulação atual da Caixa. Fale com a Vitrya.';
+const SM_JUROS = { FGTS: 7.66, CM: 10.0, SBPE: 10.74 }; // nominais a.a. (perfil do São Miguel)
+const SM_FORA = '⚠️ Renda fora das faixas de referência do São Miguel: valores aproximados pelo ponto mais próximo, de forma conservadora. Confirmar na simulação da Caixa.';
+const fatorPrice = (jurosAno, n) => { const i = jurosAno / 1200; return (1 - (1 + i) ** -n) / i; };
+
+// Fora das âncoras (perfil, regra 7, passo 5): parte do ponto mais próximo e mantém o mesmo
+// comprometimento de renda e os mesmos encargos dele; o valor financiado sai da tabela Price
+// na taxa do programa. Assim a parcela cai com a renda e a entrada sobe, nunca o contrário.
+function smAproximar(renda, juros, base, jurosBase = juros, prazo = base[1]) {
+  const [rb, nb, eb, pb] = base;
+  const encargos = pb - (350000 - eb) / fatorPrice(jurosBase, nb);
+  let parcela = (pb / rb) * renda;
+  let fin = Math.floor(fatorPrice(juros, prazo) * (parcela - encargos) * 100) / 100;
+  if (fin >= 280000) { fin = 280000; parcela = 280000 / fatorPrice(juros, prazo) + encargos; }
+  return { prazo, fin, entrada: r2(350000 - fin), parcela: ceil2(parcela) };
+}
 
 export function saoMiguel({ nome, nascimento, renda, primeiro, fgts = 0, avista = 0, sinalDesejado = null, hoje = new Date() }) {
   if (!nascimento) return recusa('Informe a data de nascimento do comprador mais velho.');
@@ -229,14 +243,26 @@ export function saoMiguel({ nome, nascimento, renda, primeiro, fgts = 0, avista 
   if (!(id.anos >= 18) || id.anos > 110) return recusa('Confira a data de nascimento. O comprador precisa ter 18 anos ou mais.');
   const prog = !primeiro || renda > 13000 ? 'SBPE' : renda < 9600 ? 'FGTS' : 'CM';
   const faixa = id.anos <= 45 ? 'A' : id.anos <= 57 ? 'B' : 'C';
-  const pts = SM[prog][faixa];
-  if (!pts || renda < pts[0][0]) return recusa(SM_SEM_BASE);
-  const col = (i) => curva(renda, pts.map((p) => [p[0], p[i]]));
-  const prazo = Math.floor(col(1) + 1e-9);
-  let entrada = Math.max(70000, ceil2(col(2)));
-  let fin = r2(350000 - entrada);
+  let pts = SM[prog][faixa];
+  let est;
+  if (!pts) {
+    // SBPE só tem âncora até 45 anos: usa o prazo e os encargos da Classe Média da mesma faixa
+    // etária (o ponto mais próximo para a idade), na taxa do SBPE, que é maior.
+    const base = SM.CM[faixa][0];
+    est = { ...smAproximar(renda, SM_JUROS.SBPE, base, SM_JUROS.CM), fora: true };
+  } else if (renda < pts[0][0]) {
+    est = { ...smAproximar(renda, SM_JUROS[prog], pts[0]), fora: true };
+  } else {
+    const col = (i) => curva(renda, pts.map((p) => [p[0], p[i]]));
+    est = { prazo: Math.floor(col(1) + 1e-9), entrada: ceil2(col(2)), parcela: ceil2(col(3)), fora: false };
+    est.fin = r2(350000 - est.entrada);
+  }
+  if (!(est.fin > 0)) return recusa('Pela referência do São Miguel, essa renda não alcança financiamento para o imóvel. É necessária uma simulação atual da Caixa.');
+  const prazo = est.prazo;
+  let entrada = Math.max(70000, ceil2(est.entrada));
+  let fin = Math.floor(Math.min(est.fin, 350000 - entrada) * 100) / 100;
   if (fin > 280000) { fin = 280000; entrada = 70000; }
-  const parcFin = ceil2(col(3));
+  const parcFin = est.parcela;
   // Trava de segurança: não emitir simulação cujo vencimento alcance 80 anos.
   if (id.exata + prazo / 12 >= 80)
     return recusa('O prazo de referência precisa ser validado para a idade informada. É necessária uma simulação atual da Caixa antes de informar entrada, financiamento e parcelas.');
@@ -277,12 +303,13 @@ export function saoMiguel({ nome, nascimento, renda, primeiro, fgts = 0, avista 
     `💰 *Valor financiado:* R$ ${brl(fin)}`,
     `💸 *1ª parcela estimada:* R$ ${brl(parcFin)} *(referência CAIXA; pode variar na análise final)*`,
     '',
+    est.fora ? SM_FORA : null,
     AVISO,
     '📲 Se quiser, eu posso ajustar agora considerando *FGTS* ou uma *entrada maior* para te mostrar a melhor condição.',
   ];
   return {
     ok: true, empreendimento: 'São Miguel Residence', programa: SM_NOME[prog], prazo, financiado: fin,
-    entradaFinal: final, sinal, qtd, parcela: parc, parcFin, avisos: [],
+    entradaFinal: final, sinal, qtd, parcela: parc, parcFin, avisos: est.fora ? [SM_FORA.replace('⚠️ ', '')] : [],
     resumo: [
       ['Entrada a pagar', final],
       ['Sinal', sinal],

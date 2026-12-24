@@ -64,10 +64,25 @@ test('São Miguel', () => {
   assert.equal(r.prazo, 310); perto(r.parcFin, 2306.58);
   // trava de idade: 45 anos + 420 meses chega a 80
   assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1981-06-01', renda: 7500, primeiro: true, hoje }).ok, false);
-  // sem âncora abaixo de 6.500: não extrapola
-  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 5000, primeiro: true, hoje }).ok, false);
-  // SBPE faixa B não tem âncora
-  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1976-06-01', renda: 15000, primeiro: true, hoje }).ok, false);
+  // dentro das âncoras: sem aviso
+  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 7000, primeiro: true, hoje }).avisos.length, 0);
+  // abaixo de 6.500: ponto mais próximo, conservador (parcela cai, entrada sobe) e com aviso
+  r = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 5000, primeiro: true, hoje });
+  assert.equal(r.ok, true); assert.equal(r.avisos.length, 1); assert.match(r.texto, /fora das faixas/);
+  assert.ok(r.parcFin < 1927.61 && r.entradaFinal > 79391.19); perto(r.financiado, 350000 - r.entradaFinal); fecha(r);
+  // quem já tem imóvel vai para o SBPE em qualquer renda
+  r = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 8000, primeiro: false, hoje });
+  assert.equal(r.programa, 'SBPE'); assert.equal(r.ok, true); fecha(r);
+  // SBPE acima de 45 anos: prazo da faixa B e taxa do SBPE (financia menos que a Classe Média)
+  r = saoMiguel({ nome: 'Rui', nascimento: '1976-06-01', renda: 10000, primeiro: false, hoje });
+  const cm = saoMiguel({ nome: 'Rui', nascimento: '1976-06-01', renda: 10000, primeiro: true, hoje });
+  assert.equal(r.prazo, 310); assert.ok(r.financiado < cm.financiado); fecha(r);
+  // quanto menor a renda, maior a entrada
+  let antes = 0;
+  for (const renda of [9000, 7000, 5000, 3500]) {
+    const x = saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda, primeiro: true, hoje });
+    assert.ok(x.entradaFinal >= antes); antes = x.entradaFinal;
+  }
 });
 
 test('Santo Ângelo — casos de teste do perfil', () => {
