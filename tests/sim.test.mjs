@@ -62,8 +62,13 @@ test('São Miguel', () => {
   assert.equal(r.programa, 'SBPE'); assert.equal(r.prazo, 360);
   r = saoMiguel({ nome: 'Rui', nascimento: '1976-06-01', renda: 8000, primeiro: true, hoje }); // 50 anos, faixa B
   assert.equal(r.prazo, 310); perto(r.parcFin, 2306.58);
-  // trava de idade: 45 anos + 420 meses chega a 80
-  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1981-06-01', renda: 7500, primeiro: true, hoje }).ok, false);
+  // a partir dos 45 anos o prazo diminui para terminar antes dos 80, sem travar
+  r = saoMiguel({ nome: 'Rui', nascimento: '1981-06-01', renda: 7500, primeiro: true, hoje });
+  assert.equal(r.ok, true); assert.ok(r.prazo < 420); assert.ok(45.5 + r.prazo / 12 < 80);
+  assert.match(r.texto, /Prazo ajustado pela idade/); fecha(r);
+  const r65 = saoMiguel({ nome: 'Rui', nascimento: '1961-06-01', renda: 7500, primeiro: true, hoje });
+  assert.equal(r65.ok, true); assert.ok(r65.entradaFinal > r.entradaFinal); fecha(r65);
+  assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1947-06-01', renda: 7500, primeiro: true, hoje }).ok, false); // 79 anos
   // dentro das âncoras: sem aviso
   assert.equal(saoMiguel({ nome: 'Rui', nascimento: '1991-06-01', renda: 7000, primeiro: true, hoje }).avisos.length, 0);
   // abaixo de 6.500: ponto mais próximo, conservador (parcela cai, entrada sobe) e com aviso

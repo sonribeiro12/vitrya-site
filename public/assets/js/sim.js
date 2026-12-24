@@ -257,15 +257,23 @@ export function saoMiguel({ nome, nascimento, renda, primeiro, fgts = 0, avista 
     est = { prazo: Math.floor(col(1) + 1e-9), entrada: ceil2(col(2)), parcela: ceil2(col(3)), fora: false };
     est.fin = r2(350000 - est.entrada);
   }
+  // Prazo pela idade (regra do Anderson, 24/12/2026): a partir dos 45 anos o prazo diminui
+  // para o financiamento terminar antes dos 80 anos, sem travar. A parcela fica no mesmo
+  // comprometimento de renda; com prazo menor, o valor financiado cai e a entrada sobe.
+  const jurosProg = SM_JUROS[prog];
+  const prazoMax = Math.ceil((80 - id.exata) * 12 - 1e-9) - 1;
+  if (prazoMax < 12) return recusa('Pela idade informada, o prazo do financiamento fica curto demais para a referência. É necessária uma simulação atual da Caixa.');
+  if (est.prazo > prazoMax) {
+    const encargos = est.parcela - est.fin / fatorPrice(jurosProg, est.prazo);
+    const fin = Math.min(280000, Math.floor(fatorPrice(jurosProg, prazoMax) * (est.parcela - encargos) * 100) / 100);
+    est = { ...est, prazo: prazoMax, fin, entrada: r2(350000 - fin), idade: true };
+  }
   if (!(est.fin > 0)) return recusa('Pela referência do São Miguel, essa renda não alcança financiamento para o imóvel. É necessária uma simulação atual da Caixa.');
   const prazo = est.prazo;
   let entrada = Math.max(70000, ceil2(est.entrada));
   let fin = Math.floor(Math.min(est.fin, 350000 - entrada) * 100) / 100;
   if (fin > 280000) { fin = 280000; entrada = 70000; }
   const parcFin = est.parcela;
-  // Trava de segurança: não emitir simulação cujo vencimento alcance 80 anos.
-  if (id.exata + prazo / 12 >= 80)
-    return recusa('O prazo de referência precisa ser validado para a idade informada. É necessária uma simulação atual da Caixa antes de informar entrada, financiamento e parcelas.');
   const fgtsUsado = Math.min(Math.max(0, fgts || 0), entrada);
   const avistaUsado = Math.min(Math.max(0, avista || 0), r2(entrada - fgtsUsado));
   const final = Math.max(0, r2(entrada - fgtsUsado - avistaUsado));
@@ -303,13 +311,14 @@ export function saoMiguel({ nome, nascimento, renda, primeiro, fgts = 0, avista 
     `💰 *Valor financiado:* R$ ${brl(fin)}`,
     `💸 *1ª parcela estimada:* R$ ${brl(parcFin)} *(referência CAIXA; pode variar na análise final)*`,
     '',
+    est.idade ? `📆 *Prazo ajustado pela idade:* ${prazo} meses (o financiamento termina antes dos 80 anos).` : null,
     est.fora ? SM_FORA : null,
     AVISO,
     '📲 Se quiser, eu posso ajustar agora considerando *FGTS* ou uma *entrada maior* para te mostrar a melhor condição.',
   ];
   return {
     ok: true, empreendimento: 'São Miguel Residence', programa: SM_NOME[prog], prazo, financiado: fin,
-    entradaFinal: final, sinal, qtd, parcela: parc, parcFin, avisos: est.fora ? [SM_FORA.replace('⚠️ ', '')] : [],
+    entradaFinal: final, sinal, qtd, parcela: parc, parcFin, avisos: [est.idade ? `Prazo ajustado pela idade: ${prazo} meses.` : null, est.fora ? SM_FORA.replace('⚠️ ', '') : null].filter(Boolean),
     resumo: [
       ['Entrada a pagar', final],
       ['Sinal', sinal],
