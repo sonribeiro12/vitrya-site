@@ -1,5 +1,6 @@
 // Maquete interativa do Condomínio 4: prédios, sol e escolha de apartamento.
 import * as T from './vendor/three-vitrya.js';
+import { entorno } from './entorno3d.js';
 import { BLOCOS, FACES, GIRO, face, apto, modulo, sol, bateSol, horarios, nascePoe, hora } from './cond4-dados.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -127,8 +128,8 @@ function montar() {
   // chão
   const ET = 4.303, W = 1410 / ET, H = 1200 / ET, cx = (150 + 705 - 842) / ET, cz = (40 + 600 - 611) / ET;
   const campo = new T.Mesh(new T.PlaneGeometry(2600, 2600), lam(0xa5c57c)); campo.rotation.x = -Math.PI / 2; campo.position.y = -0.25; campo.receiveShadow = true; sc.add(campo);
-  const chaoM = lam(0xffffff), chao = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, 0, cz); chao.receiveShadow = true; P.add(chao);
-  new T.TextureLoader().load(`/assets/img/cond4-chao${leve ? '-m' : ''}.webp`, (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); });
+  const chaoM = lam(0xffffff, { transparent: true, alphaTest: 0.5 }), chao = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, 0, cz); chao.receiveShadow = true; P.add(chao);
+  new T.TextureLoader().load(`/assets/img/cond4-terreno${leve ? '-m' : ''}.webp`, (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); });
   const av = new T.Mesh(new T.PlaneGeometry(900, 46 / ET), lam(0x8b9097)); av.rotation.x = -Math.PI / 2; av.position.set(cx + W / 2 + 450, -0.02, (1085 - 611) / ET); P.add(av);
 
   // prédios: cada apartamento é um volume clicável
@@ -179,6 +180,7 @@ function montar() {
   { const [a, b] = px(555, 963); poe(new T.CylinderGeometry(3.4, 3.4, 13, 24).translate(a, 6.5, b), 0xe9edf2); }
   let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
   const ARV = [[1014, 229], [557, 512], [539, 564], [1226, 659], [1257, 667], [1370, 673], [291, 930], [404, 925], [435, 914], [545, 1015], [970, 1001], [1035, 987], [1075, 987], [740, 717], [731, 749], [725, 861], [655, 415], [625, 470], [520, 540], [600, 560], [1110, 180], [1125, 940], [1100, 955], [760, 760], [705, 720], [520, 960], [610, 960], [224, 900], [224, 985], [1440, 700], [1440, 590], [1205, 640], [1260, 636], [1370, 645], [280, 905], [430, 892], [340, 898], [265, 945], [450, 940], [300, 520], [400, 500], [700, 380], [840, 320], [870, 290], [690, 440], [1090, 340], [1200, 180], [1310, 178], [1400, 180], [1200, 1042], [1250, 1042], [1300, 1042], [1350, 1042], [1400, 1042], [880, 600], [885, 560]].map(([x, y]) => [...px(x, y), 0.7 + rnd() * 0.5]);
+  const DENTRO = ARV.length; // daqui em diante é a mata desenhada, usada só até o entorno real carregar
   const borda = [[120, 520], [214, 520], [271, 478], [349, 498], [476, 437], [578, 418], [663, 359], [781, 331], [926, 208], [948, 172], [1085, 160], [1130, 80]];
   for (let i = 0, N = leve ? 420 : 900; i < N; i++) { const j = Math.floor(rnd() * (borda.length - 1)), t = rnd(), x = borda[j][0] + (borda[j + 1][0] - borda[j][0]) * t, y = borda[j][1] + (borda[j + 1][1] - borda[j][1]) * t, d = 12 + rnd() * rnd() * 420; ARV.push([...px(x - d * 0.55, y - d), 1 + rnd() * 0.8]); }
   const tron = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.34, 1, 5).translate(0, 0.5, 0), lam(0x7a6148), ARV.length), copa = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), lam(0xffffff), ARV.length);
@@ -194,6 +196,11 @@ function montar() {
   const casa = new T.InstancedMesh(new T.BoxGeometry(4.4, 3, 5.4).translate(0, 1.5, 0), lam(0xf1ece1), CAS.length), telha = new T.InstancedMesh(new T.ConeGeometry(3.9, 1.5, 4).rotateY(Math.PI / 4).translate(0, 3.75, 0), lam(0xffffff), CAS.length), tons = [0xb86a45, 0xa65a3a, 0xc98461, 0x9c8f82].map((c) => new T.Color(c));
   CAS.forEach(([x, z, e], i) => { m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(e, e, e)); casa.setMatrixAt(i, m4); telha.setMatrixAt(i, m4); telha.setColorAt(i, tons[i % 4]); }); for (const m of [casa, telha]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
 
+  // entorno real, do voo de drone: troca a mata, a avenida e as casas desenhadas
+  entorno(T, sc, R, 'cerrado', leve).then(() => {
+    for (const m of [av, casa, telha]) m.visible = false; tron.count = copa.count = DENTRO; campo.position.y = -14; campo.material.color.set(0x66804a); longeMax = 470; nevoa(); pedir();
+  }).catch((e) => console.warn('Entorno real não carregou; segue o desenhado', e));
+
   // sol e caminho do dia
   const RA = 178, bola = new T.Mesh(new T.SphereGeometry(6, 24, 16), new T.MeshBasicMaterial({ color: 0xffc531, fog: false })); sc.add(bola);
   const linha = new T.Line(new T.BufferGeometry(), new T.LineBasicMaterial({ color: 0xff9d1e, fog: false })); sc.add(linha);
@@ -208,11 +215,12 @@ function montar() {
   const alvoR = rotulo('', new T.Vector3(), 'alvo'); alvoR.e.hidden = true;
 
   // câmera
-  const ctl = new T.OrbitControls(cam, R.domElement); Object.assign(ctl, { enableDamping: true, dampingFactor: 0.09, minDistance: 6, maxDistance: 620, maxPolarAngle: 1.52, enableZoom: false, screenSpacePanning: false }); ctl.addEventListener('change', pedir);
+  const ctl = new T.OrbitControls(cam, R.domElement); Object.assign(ctl, { enableDamping: true, dampingFactor: 0.09, minDistance: 6, maxDistance: 620, maxPolarAngle: 1.52, enableZoom: false, screenSpacePanning: false }); ctl.addEventListener('change', () => { ctl.maxPolarAngle = 1.52 - 0.3 * Math.max(0, Math.min(1, (cam.position.distanceTo(ctl.target) - 70) / 130)); pedir(); }); // de longe, a câmera não desce até o chão
   R.domElement.addEventListener('pointerdown', () => { ctl.enableZoom = true; voo = null; palco.classList.add('usou'); }); R.domElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !document.fullscreenElement) ctl.enableZoom = false; });
   let voo = null; const suave = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
   const voar = (pos, alvo, ms = 1300) => { if (calmo) { cam.position.copy(pos); ctl.target.copy(alvo); ctl.update(); pedir(); return; } voo = { p0: cam.position.clone(), a0: ctl.target.clone(), p1: pos, a1: alvo, t0: performance.now(), ms }; };
   const aspecto = () => Math.max(1, 1.2 / cam.aspect);
+  let longeMax = 620; const nevoa = () => { const a = aspecto(); ctl.maxDistance = longeMax * a; if (longeMax < 620) { sc.fog.near = 430 * a; sc.fog.far = 1000 * a; } };
   const VISTAS = {
     aerea: () => [new T.Vector3(40, 235, 330).multiplyScalar(aspecto()), new T.Vector3(0, 0, 8)],
     planta: () => [mundo(0, 400 * Math.max(1, 1.2 / cam.aspect), 1), new T.Vector3(0, 0, 0)],
@@ -246,7 +254,7 @@ function montar() {
       voar(p.clone().addScaledVector(n, 2.2).setY(p.y + 0.5), p.clone().addScaledVector(n, 16).setY(p.y - 0.4), 1600);
     },
     vista(v) { voar(...VISTAS[v]()); },
-    zoom(f) { const d = cam.position.clone().sub(ctl.target).multiplyScalar(f); if (d.length() > 8 && d.length() < 620) voar(ctl.target.clone().add(d), ctl.target.clone(), 300); },
+    zoom(f) { const d = cam.position.clone().sub(ctl.target).multiplyScalar(f); if (d.length() > 8 && d.length() < longeMax * aspecto()) voar(ctl.target.clone().add(d), ctl.target.clone(), 300); },
     luz(s) {
       const al = s.alt, dia = Math.max(0, Math.min(1, (al + 1) / 12)), v = noCeu(s); solL.position.copy(v).normalize().multiplyScalar(420); solL.intensity = 3.1 * dia; solL.castShadow = dia > 0.02;
       solL.color.set(0xff9a4d).lerp(new T.Color(0xfff3de), Math.min(1, Math.max(0, al / 25))); const n = Math.max(0, Math.min(1, (al + 8) / 16)); ceu.intensity = 0.45 + 1.15 * n;
@@ -265,7 +273,7 @@ function montar() {
   let ult = 0; R.domElement.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons || performance.now() - ult < 40) return; ult = performance.now(); const u = achar(e); R.domElement.style.cursor = u ? 'pointer' : 'grab'; dica.hidden = !u; if (u) { const r = palco.getBoundingClientRect(), k = face(u.bloco, u.final); dica.textContent = `Bloco ${u.bloco} · Apto ${apto(u.andar, u.final)} · ${fora(u.bloco, u.andar, u.final) ? 'Indisponível' : FACES[k].curto}`; dica.style.transform = `translate(${Math.min(e.clientX - r.left + 14, r.width - 230)}px, ${e.clientY - r.top + 14}px)`; } });
   R.domElement.addEventListener('pointerleave', () => { dica.hidden = true; });
 
-  const tam = () => { const w = palco.clientWidth, h = palco.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); pedir(); };
+  const tam = () => { const w = palco.clientWidth, h = palco.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); nevoa(); pedir(); };
   new ResizeObserver(tam).observe(palco); tam();
   const v3 = new T.Vector3(), v4 = new T.Vector3(), agulha = $('[data-c4-agulha]');
   function rotulos() {
