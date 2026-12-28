@@ -1,7 +1,7 @@
 // Maquete interativa do Parque Primavera: prédios, sol e escolha de apartamento.
 // Mesma base da maquete do Condomínio 4 (cond4.js), com os 28 blocos de 4 apartamentos por andar.
 import * as T from './vendor/three-vitrya.js';
-import { entorno } from './entorno3d.js';
+import { entorno, ritmo, ceu3d } from './entorno3d.js';
 import { BLOCOS, FACES, GIRO, POS, UW, UD, MEIO, ESC, X0, Y0, px, face, ponta, apto, fase, ladoDe, sol, bateSol, horarios, nascePoe, hora } from './pp-dados.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -127,7 +127,7 @@ function chao(img) {
 let cena = null;
 function montar() {
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  R.setPixelRatio(Math.min(devicePixelRatio, leve ? 1.75 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  R.setPixelRatio(Math.min(devicePixelRatio, leve ? 1.75 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false;
   R.domElement.setAttribute('aria-hidden', 'true'); palco.prepend(R.domElement);
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 1, 2500), P = new T.Group(); P.rotation.y = TH; sc.add(P);
   sc.fog = new T.Fog(0xcfe4f2, 520, 1300);
@@ -135,7 +135,8 @@ function montar() {
   const solL = new T.DirectionalLight(0xfff1d6, 3); solL.castShadow = true; solL.shadow.mapSize.setScalar(leve ? 2048 : 4096);
   Object.assign(solL.shadow.camera, { left: -175, right: 175, top: 175, bottom: -175, near: 50, far: 900 }); solL.shadow.bias = -0.0006; solL.shadow.normalBias = 0.25;
   const ceu = new T.HemisphereLight(0xdcecff, 0x8d9a70, 1.5); sc.add(solL, solL.target, ceu);
-  let sujo = 3; const pedir = () => { sujo = Math.max(sujo, 2); };
+  const passo = ritmo(R, leve ? 1.75 : 2), corCeu = ceu3d(T, sc);
+  let sujo = 3, mov = -1e9, mexia = false, sombra = true, tSombra = -1e9; const marco = new T.Vector3(), pedir = () => { sujo = Math.max(sujo, 2); }; // a sombra só é refeita quando o sol ou os prédios mudam
 
   // chão
   const W = CORTE[2] * ESC, H = CORTE[3] * ESC, [cx, cz] = px(CORTE[0] + CORTE[2] / 2, CORTE[1] + CORTE[3] / 2);
@@ -150,7 +151,7 @@ function montar() {
   faixa(780, -262, 1110, 150, 0xc9cfb6, -0.15); faixa(790, 204, 1120, 640, 0xc9cfb6, -0.15);
   });
   const chaoM = lam(0xffffff, { transparent: true, alphaTest: 0.5 }), piso = new T.Mesh(new T.PlaneGeometry(W, H), chaoM); piso.rotation.x = -Math.PI / 2; piso.position.set(cx, 0, cz); piso.receiveShadow = true; P.add(piso);
-  const img = new Image(); img.onload = () => new T.TextureLoader().load(chao(img).toDataURL('image/png'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); }); img.src = '/assets/img/pp-implantacao.webp';
+  const img = new Image(); img.onload = () => new T.TextureLoader().load(chao(img).toDataURL('image/png'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); chaoM.map = t; chaoM.needsUpdate = true; palco.classList.add('pronto'); pedir(); }); img.src = '/assets/img/pp-implantacao.webp';
   
   // prédios: cada apartamento é um volume clicável
   const HP = 2.8, HT = 4 * HP + 0.12, ZR = MEIO / 2 + UD / 2;
@@ -211,7 +212,7 @@ function montar() {
   CAS.forEach(([x, z, e], i) => { m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(e, e, e)); casa.setMatrixAt(i, m4); telha.setMatrixAt(i, m4); telha.setColorAt(i, tons[i % 4]); }); for (const m of [casa, telha]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
 
   // entorno real, do voo de drone: troca ruas, vizinhos e casas desenhados
-  entorno(T, sc, R, 'primavera', leve).then(() => { for (const m of [...velho, tr2, cp2, casa, telha]) m.visible = false; campo.position.y = -14; campo.material.color.set(0x6f8a45); longeMax = 470; nevoa(); pedir(); })
+  entorno(T, sc, R, 'primavera', leve).then(() => { for (const m of [...velho, tr2, cp2, casa, telha]) m.visible = false; campo.position.y = -14; campo.material.color.set(0x6f8a45); longeMax = 470; nevoa(); sombra = true; pedir(); })
     .catch((e) => console.warn('Entorno real não carregou; segue o desenhado', e));
 
   // sol e caminho do dia
@@ -228,7 +229,7 @@ function montar() {
   const alvoR = rotulo('', new T.Vector3(), 'alvo'); alvoR.e.hidden = true;
 
   // câmera
-  const ctl = new T.OrbitControls(cam, R.domElement); Object.assign(ctl, { enableDamping: true, dampingFactor: 0.09, minDistance: 6, maxDistance: 620, maxPolarAngle: 1.52, enableZoom: false, screenSpacePanning: false }); ctl.addEventListener('change', () => { ctl.maxPolarAngle = 1.52 - 0.3 * Math.max(0, Math.min(1, (cam.position.distanceTo(ctl.target) - 70) / 130)); pedir(); }); // de longe, a câmera não desce até o chão
+  const ctl = new T.OrbitControls(cam, R.domElement); Object.assign(ctl, { enableDamping: true, dampingFactor: 0.09, minDistance: 6, maxDistance: 620, maxPolarAngle: 1.52, enableZoom: false, screenSpacePanning: false }); ctl.addEventListener('change', () => { if (cam.position.distanceTo(marco) > cam.position.distanceTo(ctl.target) * (mexia ? 0.002 : 0.01)) { mov = performance.now(); marco.copy(cam.position); } ctl.maxPolarAngle = 1.52 - 0.3 * Math.max(0, Math.min(1, (cam.position.distanceTo(ctl.target) - 70) / 130)); pedir(); }); // de longe, a câmera não desce até o chão
   R.domElement.addEventListener('pointerdown', () => { ctl.enableZoom = true; voo = null; palco.classList.add('usou'); }); R.domElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !document.fullscreenElement) ctl.enableZoom = false; });
   let voo = null; const suave = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
   const voar = (pos, alvo, ms = 1300) => { if (calmo) { cam.position.copy(pos); ctl.target.copy(alvo); ctl.update(); pedir(); return; } voo = { p0: cam.position.clone(), a0: ctl.target.clone(), p1: pos, a1: alvo, t0: performance.now(), ms }; };
@@ -271,7 +272,7 @@ function montar() {
     luz(s) {
       const al = s.alt, dia = Math.max(0, Math.min(1, (al + 1) / 12)), v = noCeu(s); solL.position.copy(v).normalize().multiplyScalar(420); solL.intensity = 3.1 * dia; solL.castShadow = dia > 0.02;
       solL.color.set(0xff9a4d).lerp(new T.Color(0xfff3de), Math.min(1, Math.max(0, al / 25))); const n = Math.max(0, Math.min(1, (al + 8) / 16)); ceu.intensity = 0.45 + 1.15 * n;
-      const fundo = new T.Color(0x13233f).lerp(new T.Color(0xf6c9a0), Math.max(0, Math.min(1, (al + 8) / 9))).lerp(new T.Color(0xcfe4f2), Math.max(0, Math.min(1, al / 18))); sc.background = fundo; sc.fog.color.copy(fundo);
+      const fundo = new T.Color(0x13233f).lerp(new T.Color(0xf6c9a0), Math.max(0, Math.min(1, (al + 8) / 9))).lerp(new T.Color(0xcfe4f2), Math.max(0, Math.min(1, al / 18))); sc.background = fundo; sc.fog.color.copy(fundo); corCeu.copy(fundo); sombra = true;
       MAT.vidro.emissive.set(0xffc46b).multiplyScalar(Math.max(0, Math.min(0.9, (5 - al) / 9))); bola.position.copy(v); bola.visible = al > -2; palco.classList.toggle('noite', al < -2); pedir();
     },
     arco() { const p = []; for (let h = 4; h <= 20; h += 0.1) { const s = sol(est.data, h); if (s.alt > -0.5) p.push(noCeu(s)); } linha.geometry.dispose(); linha.geometry = new T.BufferGeometry().setFromPoints(p); pedir(); },
@@ -300,7 +301,9 @@ function montar() {
     const dt = Math.min(0.1, (ts - antes) / 1000); antes = ts;
     if (est.tocando) { const [a, b] = nascePoe(est.data); est.h += dt * 1.15; if (est.h * 60 > b + 25) est.h = (a - 25) / 60; tempo(); }
     if (voo) { const t = Math.min(1, (performance.now() - voo.t0) / voo.ms), k = suave(t); cam.position.lerpVectors(voo.p0, voo.p1, k); ctl.target.lerpVectors(voo.a0, voo.a1, k); if (t === 1) voo = null; pedir(); }
-    ctl.update(); if (sujo > 0) { sujo--; bola.scale.setScalar(Math.min(1.3, cam.position.distanceTo(bola.position) / 330)); R.render(sc, cam); rotulos(); }
+    ctl.update(); const mexe = ts - mov < 180 || !!voo || est.tocando; if (mexe !== mexia) { mexia = mexe; pedir(); }
+    if (sombra && ts - tSombra > 90) { sombra = false; tSombra = ts; R.shadowMap.needsUpdate = true; pedir(); }
+    if (sujo > 0) { sujo--; passo(ts, mexe); bola.scale.setScalar(Math.min(1.3, cam.position.distanceTo(bola.position) / 330)); R.render(sc, cam); rotulos(); }
   })(0);
   const [p, a] = VISTAS.aerea(); cam.position.copy(p); ctl.target.copy(a); ctl.update();
   if (!calmo) { cam.position.copy(p.clone().sub(a).multiplyScalar(1.35).applyAxisAngle(new T.Vector3(0, 1, 0), -0.7).add(a)); voar(p, a, 2400); }
