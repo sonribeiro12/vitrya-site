@@ -300,7 +300,7 @@ function montar() {
     const dt = Math.min(0.1, (ts - antes) / 1000); antes = ts;
     if (est.tocando) { const [a, b] = nascePoe(est.data); est.h += dt * 1.15; if (est.h * 60 > b + 25) est.h = (a - 25) / 60; tempo(); }
     if (voo) { const t = Math.min(1, (performance.now() - voo.t0) / voo.ms), k = suave(t); cam.position.lerpVectors(voo.p0, voo.p1, k); ctl.target.lerpVectors(voo.a0, voo.a1, k); if (t === 1) voo = null; pedir(); }
-    ctl.update(); if (sujo > 0) { sujo--; R.render(sc, cam); rotulos(); }
+    ctl.update(); if (sujo > 0) { sujo--; bola.scale.setScalar(Math.min(1.3, cam.position.distanceTo(bola.position) / 330)); R.render(sc, cam); rotulos(); }
   })(0);
   const [p, a] = VISTAS.aerea(); cam.position.copy(p); ctl.target.copy(a); ctl.update();
   if (!calmo) { cam.position.copy(p.clone().sub(a).multiplyScalar(1.35).applyAxisAngle(new T.Vector3(0, 1, 0), -0.7).add(a)); voar(p, a, 2400); }

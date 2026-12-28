@@ -1,20 +1,25 @@
 // Entorno real das maquetes: terreno, ruas, casas e mata reconstruídos do voo de drone de 23/12/2026.
-// Arquivo .bin: nº de vértices, nº de índices, caixa (6 floats), posição (3 x uint16), textura (2 x uint16), índices (uint32).
+// Arquivo .bin: nº de vértices, nº de índices, caixa (6 floats), tamanho dos dois blocos compactados (meshoptimizer):
+// vértices de 12 bytes (posição 3 x uint16, textura 2 x uint16, sobra) e índices uint32.
+import { MeshoptDecoder } from './vendor/meshopt-decoder.js';
 export async function entorno(T, sc, R, nome, leve) {
   const base = `/assets/3d/${nome}`;
   const [buf, foto, longe, mapa] = await Promise.all([
-    fetch(`${base}.bin`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.arrayBuffer(); }),
-    new T.TextureLoader().loadAsync(`${base}${leve ? '-m' : ''}.webp`),
+    fetch(`${base}-v2${leve ? '-m' : ''}.bin`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.arrayBuffer(); }),
+    new T.TextureLoader().loadAsync(`${base}-v2${leve ? '-m' : ''}.webp`),
     fetch(`${base}-longe.json`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.json(); }),
     new T.TextureLoader().loadAsync(`${base}-longe${leve ? '-m' : ''}.webp`),
+    MeshoptDecoder.ready,
   ]);
   const v = new DataView(buf), n = v.getUint32(0, true), ni = v.getUint32(4, true), cx = [...Array(6)].map((_, i) => v.getFloat32(8 + i * 4, true));
-  const p = new Uint16Array(buf, 32, n * 3), u = new Uint16Array(buf, 32 + n * 6, n * 2), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), nor = new Float32Array(n * 3);
-  for (let i = 0; i < n * 3; i++) pos[i] = cx[i % 3] + (p[i] / 65535) * (cx[3 + (i % 3)] - cx[i % 3]);
-  for (let i = 0; i < n * 2; i++) uv[i] = u[i] / 65535;
+  const tv = v.getUint32(32, true), ti = v.getUint32(36, true), b = new Uint8Array(n * 12), idx = new Uint8Array(ni * 4);
+  MeshoptDecoder.decodeVertexBuffer(b, n, 12, new Uint8Array(buf, 40, tv)); MeshoptDecoder.decodeIndexBuffer(idx, ni, 4, new Uint8Array(buf, 40 + tv, ti));
+  const p = new Uint16Array(b.buffer), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), nor = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) pos[i] = cx[i % 3] + (p[Math.floor(i / 3) * 6 + (i % 3)] / 65535) * (cx[3 + (i % 3)] - cx[i % 3]);
+  for (let i = 0; i < n * 2; i++) uv[i] = p[(i >> 1) * 6 + 3 + (i & 1)] / 65535;
   for (let i = 0; i < n; i++) nor[i * 3 + 1] = 1; // a foto já traz a sombra do dia do voo; a luz só acompanha a hora
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-  g.setIndex(Array.from(new Uint32Array(buf, 32 + n * 10 + ((n * 10) % 4 ? 2 : 0), ni)));
+  g.setIndex(Array.from(new Uint32Array(idx.buffer)));
   foto.colorSpace = T.SRGBColorSpace; foto.anisotropy = R.capabilities.getMaxAnisotropy();
   const m = new T.Mesh(g, new T.MeshLambertMaterial({ map: foto, color: new T.Color(1.25, 1.25, 1.25) })); m.receiveShadow = true; m.position.y = -0.3; sc.add(m);
   bairro(T, sc, longe, mapa, leve);
