@@ -1,7 +1,7 @@
 // Maquete interativa do Condomínio 4: prédios, sol e escolha de apartamento.
 import * as T from './vendor/three-vitrya.js';
-import { entorno, ritmo, ceu3d } from './entorno3d.js';
-import { avenida3d } from './avenida3d.js';
+import { entorno, ritmo, ceu3d } from './entorno3d.js?v=3';
+import { avenida3d } from './avenida3d.js?v=3';
 import { BLOCOS, FACES, GIRO, face, apto, modulo, sol, bateSol, horarios, nascePoe, hora } from './cond4-dados.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -5,10 +5,10 @@ import { MeshoptDecoder } from './vendor/meshopt-decoder.js';
 export async function entorno(T, sc, R, nome, leve) {
   const base = `/assets/3d/${nome}`;
   const [buf, foto, longe, mapa] = await Promise.all([
-    fetch(`${base}-v2${leve ? '-m' : ''}.bin`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.arrayBuffer(); }),
-    new T.TextureLoader().loadAsync(`${base}-v2${leve ? '-m' : ''}.webp`),
-    fetch(`${base}-longe.json`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.json(); }),
-    new T.TextureLoader().loadAsync(`${base}-longe${leve ? '-m' : ''}.webp`),
+    fetch(`${base}-v2${leve ? '-m' : ''}.bin?v=3`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.arrayBuffer(); }),
+    new T.TextureLoader().loadAsync(`${base}-v2${leve ? '-m' : ''}.webp?v=3`),
+    fetch(`${base}-longe.json?v=3`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.json(); }),
+    new T.TextureLoader().loadAsync(`${base}-longe${leve ? '-m' : ''}.webp?v=3`),
     MeshoptDecoder.ready,
   ]);
   const v = new DataView(buf), n = v.getUint32(0, true), ni = v.getUint32(4, true), cx = [...Array(6)].map((_, i) => v.getFloat32(8 + i * 4, true));

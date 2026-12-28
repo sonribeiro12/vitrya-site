@@ -1,7 +1,7 @@
 // Maquete interativa do Parque Primavera: prédios, sol e escolha de apartamento.
 // Mesma base da maquete do Condomínio 4 (cond4.js), com os 28 blocos de 4 apartamentos por andar.
 import * as T from './vendor/three-vitrya.js';
-import { entorno, ritmo, ceu3d } from './entorno3d.js';
+import { entorno, ritmo, ceu3d } from './entorno3d.js?v=3';
 import { BLOCOS, FACES, GIRO, POS, UW, UD, MEIO, ESC, X0, Y0, px, face, ponta, apto, fase, ladoDe, sol, bateSol, horarios, nascePoe, hora } from './pp-dados.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
