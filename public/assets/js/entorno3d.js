@@ -3,12 +3,12 @@
 // vértices de 12 bytes (posição 3 x uint16, textura 2 x uint16, sobra) e índices uint32.
 import { MeshoptDecoder } from './vendor/meshopt-decoder.js';
 export async function entorno(T, sc, R, nome, leve) {
-  const base = `/assets/3d/${nome}`;
+  const base = `/assets/3d/${nome}`, ver = nome === 'primavera' ? 4 : 3; // subir quando os arquivos de assets/3d mudarem
   const [buf, foto, longe, mapa] = await Promise.all([
-    fetch(`${base}-v2${leve ? '-m' : ''}.bin?v=3`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.arrayBuffer(); }),
-    new T.TextureLoader().loadAsync(`${base}-v2${leve ? '-m' : ''}.webp?v=3`),
-    fetch(`${base}-longe.json?v=3`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.json(); }),
-    new T.TextureLoader().loadAsync(`${base}-longe${leve ? '-m' : ''}.webp?v=3`),
+    fetch(`${base}-v2${leve ? '-m' : ''}.bin?v=${ver}`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.arrayBuffer(); }),
+    new T.TextureLoader().loadAsync(`${base}-v2${leve ? '-m' : ''}.webp?v=${ver}`),
+    fetch(`${base}-longe.json?v=${ver}`).then((r) => { if (!r.ok) throw new Error(`entorno ${r.status}`); return r.json(); }),
+    new T.TextureLoader().loadAsync(`${base}-longe${leve ? '-m' : ''}.webp?v=${ver}`),
     MeshoptDecoder.ready,
   ]);
   const v = new DataView(buf), n = v.getUint32(0, true), ni = v.getUint32(4, true), cx = [...Array(6)].map((_, i) => v.getFloat32(8 + i * 4, true));
@@ -22,7 +22,7 @@ export async function entorno(T, sc, R, nome, leve) {
   g.setIndex(Array.from(new Uint32Array(idx.buffer)));
   foto.colorSpace = T.SRGBColorSpace; foto.anisotropy = Math.min(4, R.capabilities.getMaxAnisotropy());
   const m = new T.Mesh(g, new T.MeshLambertMaterial({ map: foto, color: new T.Color(1.25, 1.25, 1.25) })); m.receiveShadow = true; m.position.y = -0.3; sc.add(m);
-  bairro(T, sc, longe, mapa, leve);
+  bairro(T, sc, longe, mapa, leve); return longe;
 }
 
 // Ritmo do desenho: enquanto a maquete se mexe, a imagem fica um pouco menor para não travar; parou, volta à nitidez cheia.

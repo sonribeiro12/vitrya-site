@@ -1,7 +1,8 @@
 // Maquete interativa do Parque Primavera: prédios, sol e escolha de apartamento.
 // Mesma base da maquete do Condomínio 4 (cond4.js), com os 28 blocos de 4 apartamentos por andar.
 import * as T from './vendor/three-vitrya.js';
-import { entorno, ritmo, ceu3d } from './entorno3d.js?v=3';
+import { entorno, ritmo, ceu3d } from './entorno3d.js?v=4';
+import { vizinhosPP } from './vizinhos-pp.js?v=1';
 import { BLOCOS, FACES, GIRO, POS, UW, UD, MEIO, ESC, X0, Y0, px, face, ponta, apto, fase, ladoDe, sol, bateSol, horarios, nascePoe, hora } from './pp-dados.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -212,7 +213,7 @@ function montar() {
   CAS.forEach(([x, z, e], i) => { m4.compose(new T.Vector3(x, 0, z), q0, new T.Vector3(e, e, e)); casa.setMatrixAt(i, m4); telha.setMatrixAt(i, m4); telha.setColorAt(i, tons[i % 4]); }); for (const m of [casa, telha]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; P.add(m); }
 
   // entorno real, do voo de drone: troca ruas, vizinhos e casas desenhados
-  entorno(T, sc, R, 'primavera', leve).then(() => { for (const m of [...velho, tr2, cp2, casa, telha]) m.visible = false; campo.position.y = -14; campo.material.color.set(0x6f8a45); longeMax = 470; nevoa(); sombra = true; pedir(); })
+  entorno(T, sc, R, 'primavera', leve).then((longe) => { vizinhosPP(T, sc, longe); for (const m of [...velho, tr2, cp2, casa, telha]) m.visible = false; campo.position.y = -14; campo.material.color.set(0x6f8a45); longeMax = 470; nevoa(); sombra = true; pedir(); })
     .catch((e) => console.warn('Entorno real não carregou; segue o desenhado', e));
 
   // sol e caminho do dia
