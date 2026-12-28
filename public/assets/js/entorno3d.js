@@ -44,7 +44,7 @@ function bairro(T, sc, d, mapa, leve) {
   mapa.colorSpace = T.SRGBColorSpace; const chao = new T.Mesh(g, new T.MeshLambertMaterial({ map: mapa })); chao.receiveShadow = true; sc.add(chao);
   const lam = (vc = false) => new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: vc }), q = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), d.giro), q0 = new T.Quaternion(), m = new T.Matrix4(), pos = new T.Vector3(), tam = new T.Vector3(), cor = new T.Color();
   const ale = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
-  const nc = d.casas.length / 3, parede = new T.InstancedMesh(casaGeo(T, leve), lam(true), nc), teto = new T.InstancedMesh(telhado(T, 0.2), lam(true), nc), oitao = new T.InstancedMesh(telhado(T, 0.5), lam(true), nc), muro = new T.InstancedMesh(muroGeo(T), lam(true), leve ? 0 : nc);
+  const gp = d.galpoes || [], ng = gp.length / 6, nc = d.casas.length / 3, parede = new T.InstancedMesh(casaGeo(T, leve), lam(true), nc), teto = new T.InstancedMesh(telhado(T, 0.2), lam(true), nc), oitao = new T.InstancedMesh(telhado(T, 0.5), lam(true), nc + ng), paredao = new T.InstancedMesh(casaGeo(T, true), lam(true), ng), muro = new T.InstancedMesh(muroGeo(T), lam(true), leve ? 0 : nc);
   let nt = 0, no = 0;
   const TELHA = [0xb86a45, 0xa65a3a, 0xc07a55, 0xcac6bd, 0xa9a7a2], PAREDE = [0xefe8da, 0xe4dccb, 0xf4f1ea, 0xd9cdb8];
   for (let i = 0; i < nc; i++) {
@@ -54,9 +54,14 @@ function bairro(T, sc, d, mapa, leve) {
     t.setMatrixAt(k, m.compose(pos.set(x, y + 2.65, z), q, tam.set(w + 1.2, c < 3 ? 2 : 0.8, l + 1.2))); t.setColorAt(k, cor.set(TELHA[c]));
     if (!leve) { muro.setMatrixAt(i, m.compose(pos.set(x, y, z), q, tam.set(w + 2.2, 1, l + 4.6))); muro.setColorAt(i, cor.set(PAREDE[(i + 1) % 4]).multiplyScalar(0.92)); }
   }
+  for (let i = 0; i < ng; i++) { // galpões do canteiro: comprimento no eixo da cumeeira
+    const [x, z, c, l, h, gr] = gp.slice(i * 6, i * 6 + 6), y = alt(x, z), qg = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2 - (gr * Math.PI) / 180);
+    paredao.setMatrixAt(i, m.compose(pos.set(x, y, z), qg, tam.set(l, h / 2.7, c))); paredao.setColorAt(i, cor.set(0xe9e9e6));
+    oitao.setMatrixAt(no, m.compose(pos.set(x, y + h - 0.05, z), qg, tam.set(l + 1, h * 0.25, c + 1))); oitao.setColorAt(no++, cor.set(0xf1f1ee));
+  }
   teto.count = nt; oitao.count = no;
   const arv = []; for (let i = 0, k = 0; i < d.arvores.length; i += 3) { const mata = d.arvores[i + 2]; if (leve && k++ % 2) continue; arv.push([d.arvores[i], d.arvores[i + 1], mata]); }
   const copa = new T.InstancedMesh(new T.IcosahedronGeometry(1, leve ? 0 : 1), lam(), arv.length), VERDE = [0x4a6a38, 0x587c40, 0x426032, 0x668a48];
   arv.forEach(([x, z, mata], i) => { const r = (mata ? (leve ? 8.6 : 6.4) : 2.6) * (0.8 + ale(i) * 0.4), h = mata ? 8.5 + ale(i + 0.3) * 4 : 3; copa.setMatrixAt(i, m.compose(pos.set(x, alt(x, z) + h * 0.75, z), q0, tam.set(r, h * 0.75, r))); copa.setColorAt(i, cor.set(VERDE[i % 4])); });
-  for (const o of [parede, teto, oitao, muro, copa]) { o.frustumCulled = false; sc.add(o); }
+  for (const o of [parede, paredao, teto, oitao, muro, copa]) { o.frustumCulled = false; sc.add(o); }
 }
