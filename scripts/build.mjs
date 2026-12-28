@@ -1277,6 +1277,67 @@ function paginaPP() {
 ${rodape()}`;
 }
 
+// ── Casas prontas (página de destino do anúncio da Meta, dez/2026) ────────
+// WhatsApp 0040 (o mesmo do Águas). A mensagem fala em "casas prontas" e não cita o Águas,
+// para a IA do Águas não tratar o cliente como pré-cadastro do Águas.
+const CASAS_ZAP = '5565943000040';
+const CASAS = [
+  { cod: '517', preco: 'R$ 260 mil', bairro: 'Jaime Seiti Fujii', titulo: 'Casa 2 quartos', itens: ['2 quartos e 1 banheiro', 'Terreno de 250 m² com quintal amplo', 'Perto de escola, mercado e farmácia'] },
+  { cod: '345', preco: 'R$ 290 mil', bairro: 'Vida Nova', titulo: 'Casa no Vida Nova', itens: ['2 quartos e 1 banheiro', 'Terreno de 250 m²', 'Rua tranquila em bairro planejado'] },
+  { cod: '457', preco: 'R$ 300 mil', bairro: 'Jaime Seiti Fujii', titulo: 'Pronta para morar', itens: ['2 quartos e 1 banheiro', 'Terreno de 256 m²', 'Localização tranquila'] },
+  { cod: '532', preco: 'R$ 300 mil', bairro: 'Jardim Primaveras', titulo: 'Casa com garagem', itens: ['2 quartos, sala separada da cozinha', 'Cerca de 70 m² em terreno de 250 m²', 'Toda murada; aceita veículo na negociação'] },
+  { cod: '510', preco: 'R$ 350 mil', bairro: 'Jardim Primaveras', titulo: 'Casa reformada', itens: ['2 quartos, sala e cozinha conjugadas', 'Terreno de 250 m², murado', 'Escriturada e averbada, desocupada'] },
+];
+const CASAS_URL = '/casas-prontas/';
+const zapCasa = (t) => `https://wa.me/${CASAS_ZAP}?text=${encodeURIComponent(t)}`;
+function paginaCasas() {
+  const cartoes = CASAS.map((c) => `<article class="cp-casa">
+      <img src="/assets/img/casas/casa-${c.cod}.webp" alt="${c.titulo}, ${c.bairro}, ${SITE.cidade}" width="960" height="720" loading="lazy">
+      <div class="cp-corpo">
+        <p class="cp-bairro">${c.bairro}</p>
+        <h2>${c.titulo}</h2>
+        <p class="cp-preco">${c.preco}</p>
+        <ul>${c.itens.map((i) => `<li>${i}</li>`).join('')}</ul>
+        <div class="cp-acoes">
+          <a class="botao primario" href="${zapCasa(`Oi! Vi o anúncio das casas prontas da Vitrya e quero visitar a casa ${c.cod} (${c.preco}, ${c.bairro}).`)}" rel="noopener">Quero visitar</a>
+          <a class="botao claro" href="${PORTAL}imovel/COD-000${c.cod}" target="_blank" rel="noopener">Ver todas as fotos</a>
+        </div>
+      </div>
+    </article>`).join('\n    ');
+  return `${cabeca({ titulo: 'Vitrya | Casas prontas em Lucas do Rio Verde', descricao: 'Casas prontas para morar em Lucas do Rio Verde, de R$ 260 mil a R$ 350 mil. Fale com a Vitrya no WhatsApp e agende a visita.', caminho: CASAS_URL, imagem: '/assets/img/casas/casa-517.webp' }).replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"')}
+<style>
+.cp-topo { background: var(--azul-noite); color: #fff; padding: 40px 0 32px; }
+.cp-topo h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: -0.035em; line-height: 1.1; margin: 0 0 10px; }
+.cp-topo p { margin: 0 0 18px; opacity: .9; max-width: 36em; }
+.cp-lista { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.cp-casa { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px -18px rgba(6,38,79,.45); display: flex; flex-direction: column; }
+.cp-casa img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.cp-corpo { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cp-corpo h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+.cp-bairro { margin: 0; color: var(--tinta-suave); font-size: .92rem; }
+.cp-preco { margin: 0; font-size: 1.7rem; font-weight: 800; color: var(--laranja-forte); letter-spacing: -0.03em; }
+.cp-corpo ul { margin: 4px 0 12px; padding-left: 18px; }
+.cp-acoes { margin-top: auto; display: grid; gap: 8px; }
+.cp-nota { color: var(--tinta-suave); font-size: .9rem; margin-top: 20px; }
+</style>
+<section class="cp-topo">
+  <div class="faixa">
+    <h1>Casas prontas em ${SITE.cidade}</h1>
+    <p>Escolha a casa e toque em "Quero visitar". A conversa abre no WhatsApp da Vitrya para combinar o dia da visita.</p>
+    <a class="botao primario" href="${zapCasa('Oi! Vi o anúncio das casas prontas da Vitrya e quero agendar uma visita.')}" rel="noopener">Chamar no WhatsApp</a>
+  </div>
+</section>
+<section class="secao">
+  <div class="faixa">
+    <div class="cp-lista">
+    ${cartoes}
+    </div>
+    <p class="cp-nota">Valores e disponibilidade sujeitos a confirmação no atendimento.</p>
+  </div>
+</section>
+${rodape()}`;
+}
+
 // ── Escrita ───────────────────────────────────────────────────────────────
 function gravar(caminho, conteudo) {
   const destino = join(PUBLIC, caminho);
@@ -1297,6 +1358,7 @@ gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
 gravar('cadastro-ilha/index.html', paginaCadastro());
 gravar('gerar-mo/index.html', paginaMO());
 gravar('quem-somos/index.html', paginaSobre());
+gravar('casas-prontas/index.html', paginaCasas());
 gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /gerar-mo/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
