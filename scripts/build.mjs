@@ -124,7 +124,7 @@ function menu() {
           ${ferramentas}
           </div>
         </div>
-        <a class="botao contorno pequeno" href="https://app.vitryaimoveis.com/" rel="noopener">Entrar no CRM</a>
+        <a class="botao contorno pequeno" href="https://app.vitryaimoveis.com/" target="_blank" rel="noopener">Entrar no CRM</a>
         <a class="botao primario pequeno" href="/#empreendimentos">Simular</a>
       </div>
     </nav>`;
