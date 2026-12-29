@@ -112,7 +112,7 @@ function menu() {
           </div>
           </div>
         </li>
-        <li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis</a></li>
+        <li><a href="/imoveis/">Imóveis</a></li>
         <li><a href="/quem-somos/">Quem somos</a></li>
         <li><a href="/#noticias">Notícias</a></li>
         <li><a href="/#parcerias">Parcerias</a></li>
@@ -184,7 +184,7 @@ function rodape() {
       </div>
       <div>
         <h3>Empreendimentos</h3>
-        <ul>${EMP.map((e) => `<li><a href="/${e.slug}/">${e.nome}</a></li>`).join('')}<li><a href="${PORTAL}" target="_blank" rel="noopener">Imóveis para venda e aluguel</a></li></ul>
+        <ul>${EMP.map((e) => `<li><a href="/${e.slug}/">${e.nome}</a></li>`).join('')}<li><a href="/imoveis/">Imóveis para venda e aluguel</a></li></ul>
       </div>
       <div>
         <h3>Contato</h3>
@@ -808,6 +808,37 @@ function paginaSobre() {
 ${rodape()}`;
 }
 
+// ── Vitrine de imóveis (lida do CRM) ──────────────────────────────────────
+function paginaImoveis() {
+  return `${cabeca({ titulo: 'Vitrya | Imóveis para comprar e alugar', descricao: `Casas, apartamentos, terrenos, salas comerciais e áreas rurais para comprar ou alugar em ${SITE.cidade} e região, com fotos e valores atualizados.`, caminho: '/imoveis/' }).replace('</head>', '<link rel="stylesheet" href="/assets/css/imoveis.css">\n</head>')}
+<section class="im-capa">
+  <div class="faixa">
+    <h1>Imóveis para comprar e alugar</h1>
+    <p>Casas, apartamentos, terrenos, comerciais e áreas rurais em ${SITE.cidade} e região. A lista vem direto do nosso sistema, então o que aparece aqui é o que está disponível.</p>
+    <div data-vitrine data-zap="${SITE.whatsapp}" id="vitrine">
+      <form class="im-filtros" aria-label="Filtrar imóveis">
+        <label>Quero<select name="purpose"><option value="">Comprar ou alugar</option><option value="sale">Comprar</option><option value="rent">Alugar</option></select></label>
+        <label>Tipo<select name="kind"><option value="">Todos</option><option value="house">Casa</option><option value="apartment">Apartamento</option><option value="land">Terreno</option><option value="commercial">Comercial</option><option value="rural">Rural</option></select></label>
+        <label>Quartos<select name="bedrooms"><option value="">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></label>
+        <label class="im-busca">Bairro, cidade ou código<input name="location" type="search" maxlength="80" placeholder="Ex.: Veneza, Sorriso, COD-000370" autocomplete="off"></label>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="secao">
+  <div class="faixa" data-vitrine-lista>
+    <div class="im-lista" data-lista></div>
+    <p class="im-aviso" data-aviso role="status" aria-live="polite">Carregando imóveis…</p>
+    <div class="im-mais"><button type="button" class="botao contorno" data-mais hidden>Ver mais imóveis</button></div>
+  </div>
+</section>
+<div class="im-ficha" data-ficha hidden role="dialog" aria-modal="true" aria-label="Detalhes do imóvel">
+  <div class="im-ficha-caixa"><button type="button" class="im-fechar" data-fechar>Fechar</button><div class="im-ficha-corpo" data-ficha-corpo></div></div>
+</div>
+<script type="module" src="/assets/js/imoveis.js"></script>
+${rodape()}`;
+}
+
 // ── Abas das ferramentas do corretor ──────────────────────────────────────
 function abas(atual) {
   const itens = [['/cadastro-ilha/', 'Cadastro Ilha'], ['/gerar-mo/', 'Gerar MO'], [FLUXO, 'Gerar fluxo'], [`${FLUXO}tutoriais/`, 'Tutoriais']];
@@ -1359,12 +1390,13 @@ gravar('fluxo-aguas-do-cerrado/tutoriais/index.html', paginaTutoriais());
 gravar('cadastro-ilha/index.html', paginaCadastro());
 gravar('gerar-mo/index.html', paginaMO());
 gravar('quem-somos/index.html', paginaSobre());
+gravar('imoveis/index.html', paginaImoveis());
 gravar('casas-prontas/index.html', paginaCasas());
 gravar('404.html', naoEncontrada);
 gravar('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cadastro-ilha/\nDisallow: /gerar-mo/\nDisallow: /assets/mo/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 gravar('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', ...EMP.map((e) => `/${e.slug}/`), COND4, PP, '/quem-somos/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
+${['/', ...EMP.map((e) => `/${e.slug}/`), COND4, PP, '/quem-somos/', '/imoveis/', '/privacidade/'].map((p) => `  <url><loc>${SITE.url}${p}</loc><lastmod>${SITE.atualizado}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 // Cabeçalhos de cache para hospedagens que leem _headers (Cloudflare Pages, Netlify).
